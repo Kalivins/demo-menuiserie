@@ -89,16 +89,21 @@ C'est le geste que ce dépôt existe pour démontrer, et il vaut mieux le faire
 en vrai que le lire.
 
 Le port n'est publié que sur `127.0.0.1`, donc votre téléphone ne le voit pas
-tel quel. Ouvrez-le sur le réseau local, le temps de l'essai :
+tel quel. Une surcouche l'ouvre sur le réseau local, le temps de l'essai :
 
 ```bash
-docker compose run --rm --service-ports -p 3000:3000 site
+docker compose -f compose.yaml -f compose.lan.yaml up -d
 ```
 
-Puis, depuis le téléphone, sur le même Wi-Fi, ouvrez
-`http://ADRESSE-DE-VOTRE-MACHINE:3000/publier`.
+Relevez l'adresse de votre machine (`ipconfig` sous Windows, `ip a` sous
+Linux, quelque chose comme `192.168.1.23`), puis, depuis le téléphone sur le
+même Wi-Fi, ouvrez `http://192.168.1.23:3000/publier`.
 
 Prenez cinq photos, publiez, et regardez le site sur un autre écran.
+
+Pendant ce temps, toute machine de votre réseau local atteint l'écran de
+publication, et le mot de passe est écrit deux paragraphes plus haut. Refermez
+avec un `docker compose up -d` ordinaire quand vous avez fini.
 
 ---
 

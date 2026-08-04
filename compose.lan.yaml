@@ -1,0 +1,22 @@
+# Surcouche « essayer depuis un téléphone ».
+#
+#   docker compose -f compose.yaml -f compose.lan.yaml up -d
+#
+# `compose.yaml` ne publie le site que sur `127.0.0.1`, ce qui est le bon
+# réglage par défaut et rend le site invisible depuis votre téléphone. Cette
+# surcouche le publie sur toutes les interfaces de la machine, le temps de
+# l'essai.
+#
+# `!override` remplace la liste au lieu de s'y ajouter. Sans ce marqueur,
+# Compose garde les deux entrées et refuse de démarrer : deux publications se
+# disputent le port 3000.
+#
+# Ce que ça implique, et c'est le prix à payer pour l'essai : pendant ce
+# temps, toute machine de votre réseau local atteint le site et son écran de
+# publication. Le mot de passe de démonstration est écrit dans le README.
+# Repassez sur `docker compose up -d` seul quand vous avez fini.
+
+services:
+  site:
+    ports: !override
+      - "3000:3000"

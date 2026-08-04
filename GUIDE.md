@@ -1,0 +1,220 @@
+# Publier un chantier sur votre site
+
+Guide de prise en main. Vous n'avez besoin que de votre téléphone.
+
+Ce guide accompagne la formation d'une heure. Gardez-le : tout ce dont vous
+aurez besoin dans six mois est écrit ici.
+
+---
+
+## Ce que vous pouvez faire
+
+Ajouter un chantier sur votre site : son titre, sa commune, deux lignes, et
+jusqu'à cinq photos.
+
+Le chantier apparaît sur le site tout de suite. Vos clients le voient dans la
+minute qui suit.
+
+## Ce que vous n'avez pas à faire
+
+Vous n'avez rien à installer, rien à mettre à jour, rien à sauvegarder. Vous
+n'avez pas à réduire vos photos avant de les envoyer : le site s'en charge.
+Vous n'avez pas non plus à me prévenir quand vous publiez.
+
+---
+
+# À faire une seule fois
+
+## 1. Mettre le raccourci sur votre écran d'accueil
+
+Ça vous évitera de retaper l'adresse à chaque fois.
+
+**Sur iPhone**
+
+1. Ouvrez **Safari** et tapez l'adresse de votre espace atelier.
+2. Appuyez sur le bouton **Partager**, le carré avec une flèche vers le haut,
+   en bas de l'écran.
+3. Faites défiler, puis appuyez sur **Sur l'écran d'accueil**.
+4. Appuyez sur **Ajouter**, en haut à droite.
+
+**Sur Android**
+
+1. Ouvrez **Chrome** et tapez l'adresse de votre espace atelier.
+2. Appuyez sur les **trois points**, en haut à droite.
+3. Appuyez sur **Ajouter à l'écran d'accueil**.
+
+Une icône apparaît avec vos autres applications. C'est par là que vous
+passerez désormais.
+
+## 2. Se connecter
+
+La première fois, le site vous demande votre adresse e-mail et votre mot de
+passe. Ce sont ceux que je vous ai remis le jour de la formation.
+
+Quand votre téléphone vous propose d'enregistrer le mot de passe, **acceptez**.
+Il le remplira tout seul les fois suivantes.
+
+Vous restez connecté **un mois**. En pratique, comme vous publierez plus
+souvent que ça, vous ne reverrez presque jamais cet écran.
+
+---
+
+# Publier un chantier
+
+Quatre gestes. Comptez deux minutes, photos comprises.
+
+## 1. Ouvrez le raccourci
+
+Vous arrivez directement sur le formulaire. Il n'y a rien d'autre sur cet
+écran, donc rien à chercher.
+
+## 2. Choisissez vos photos
+
+Appuyez sur **Choisir des photos**.
+
+Votre téléphone vous propose l'appareil photo ou votre pellicule. Vous pouvez
+en sélectionner plusieurs d'un coup, jusqu'à cinq.
+
+Sous chaque photo, un mot vous dit où elle en est :
+
+| Ce qui est écrit | Ce que ça veut dire |
+|---|---|
+| **Réduction** | Le site allège la photo. Quelques secondes. |
+| **Envoi** | Elle part vers le site. |
+| **Prête** | C'est bon, elle est arrivée. |
+
+Vous verrez aussi une ligne du genre **« 4,2 Mo réduite à 310 ko »**. C'est
+normal, et c'est ce qui permet de publier depuis un chantier où le réseau est
+mauvais.
+
+**Les photos partent pendant que vous écrivez la suite.** Ne les attendez pas,
+continuez.
+
+## 3. Remplissez les trois lignes
+
+**Qu'est-ce que vous avez posé ?** Le nom de l'ouvrage, simplement.
+Par exemple : *Escalier en chêne*.
+
+**Dans quelle commune ?** La ville du chantier. Par exemple : *Pontarlier*.
+
+**Deux lignes pour raconter.** Ce que vous diriez à quelqu'un qui regarde la
+photo. Le matériau, la finition, une contrainte que vous avez réglée.
+Par exemple :
+
+> Limon central en acier noir, marches en chêne massif de 5 cm.
+> Garde-corps à barreaudage vertical, finition huilée.
+
+Un compteur vous indique la place qu'il reste. Quand il approche de zéro,
+c'est que vous en écrivez plus que deux lignes.
+
+## 4. Appuyez sur « Publier le chantier »
+
+Le site affiche **« C'est en ligne. »**
+
+Appuyez sur **Voir le site** pour vérifier. Votre chantier est là, en haut de
+la page.
+
+---
+
+# Quand ça se passe mal
+
+## Une photo affiche « L'envoi n'a pas abouti »
+
+Le réseau a lâché pendant l'envoi de cette photo. Les autres continuent.
+
+Appuyez sur **Réessayer**, sous la photo concernée.
+
+Si ça recommence, avancez de quelques mètres, ou attendez d'être dans le
+camion, et réessayez. Vous n'avez rien perdu.
+
+## Le site affiche « Pas de réseau »
+
+Vous êtes dans une zone sans couverture. Votre saisie est conservée.
+
+Sortez de la zone, rouvrez le raccourci, et vous retrouverez tout : le texte
+et les photos déjà envoyées. Il ne vous restera qu'à envoyer les manquantes et
+à appuyer sur **Publier**.
+
+## Vous êtes sorti de l'application au milieu
+
+Un appel, un message, l'écran qui s'éteint. Rouvrez le raccourci : votre
+saisie est là, avec **« Votre saisie a été retrouvée. »** en haut.
+
+## Une photo reste bloquée sur « Réduction »
+
+Votre téléphone n'a pas su lire ce fichier. Ça arrive quand la photo vient
+d'une autre application plutôt que de votre pellicule.
+
+Retirez-la, et reprenez-la depuis **Choisir des photos**.
+
+## Vous avez publié une photo qu'il ne fallait pas
+
+Rien n'est perdu et rien n'est définitif. Voir la section suivante.
+
+---
+
+# Retirer un chantier du site
+
+Un chantier publié par erreur, une photo qui montre le chantier du voisin, un
+client qui préfère ne pas apparaître. Ça se règle en quatre gestes, et rien
+n'est effacé : le chantier disparaît du site et reste dans vos archives.
+
+1. Ouvrez l'adresse de votre espace atelier en ajoutant **/admin** à la fin.
+2. Connectez-vous, si c'est demandé.
+3. Appuyez sur **Chantiers**, puis sur le chantier concerné.
+4. Cochez la case **Masqué**, et appuyez sur **Save**, en haut à droite.
+
+Le chantier quitte le site immédiatement.
+
+Pour le remettre, décochez la case au même endroit.
+
+> Cet écran est plus fourni que celui de la publication, et il n'a pas été
+> conçu pour être manipulé debout sur un chantier. Prenez-le au calme. Vous
+> n'y casserez rien : tant que vous ne touchez qu'à la case **Masqué**, il n'y
+> a rien à abîmer.
+
+---
+
+# Quelques réponses
+
+**Est-ce que je peux publier depuis un ordinateur ?**
+Oui, la même adresse fonctionne. Le formulaire est simplement plus large.
+
+**Combien de chantiers puis-je publier ?**
+Autant que vous voulez. La page qui les liste en affiche cinquante, soit
+environ un an de votre activité.
+
+**Est-ce que je peux modifier un chantier déjà publié ?**
+Par l'écran **/admin**, oui, de la même façon que pour le masquer. Le titre,
+la commune et la description se modifient. Pour changer les photos, le plus
+simple reste de masquer le chantier et d'en publier un nouveau.
+
+**Est-ce que mes photos sont abîmées par le site ?**
+Elles sont allégées pour être affichées vite. Sur un écran, la différence ne
+se voit pas. Vos originaux restent sur votre téléphone : gardez-les.
+
+**Est-ce que quelqu'un peut publier à ma place ?**
+Seulement avec votre mot de passe. Si vous perdez votre téléphone, appelez-moi
+et je coupe l'accès dans la minute.
+
+**Je veux changer mon mot de passe.**
+Par l'écran **/admin**, rubrique **Comptes**. Ou appelez-moi.
+
+**Est-ce que je dois payer quelque chose pour publier ?**
+Non. Ni au chantier, ni au mois, ni à la photo. Vous payez l'hébergement de
+votre site, et rien d'autre.
+
+**Et si je veux changer de prestataire un jour ?**
+Vous partez avec le code, la base de données, vos photos et votre nom de
+domaine. Tout est à vous, et tout est documenté.
+
+---
+
+# Aide
+
+Si quelque chose ne se passe pas comme décrit ici, appelez-moi ou envoyez-moi
+un message. Dites-moi ce que vous voyez à l'écran, et faites-en une capture si
+vous pouvez.
+
+Il n'existe pas de mauvaise question sur cet outil. S'il faut vous expliquer
+deux fois la même chose, c'est l'outil qui est à revoir.

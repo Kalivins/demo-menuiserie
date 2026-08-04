@@ -16,6 +16,10 @@ const config = [
       ".next/**",
       "node_modules/**",
       "media/**",
+      // Écrites par `payload migrate:create`, relues avant d'être commises,
+      // et jamais modifiées à la main. Les passer au lint reviendrait à
+      // demander de corriger le style d'un générateur.
+      "migrations/**",
       "payload-types.ts",
       "app/(payload)/admin/importMap.js",
     ],

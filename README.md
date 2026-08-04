@@ -1,0 +1,350 @@
+# Un site que le client met à jour depuis son téléphone
+
+Le site d'une menuiserie, et le back-office qui va avec. Le back-office tient
+en un écran et fait une seule chose : ajouter un chantier. Un titre, une
+commune, deux lignes, cinq photos au maximum. Les photos sont réduites dans le
+navigateur avant de partir, et le site est à jour avant que le téléphone soit
+rangé.
+
+Tout tourne **en local, dans Docker**. Deux conteneurs, aucun abonnement,
+aucun service tiers, **aucun appel réseau sortant**.
+
+> **Pourquoi ce dépôt existe.** C'est la démonstration de mon offre « Site avec
+> back-office éditable ». Elle répond à la seule question que pose vraiment
+> cette offre : est-ce que je saurai le mettre à jour moi-même. Une capture
+> d'écran ne répond pas à ça. Un dépôt qu'on clone, qu'on lance, où l'on se
+> connecte et où l'on publie depuis son propre téléphone, oui.
+>
+> L'entreprise « Bois du Doubs » est fictive et le site le dit sur chaque page.
+> Les images du jeu d'exemple portent écrit qu'elles ne sont pas des
+> photographies.
+
+---
+
+## Ce que ça fait, concrètement
+
+| Vous faites | Le système fait |
+|---|---|
+| Vous ouvrez `/publier` sur votre téléphone | Vous restez connecté un mois, donc en pratique vous arrivez directement sur le formulaire |
+| Vous choisissez cinq photos | Chacune est réduite dans le navigateur, puis envoyée, une par une, pendant que vous écrivez la suite |
+| Une photo échoue | Elle seule passe en erreur, avec un bouton « Réessayer ». Les autres continuent |
+| Vous quittez l'application, un appel arrive | La saisie est retrouvée au retour, photos déjà envoyées comprises |
+| Vous appuyez sur « Publier le chantier » | Le chantier est créé, et les pages publiques sont à jour dans la seconde |
+| Vous avez publié la mauvaise photo | « Masquer » dans le back-office retire le chantier du site sans rien effacer |
+
+---
+
+## Prérequis
+
+Une seule chose : **Docker Desktop** (Windows, macOS) ou Docker Engine +
+Compose (Linux).
+
+```bash
+docker compose version
+```
+
+Comptez **547 Mo d'images** à la première construction, en deux images :
+269 Mo pour le site, 278 Mo pour PostgreSQL. La construction elle-même
+télécharge davantage puis le jette : prévoyez de la place et cinq minutes.
+
+---
+
+## Démarrer
+
+```bash
+docker compose up -d
+```
+
+C'est tout. Rien d'autre à installer, pas de fichier à créer, pas de commande
+d'amorçage à lancer derrière.
+
+Attendez une trentaine de secondes, le temps que PostgreSQL initialise son
+cluster et que l'application crée son schéma et ses quatre chantiers
+d'exemple. Puis :
+
+- **http://localhost:3000** : le site de la menuiserie
+- **http://localhost:3000/publier** : l'écran de publication
+- **http://localhost:3000/admin** : le back-office complet, celui que le client
+  n'ouvre jamais
+
+Le compte livré avec la démonstration :
+
+| Adresse | Mot de passe |
+|---|---|
+| `atelier@bois-du-doubs.invalid` | `chantier2026` |
+
+Il est écrit ici en clair volontairement : l'intérêt de ce dépôt est qu'un
+inconnu se connecte en trente secondes. Sur une installation réelle, ces deux
+valeurs viennent de `.env` et ce paragraphe n'existe pas.
+
+Pour suivre l'amorçage :
+
+```bash
+docker compose logs -f site
+```
+
+### Essayer depuis votre téléphone
+
+C'est le geste que ce dépôt existe pour démontrer, et il vaut mieux le faire
+en vrai que le lire.
+
+Le port n'est publié que sur `127.0.0.1`, donc votre téléphone ne le voit pas
+tel quel. Ouvrez-le sur le réseau local, le temps de l'essai :
+
+```bash
+docker compose run --rm --service-ports -p 3000:3000 site
+```
+
+Puis, depuis le téléphone, sur le même Wi-Fi, ouvrez
+`http://ADRESSE-DE-VOTRE-MACHINE:3000/publier`.
+
+Prenez cinq photos, publiez, et regardez le site sur un autre écran.
+
+---
+
+## Le geste central, et pourquoi il est construit comme ça
+
+Quatre décisions font toute la différence entre un back-office utilisé et un
+back-office abandonné. Aucune n'est visible sur une capture d'écran.
+
+**Les photos sont réduites dans le navigateur.** Une photo sortie d'un
+téléphone récent pèse 4 à 8 Mo. Cinq font 30 Mo, et 30 Mo sur une 4G de
+chantier à 400 ko/s, c'est douze minutes pendant lesquelles il ne faut ni
+verrouiller l'écran ni changer d'application. Après passage par le canvas, la
+même photo pèse environ 300 ko. Mesuré ici, sur une photo de 4000 × 3000 :
+**1,0 Mo réduite à 197 ko**, et l'écran affiche ce chiffre, parce qu'un
+chiffre visible est ce qui rassure quelqu'un qui a déjà attendu dix minutes
+sur un formulaire. Compresser côté serveur n'aurait servi à rien : le trajet
+coûteux est justement celui du téléphone au serveur.
+
+**Chaque photo part dès qu'elle est choisie**, pas au moment de publier. Quand
+le gérant finit d'écrire ses deux lignes, les photos sont déjà en ligne et le
+bouton « Publier » n'envoie plus qu'un formulaire de trois champs. L'attente a
+lieu pendant qu'il écrit au lieu d'avoir lieu pendant qu'il regarde une barre
+de progression.
+
+**Une par une, jamais en parallèle.** Cinq envois simultanés se partagent une
+bande passante déjà maigre et aucun n'aboutit avant les autres : on obtient
+cinq barres bloquées au milieu au lieu d'une photo prête toutes les quatre
+secondes. Chaque vignette porte son propre état, donc un échec se règle en un
+geste au lieu de laisser une barre globale coincée à 60 %.
+
+**La saisie est conservée sur le téléphone.** Un appel entrant, un passage
+dans une autre application, ou le navigateur d'un téléphone d'entrée de gamme
+qui décharge l'onglet : un formulaire perdu à la quatrième photo est un
+formulaire qu'on ne remplit pas une seconde fois. Les identifiants des photos
+déjà envoyées font partie du brouillon, donc rien n'est réenvoyé au retour.
+
+---
+
+## Choix techniques, et ce qu'ils coûtent
+
+| Choix | Pourquoi | Contrepartie assumée |
+|---|---|---|
+| **Payload 3 embarqué dans l'application Next** | Un seul conteneur applicatif, et les types des chantiers sont générés une fois puis partagés entre le back-office et le site. Un champ renommé casse la compilation au lieu de vider une page | Une dépendance à un projet tiers dont la version 3 bouge vite. Les montées de version sont à faire à la main, et à relire |
+| **L'écran du téléphone n'est pas l'interface de Payload** | C'est une page à moi, trois champs, aucun menu. L'interface complète de Payload est un excellent outil pour quelqu'un assis devant un écran, et c'est exactement l'outil qui se fait abandonner sur un chantier | Deux interfaces à connaître pour moi. Le client n'en connaît qu'une |
+| **Le back-office complet reste accessible** | Le jour où il faut corriger une faute de frappe, retirer un chantier ou changer un mot de passe, tout est là et rien n'est à développer | Une porte de plus, et une interface plus riche que ce que le scénario décrit. Elle est derrière la même authentification |
+| **Pas d'éditeur de texte riche** | La description fait deux lignes et se saisit au pouce. `@payloadcms/richtext-lexical` n'est donc pas installé, ce qui retire une centaine de mégaoctets de l'image | Pas de mise en forme dans les descriptions. Un saut de ligne, c'est tout |
+| **PostgreSQL** | Les relations entre un chantier et ses photos sont des relations, et l'unicité d'une adresse de page est une contrainte que la base sait tenir | Un conteneur et environ 200 Mo de mémoire, pour un volume de données qui tiendrait dans un fichier |
+| **Migrations importées, pas lues sur le disque** | C'est ce qui fait exister le schéma en production. Voir la section suivante, c'est le piège principal de ce dépôt | Après toute modification d'une collection : `pnpm payload migrate:create` avant de reconstruire, sinon le démarrage suivant échoue sur une colonne absente |
+| **`<img>` avec `srcset`, pas `next/image`** | sharp fabrique trois tailles à la publication, une fois. Le navigateur choisit, et un téléphone qui affiche une vignette de 160 px télécharge 18 ko au lieu de 103 | Pas de recadrage à la volée. Les tailles sont décidées dans la collection, et les changer demande de réenvoyer les photos |
+| **Les pages publiques sont rendues à la demande** | L'image se construit sans base de données. Une page pré-rendue à la construction le serait sur une base vide, et le premier visiteur d'une installation neuve verrait un site sans chantiers | Un rendu HTML par requête. La requête SQL, elle, est en cache et n'est refaite qu'après une publication |
+| **Aucun texte alternatif saisi** | Il est composé à l'affichage : « Escalier en chêne, Pontarlier, photo 2 sur 4 ». Demander cinq descriptions d'images à quelqu'un qui pose une fenêtre ferait passer le formulaire de trois champs à huit | Un lecteur d'écran apprend de quel chantier il s'agit, pas ce que la photo montre. C'est moins bien qu'une description écrite, et mieux qu'un champ vide, qui est le résultat réel de l'autre solution |
+| **Session de trente jours** | Le réglage par défaut est de deux heures, ce qui convient à quelqu'un assis devant un écran. À deux heures, chaque publication commence par un mot de passe qu'on ne retrouve pas, sur un chantier, avec des gants | Un téléphone déverrouillé qui traîne peut publier. Le pire cas est une photo de trop sur le site, retirable en deux gestes. Aucune donnée client ne vit ici |
+| **Aucune police téléchargée** | Deux fichiers de police, ce sont deux allers-retours de plus sur une connexion de chantier | Le site utilise la police du système. Sur une vitrine où l'identité typographique est le produit, ce serait le mauvais choix. Ici, non |
+| **Deux feuilles de style, deux racines de mise en page** | L'écran de publication ne charge ni la feuille du site public, ni son en-tête, ni son pied de page | Quelques règles de couleur écrites deux fois |
+| **Versions figées** des images Docker | Une pile qui se met à jour toute seule casse toute seule | Les montées de version sont manuelles |
+
+### Sur le réseau
+
+**Rien ne sort.** Il n'y a pas d'appel à une API tierce, pas de police
+distante, pas de mesure d'audience, pas de service de stockage. Les deux
+conteneurs se parlent sur le réseau que Compose crée, et **la base ne publie
+aucun port** : elle n'est joignable que depuis l'application.
+
+Le site publie son port sur `127.0.0.1` uniquement. Publié sur `0.0.0.0`, il
+serait accessible depuis tout le réseau local dès le premier essai, ce qui
+n'est jamais ce qu'on veut d'une démonstration lancée sur un portable.
+
+---
+
+## Les pièges rencontrés, et ce qu'ils ont appris
+
+Ces quatre-là ont été trouvés par la construction de l'image et par un envoi
+de photo réel. **Aucun n'était visible en développement sur la machine**, ce
+qui est précisément la raison pour laquelle le conteneur fait autorité.
+
+**1. Payload ne crée pas les tables en production.** En développement,
+l'adaptateur PostgreSQL aligne les tables sur les collections à chaque
+démarrage, et tout paraît fonctionner. Le code qui décide est explicite :
+
+```js
+if (process.env.NODE_ENV !== 'production' && ... && this.push !== false)
+```
+
+Dans l'image, `NODE_ENV` vaut `production` : aucune table n'était créée et
+l'amorçage échouait sur `relation "utilisateurs" does not exist`, code
+PostgreSQL `42P01`. La correction est le chemin prévu pour ça, `prodMigrations`,
+que l'adaptateur exécute tout seul à la connexion. Les migrations sont
+**importées** et non lues sur le disque : le suivi de fichiers de Next embarque
+ce qui est importé, et un dossier consulté à l'exécution ne serait pas dans
+l'image autonome.
+
+**2. Une variable d'environnement vide n'est pas une variable absente.**
+Compose transmet `COMPTE_COURRIEL: ""` quand la variable n'est pas renseignée,
+ce qui est le cas par défaut. `process.env.COMPTE_COURRIEL ?? valeurParDefaut`
+laisse donc passer la chaîne vide, et l'amorçage échouait en 400 sur une
+validation d'adresse. Le plus désagréable est que le site répondait quand même,
+sans aucun compte pour publier. `||` et non `??`, ici.
+
+**3. Les identifiants de PostgreSQL sont des entiers.** Les faire circuler en
+chaînes fonctionne avec l'adaptateur MongoDB et casse ici. Le typage généré
+par Payload l'a attrapé à la compilation, ce qui est l'argument pour lequel il
+existe.
+
+**4. pnpm 10 refuse d'exécuter les scripts d'installation.** `sharp` en fait
+partie, et le message passe pour un avertissement anodin. Sur cette machine,
+les binaires précompilés ont sauvé la mise ; sur une autre, le premier envoi
+de photo aurait échoué sans que rien n'ait signalé quoi que ce soit. D'où le
+champ `pnpm.onlyBuiltDependencies` dans `package.json`, et le `libc6-compat`
+du `Dockerfile` : sharp est lié à la glibc et Alpine tourne sur musl.
+
+Un cinquième mérite d'être noté, même s'il ne vient pas de ce projet :
+**`revalidateTag` prend deux arguments depuis Next 16**. Le second est un
+profil de durée. `max` expire tout ce qui porte l'étiquette, ce qui est le
+comportement voulu quand une publication vient de rendre l'ancienne réponse
+fausse.
+
+---
+
+## Ce que ça ne fait pas
+
+- **Aucune file d'attente hors ligne.** Le formulaire détecte la perte de
+  réseau et le dit, la saisie est conservée, mais un envoi ne reprend pas tout
+  seul dans un travailleur de service. C'est faisable et ça n'a pas été fait :
+  la reprise manuelle par photo couvre le cas réel, qui est un réseau faible
+  plutôt qu'un réseau absent.
+- **Les photos envoyées puis abandonnées restent sur le disque.** Retirer une
+  vignette déjà envoyée la retire du chantier, pas du volume. Une purge des
+  photos sans chantier est un travail d'une heure, à faire avant une vraie
+  mise en production.
+- **Aucune sauvegarde automatique.** Deux choses sont à sauvegarder, et pas
+  une :
+  ```bash
+  docker compose exec base pg_dump -U menuiserie menuiserie > sauvegarde.sql
+  docker run --rm -v demo-menuiserie_photos:/photos -v "$PWD":/sortie alpine \
+    tar czf /sortie/photos.tar.gz -C /photos .
+  ```
+  Perdre le volume des photos laisse une base pleine de chantiers dont les
+  images ont disparu.
+- **Pas de TLS, pas de nom de domaine.** Sur le serveur du client, Caddy est
+  devant et s'en charge. Ici, ce serait un conteneur de plus pour rien.
+- **Pas de redimensionnement au recadrage**, pas de réordonnancement des
+  photos, pas de brouillon partagé entre deux téléphones. Chacune de ces
+  fonctionnalités ajoute un geste à l'écran qui n'en compte qu'un.
+- **Aucun envoi de courrier électronique.** Payload le signale au démarrage.
+  La réinitialisation de mot de passe passe donc par le back-office, ou par
+  moi.
+
+---
+
+## Modifier le modèle
+
+Ajouter un champ à un chantier, c'est trois étapes, et la deuxième est celle
+qu'on oublie :
+
+```bash
+# 1. modifier collections/Chantiers.ts
+docker compose -f compose.yaml -f compose.dev.yaml up -d base
+DATABASE_URL="postgres://menuiserie:menuiserie@127.0.0.1:5433/menuiserie" \
+  pnpm payload migrate:create ajout-du-champ    # 2.
+docker compose build site && docker compose up -d   # 3.
+```
+
+`compose.dev.yaml` publie PostgreSQL sur le port 5433 de la machine. C'est le
+seul usage de ce fichier, et il n'a rien à faire en production.
+
+Les textes, eux, ne demandent aucune migration : ils sont tous dans
+`content/fr/`. Aucun composant de ce dépôt ne contient de mot affiché à
+l'écran.
+
+---
+
+## Développer
+
+```bash
+docker compose -f compose.yaml -f compose.dev.yaml up -d base
+cp .env.example .env        # renseignez DATABASE_URL sur 127.0.0.1:5433
+pnpm install
+pnpm dev
+```
+
+Les portes à passer avant de committer :
+
+```bash
+pnpm typecheck    # TypeScript strict, sans `any`
+pnpm lint
+pnpm build
+docker compose build   # celle qui compte
+```
+
+**Un `pnpm build` vert ne prouve rien sur l'image.** Trois des quatre pièges
+ci-dessus passaient les trois premières commandes.
+
+---
+
+## Dépannage
+
+**Le site répond mais il n'y a aucun chantier.** Regardez l'amorçage :
+
+```bash
+docker compose logs site | grep -i amor
+```
+
+S'il ne dit rien, la base contenait déjà un compte : l'amorçage ne se produit
+qu'une fois, et le repère est l'existence d'un compte. Pour repartir de zéro,
+voir plus bas.
+
+**`password authentication failed for user "menuiserie"`.** Vous avez changé
+un identifiant PostgreSQL après le premier démarrage. Ces trois valeurs ne
+sont lues qu'à la création du volume. Soit vous remettez les anciennes, soit
+vous détruisez le volume.
+
+**`relation "..." does not exist`.** Une collection a été modifiée sans
+migration. Voir « Modifier le modèle ».
+
+**Une photo reste bloquée sur « Réduction ».** Le navigateur n'a pas su
+décoder le fichier. Le cas connu est un HEIC transmis tel quel : un iPhone
+convertit normalement en JPEG au moment de l'envoi, et ne le fait pas si le
+fichier arrive par un partage depuis une autre application. Reprenez la photo
+depuis l'appareil photo du formulaire.
+
+**Le site ne se met pas à jour après une publication.** Vérifiez que la
+publication a bien abouti, l'écran le dit. Si oui, `docker compose restart
+site` vide tous les caches, et c'est un signalement de bug plutôt qu'une
+solution.
+
+**Repartir de zéro.** `docker compose down -v` supprime **toutes** les
+données, chantiers et photos compris, et le prochain démarrage réamorce le jeu
+d'exemple. Sans le `-v`, tout est conservé.
+
+---
+
+## Ce qu'il faut changer avant une vraie mise en ligne
+
+Dans l'ordre, et aucun n'est facultatif :
+
+1. `PAYLOAD_SECRET`, généré avec `openssl rand -hex 32`.
+2. Le mot de passe du compte, qui est écrit dans ce fichier.
+3. Les identifiants PostgreSQL, **avant** le premier démarrage.
+4. `AMORCAGE=non`, pour ne pas publier quatre chantiers fictifs.
+5. Caddy devant, pour le TLS. Le site ne doit jamais voir le port 443.
+6. Les deux sauvegardes, la base et le volume des photos.
+
+---
+
+## Licence
+
+Payload est distribué sous licence MIT, PostgreSQL sous licence PostgreSQL,
+Next.js sous licence MIT. Rien ici ne dépend d'un abonnement ni d'un service
+que je contrôle. Le code de ce dépôt est réutilisable librement.

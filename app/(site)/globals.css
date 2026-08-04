@@ -44,6 +44,26 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 
+/**
+ * Les liens prennent l'encre du site, jamais le bleu du navigateur.
+ *
+ * Sans cette règle, tout lien sans classe hérite du bleu par défaut. Ça s'est
+ * vu sur le numéro de téléphone et l'adresse électronique de la page
+ * d'accueil, deux liens écrits sans classe parce qu'ils ressemblent à du
+ * texte : au milieu d'une palette de bois, le bleu système saute aux yeux.
+ * La règle de base vaut mieux qu'une classe à recopier, qu'on oubliera.
+ */
+a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-filet);
+  text-underline-offset: 4px;
+}
+
+a:hover {
+  text-decoration-color: var(--color-bois);
+}
+
 /* Le contour de focus est visible et il le reste. Un site où l'on ne voit pas
    où l'on est au clavier est inutilisable pour qui n'a pas de souris. */
 :focus-visible {

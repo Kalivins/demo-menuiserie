@@ -1,0 +1,25 @@
+# Ce qui ne doit jamais entrer dans le contexte de construction.
+#
+# `node_modules` en tête : copier celui de l'hôte est la cause classique du
+# « ça marche chez moi » sur les dépendances natives. sharp est justement une
+# dépendance native, et l'hôte est Windows.
+node_modules
+.next
+.git
+.gitignore
+
+# Les secrets n'entrent dans aucune couche.
+.env
+.env.*
+
+# L'état de l'application, pas son code.
+media
+
+# Documentation et outillage de développement.
+README.md
+GUIDE.md
+docs
+scripts
+
+.DS_Store
+Thumbs.db

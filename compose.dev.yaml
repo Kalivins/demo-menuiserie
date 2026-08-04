@@ -1,0 +1,16 @@
+# Surcouche de développement.
+#
+#   docker compose -f compose.yaml -f compose.dev.yaml up -d base
+#
+# Elle publie PostgreSQL sur la machine, ce que `compose.yaml` refuse de faire.
+# Deux usages, tous deux hors production : interroger la base avec un client
+# SQL, et fabriquer les migrations avec la ligne de commande de Payload, qui
+# tourne sur l'hôte et a besoin d'atteindre le serveur.
+#
+# Le port est 5433 et non 5432, pour ne pas entrer en conflit avec un
+# PostgreSQL déjà installé sur la machine.
+
+services:
+  base:
+    ports:
+      - "127.0.0.1:5433:5432"

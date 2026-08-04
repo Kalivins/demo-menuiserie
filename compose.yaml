@@ -1,0 +1,60 @@
+name: demo-menuiserie
+
+# Deux services, et rien de plus.
+#
+# La tentation serait d'en ajouter un troisième pour servir les fichiers, un
+# quatrième pour le TLS, un cinquième pour les sauvegardes. Sur le serveur du
+# client, Caddy fait déjà le TLS devant tout le reste. Ici, chaque conteneur en
+# plus est une chose de plus qui peut ne pas démarrer chez quelqu'un qui essaie
+# ce dépôt pour la première fois.
+
+services:
+  site:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      base:
+        # `service_healthy`, pas `service_started`. Sans ça, l'application
+        # démarre pendant que PostgreSQL initialise encore son cluster :
+        # l'amorçage échoue, le conteneur redémarre, et la première impression
+        # est une pile qui tourne en boucle.
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_UTILISATEUR:-menuiserie}:${POSTGRES_MOT_DE_PASSE:-menuiserie}@base:5432/${POSTGRES_BASE:-menuiserie}
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET:-secret-de-demonstration-a-changer}
+      COMPTE_COURRIEL: ${COMPTE_COURRIEL:-}
+      COMPTE_MOT_DE_PASSE: ${COMPTE_MOT_DE_PASSE:-}
+    ports:
+      # Sur `127.0.0.1` uniquement. Publié sur `0.0.0.0`, le site serait
+      # accessible depuis le réseau local dès le premier essai, ce qui n'est
+      # jamais ce qu'on veut d'une démonstration lancée sur un portable.
+      - "127.0.0.1:3000:3000"
+    volumes:
+      # Les photos envoyées. C'est le seul état mutable en dehors de la base,
+      # et c'est celui qu'on oublie de sauvegarder.
+      - photos:/app/media
+
+  base:
+    image: postgres:17.6-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_UTILISATEUR:-menuiserie}
+      POSTGRES_PASSWORD: ${POSTGRES_MOT_DE_PASSE:-menuiserie}
+      POSTGRES_DB: ${POSTGRES_BASE:-menuiserie}
+    healthcheck:
+      test:
+        ["CMD-SHELL", "pg_isready -U ${POSTGRES_UTILISATEUR:-menuiserie} -d ${POSTGRES_BASE:-menuiserie}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    volumes:
+      - base:/var/lib/postgresql/data
+    # Aucun port publié. La base ne parle qu'au site, sur le réseau interne
+    # que Compose crée. Pour l'interroger : `docker compose exec base psql`.
+
+volumes:
+  photos:
+  base:

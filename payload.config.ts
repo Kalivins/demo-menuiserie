@@ -6,6 +6,7 @@ import { buildConfig } from "payload";
 import sharp from "sharp";
 
 import { Chantiers } from "./collections/Chantiers";
+import { migrations } from "./migrations";
 import { Photos } from "./collections/Photos";
 import { Utilisateurs } from "./collections/Utilisateurs";
 import { entreprise } from "./content/fr/site";
@@ -36,14 +37,30 @@ export default buildConfig({
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URL ?? "" },
     /**
-     * Payload crée et fait évoluer les tables au démarrage. C'est le mode
-     * confortable, et il a un défaut qu'il faut connaître : sur une base qui
-     * porte de vraies données, un changement de schéma s'applique sans qu'on
-     * ait relu ce qu'il fait. Pour ce dépôt, dont la base se recrée en une
-     * commande, c'est le bon compromis. Sur une installation vivante, on passe
-     * en migrations versionnées.
+     * En développement, Payload aligne les tables sur les collections à chaque
+     * démarrage. Confortable, et sans effet ici : l'adaptateur ignore ce
+     * réglage dès que `NODE_ENV` vaut `production`.
      */
     push: true,
+
+    /**
+     * Et c'est par là que le schéma existe en production.
+     *
+     * Le piège a été trouvé par la construction du conteneur, jamais par un
+     * lancement sur la machine. En développement, les tables apparaissaient
+     * toutes seules et tout fonctionnait. Dans l'image, l'application démarrait
+     * sur une base sans aucune table et l'amorçage échouait sur
+     * `relation "utilisateurs" does not exist`, code PostgreSQL 42P01.
+     *
+     * Les migrations sont importées plutôt que lues sur le disque : le suivi
+     * de fichiers de Next embarque ce qui est importé, et un dossier consulté
+     * à l'exécution ne serait pas dans l'image autonome.
+     *
+     * Ce que ça impose, et le guide le dit : après toute modification d'une
+     * collection, `pnpm payload migrate:create` avant de reconstruire. Une
+     * migration oubliée se voit au démarrage suivant, sur une colonne absente.
+     */
+    prodMigrations: migrations,
   }),
 
   // sharp fabrique les tailles dérivées. Sans lui, Payload accepte les

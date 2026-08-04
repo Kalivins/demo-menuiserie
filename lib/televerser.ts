@@ -61,6 +61,12 @@ export type ChantierACreer = {
   readonly titre: string;
   readonly commune: string;
   readonly description: string;
+  /**
+   * Les identifiants tels que l'envoi les a renvoyés, sous forme de chaînes.
+   * PostgreSQL les numérote en entiers, et l'API refuse `"12"` là où elle
+   * attend `12`. La conversion se fait ici, au dernier moment, plutôt que de
+   * faire circuler deux types d'identifiants dans tout le formulaire.
+   */
   readonly photos: readonly string[];
 };
 
@@ -71,7 +77,12 @@ export async function creerChantier(
     method: "POST",
     headers: { "Content-Type": "application/json" },
     credentials: "same-origin",
-    body: JSON.stringify(chantier),
+    body: JSON.stringify({
+      ...chantier,
+      photos: chantier.photos.map((id) =>
+        Number.isNaN(Number(id)) ? id : Number(id),
+      ),
+    }),
   });
 
   const donnees = (await reponse.json().catch(() => ({}))) as ReponsePayload & {

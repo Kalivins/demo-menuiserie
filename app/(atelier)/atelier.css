@@ -1,0 +1,196 @@
+@import "tailwindcss";
+
+/**
+ * L'écran de publication, et lui seul.
+ *
+ * Le site public écrit ses classes utilitaires directement dans le JSX. Ici
+ * elles sont regroupées en classes de composant, parce que trois règles ne
+ * doivent jamais diverger d'un écran à l'autre : la hauteur de cible tactile,
+ * l'anneau de focus, et la taille du texte des champs. Recopier `min-h-12` à
+ * huit endroits, c'est accepter qu'un jour il en manque un, et un bouton de
+ * 32 px sur un chantier, avec des gants, ne se touche pas.
+ */
+
+@theme {
+  --color-encre: #1c1a17;
+  --color-papier: #faf8f5;
+  --color-bois: #8a5a2b;
+  --color-gris: #6b6560;
+  --color-filet: #e3ddd4;
+  --color-alerte: #9a3412;
+  --color-vert: #2f6b3f;
+
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background-color: var(--color-papier);
+  color: var(--color-encre);
+  font-family: var(--font-sans);
+  -webkit-text-size-adjust: 100%;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-bois);
+  outline-offset: 2px;
+}
+
+.espace {
+  /* `env(safe-area-inset-*)` : sans ça, le bouton « Publier » passe sous la
+     barre de gestes d'un iPhone et devient intouchable. */
+  @apply mx-auto flex w-full max-w-xl flex-col gap-6 px-5 py-8;
+  padding-bottom: calc(2rem + env(safe-area-inset-bottom));
+  padding-left: max(1.25rem, env(safe-area-inset-left));
+  padding-right: max(1.25rem, env(safe-area-inset-right));
+}
+
+.entete-publier {
+  @apply flex items-baseline justify-between gap-3 border-b border-filet pb-4;
+}
+
+.titre-ecran {
+  @apply text-2xl font-semibold tracking-tight;
+}
+
+.salutation {
+  @apply text-sm text-gris;
+}
+
+.champ {
+  @apply flex flex-col gap-2;
+}
+
+.etiquette {
+  @apply text-base font-medium;
+}
+
+.saisie {
+  /* 16 px au minimum. En dessous, iOS zoome sur le champ au moment où on le
+     touche, et l'écran part de travers au premier caractère tapé. */
+  @apply min-h-14 w-full border border-filet bg-white px-4 py-3 text-base;
+}
+
+.saisie-longue {
+  @apply min-h-28 leading-relaxed;
+}
+
+.compteur {
+  @apply text-sm text-gris;
+}
+
+.aide {
+  @apply -mt-2 text-sm text-gris;
+}
+
+.note {
+  @apply border-l-4 border-filet bg-white px-4 py-3 text-sm;
+}
+
+.note-alerte {
+  @apply border-alerte;
+}
+
+.erreur {
+  @apply border-l-4 border-alerte bg-white px-4 py-3 text-base text-alerte;
+}
+
+.texte {
+  @apply text-lg;
+}
+
+.pile {
+  @apply flex flex-col gap-3;
+}
+
+.bouton {
+  /* 56 px de haut. La recommandation courante est 44 ; elle vise un pouce nu
+     dans un canapé, pas un pouce ganté sur un chantier. */
+  @apply flex min-h-14 items-center justify-center border border-encre px-5 text-center text-base font-medium no-underline;
+}
+
+.bouton-principal {
+  @apply bg-encre text-papier;
+}
+
+.bouton-principal:disabled {
+  @apply cursor-not-allowed opacity-50;
+}
+
+.bouton-secondaire {
+  @apply bg-white text-encre;
+}
+
+.bouton-fichier {
+  @apply cursor-pointer;
+}
+
+.fichier-cache {
+  /* Masqué visuellement, atteignable au clavier et par son `label`. Un
+     `display: none` retire le champ de l'ordre de tabulation. */
+  @apply sr-only;
+}
+
+.grille-photos {
+  @apply grid grid-cols-2 gap-3 sm:grid-cols-3;
+}
+
+.vignette {
+  @apply flex flex-col gap-1 border border-filet bg-white p-2;
+}
+
+.vignette-image {
+  @apply aspect-square w-full bg-filet object-cover;
+}
+
+.vignette-etat {
+  @apply text-xs text-gris;
+}
+
+.vignette-envoyee .vignette-etat {
+  @apply text-vert;
+}
+
+.vignette-echec .vignette-etat {
+  @apply text-alerte;
+}
+
+.vignette-echec {
+  @apply border-alerte;
+}
+
+.vignette-gain {
+  @apply text-xs text-gris;
+}
+
+.vignette-actions {
+  @apply mt-auto flex flex-wrap gap-3 pt-1;
+}
+
+.lien-action {
+  /* Cible tactile de 44 px obtenue par le padding vertical, sans grossir le
+     texte : la vignette resterait lisible mais deviendrait un bouton géant. */
+  @apply -my-2 py-2 text-sm underline underline-offset-4;
+}
+
+.pied-publier {
+  @apply border-t border-filet pt-4 text-sm text-gris;
+}
+
+.deconnexion {
+  @apply text-sm text-gris underline underline-offset-4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}

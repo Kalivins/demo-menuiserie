@@ -1,0 +1,31 @@
+# Dépendances
+node_modules/
+.pnp
+.pnp.js
+
+# Next
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Environnement : jamais dans le dépôt
+.env
+.env.local
+.env.*.local
+
+# Ce que le back-office a reçu, et les tailles dérivées qu'en a tirées sharp.
+# C'est l'état de l'application, pas son code. Les photos du jeu d'exemple
+# vivent dans `exemple/photos/` et sont versionnées, elles.
+media/*
+!media/.gitkeep
+
+# Système
+.DS_Store
+Thumbs.db
+
+# Note : `payload-types.ts` et `app/(payload)/admin/importMap.js` sont
+# générés, et pourtant versionnés. Les ignorer obligerait un clone neuf à les
+# régénérer avant de compiler, alors que le code les importe. Un dépôt qui ne
+# compile pas au premier `docker compose up` a raté la seule chose que cette
+# démonstration doit prouver.

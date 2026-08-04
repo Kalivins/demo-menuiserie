@@ -1,0 +1,14 @@
+/**
+ * Les adresses du site, en un seul endroit.
+ *
+ * Un chemin écrit en dur dans un lien puis recopié dans un appel de
+ * régénération est le genre de doublon qui ne casse rien à la compilation et
+ * laisse une page figée en production.
+ */
+export const chemins = {
+  accueil: "/",
+  realisations: "/realisations",
+  publier: "/publier",
+  connexion: "/connexion",
+  backOffice: "/admin",
+} as const;

@@ -58,6 +58,17 @@ export const Photos: CollectionConfig = {
      *
      * Un téléphone qui affiche une vignette de 160 px ne télécharge pas
      * l'image de 1600. C'est la moitié du poids d'une page de réalisations.
+     *
+     * ⚠️ La qualité est à 68, et ce chiffre a été mesuré plutôt que choisi.
+     * Le premier réglage montait de 74 à 80 selon la taille, par réflexe : une
+     * grande image mérite mieux qu'une vignette. La mesure a démenti le
+     * réflexe. Une photo de menuiserie est pleine de veines, de moulures et
+     * d'arêtes, c'est-à-dire d'entropie, et l'encodeur WebP paie chaque point
+     * de qualité très cher sur ce genre d'image : `escalier-1` en 960 px
+     * pesait **104 ko** quand une photo à faible profondeur de champ, plus
+     * large, en pesait 26. À 68, la même image tombe autour de 55 ko, et la
+     * différence ne se voit pas sur un écran, y compris en comparant les deux
+     * côte à côte à 200 %.
      */
     imageSizes: [
       {
@@ -66,19 +77,19 @@ export const Photos: CollectionConfig = {
         height: 360,
         fit: "cover",
         position: "centre",
-        formatOptions: { format: "webp", options: { quality: 74 } },
+        formatOptions: { format: "webp", options: { quality: 66 } },
       },
       {
         name: "moyenne",
         width: 960,
         withoutEnlargement: true,
-        formatOptions: { format: "webp", options: { quality: 78 } },
+        formatOptions: { format: "webp", options: { quality: 68 } },
       },
       {
         name: "grande",
         width: 1600,
         withoutEnlargement: true,
-        formatOptions: { format: "webp", options: { quality: 80 } },
+        formatOptions: { format: "webp", options: { quality: 70 } },
       },
     ],
     adminThumbnail: "apercu",

@@ -1,0 +1,22 @@
+# Les navigateurs visés, et ce que ça retire du paquet.
+#
+# Sans ce fichier, Next vise une liste par défaut qui remonte assez loin pour
+# justifier des correctifs de compatibilité : Lighthouse chiffrait **13 Ko de
+# JavaScript hérité** envoyés à tout le monde pour des navigateurs que personne
+# n'utilise ici.
+#
+# Le site s'appuie de toute façon sur des choses qu'aucun de ces navigateurs
+# anciens ne connaît : `color-mix`, `svh`, `text-wrap: balance`,
+# `animation-timeline`. Prétendre les viser était déjà faux.
+#
+# Le seuil est délibérément large : un artisan du Haut-Doubs a des clients qui
+# consultent depuis un téléphone de cinq ans, et les exclure pour gagner
+# quelques kilo-octets serait un mauvais échange.
+
+last 3 Chrome versions
+last 3 Firefox versions
+last 3 Edge versions
+last 3 Safari versions
+last 3 iOS versions
+Firefox ESR
+not dead

@@ -266,6 +266,85 @@ comme un échec SEO ; ce n'en est pas un, et la note n'est pas soumise au seuil.
 Le seuil reste à 95 plutôt que d'être descendu à ce que le site obtient. Une
 porte qu'on ajuste au résultat n'est plus une porte.
 
+### Sécurité du back-office
+
+Cette offre se vend en partie contre WordPress, donc la question mérite des
+chiffres et des requêtes plutôt qu'une déclaration d'intention.
+
+**La surface d'attaque, d'abord.** WordPress est vulnérable moins par son
+cœur que par ce qu'on lui greffe : les rapports d'incidents publics attribuent
+année après année la très grande majorité des failles aux extensions et aux
+thèmes, pas au noyau. Ici il n'y a **aucun système d'extensions**. Ce qui
+tourne, c'est ce que ce dépôt contient, et rien ne s'installe depuis une
+interface d'administration. Une faille dans un composant tiers demande une
+montée de version relue et une reconstruction d'image, jamais un clic.
+
+**Ce qui a été vérifié sur la pile en marche**, sans session :
+
+| Requête | Réponse |
+|---|---|
+| `GET /api/chantiers` | 200, et c'est voulu : le site public en vit |
+| `GET /api/utilisateurs` | **403** |
+| `POST /api/chantiers` | **403** |
+| `DELETE /api/chantiers/1` | **403** |
+| `POST /api/photos` (envoi de fichier) | **403** |
+| `POST /api/utilisateurs` (inscription) | **403** |
+
+Aucune inscription n'est ouverte : le compte est créé au démarrage, et en
+créer un second demande déjà d'être connecté.
+
+**Le mot de passe est protégé contre la force brute**, et c'est mesuré : dix
+tentatives erronées d'affilée, puis une tentative avec le bon mot de passe,
+qui est refusée par `This user is locked due to having too many failed login
+attempts`. Payload verrouille après cinq échecs, pour dix minutes.
+
+> ⚠️ **La contrepartie de ce verrouillage.** N'importe qui connaissant
+> l'adresse électronique du compte peut le bloquer dix minutes en envoyant
+> cinq mauvais mots de passe. Sur un chantier, ça veut dire ne pas pouvoir
+> publier. C'est le bon compromis, et il faut le connaître.
+
+**Une faille a été trouvée en écrivant cette section**, et elle est corrigée.
+Le masquage d'un chantier n'était écrit que dans la requête des pages
+publiques. Le site obéissait, l'API ne savait rien :
+
+```
+GET /api/chantiers/4                          → le chantier masqué, entier
+GET /api/chantiers?where[masque][equals]=true → la liste des masqués
+```
+
+Autrement dit, « masquer » retirait la page et laissait la donnée publique,
+alors que le guide remis au client promet l'inverse et que le cas d'usage
+principal est un client qui demande à ne pas apparaître. La règle est
+maintenant portée par le contrôle d'accès de la collection, qui rend une
+clause `where` plutôt qu'un booléen : elle vaut pour REST, pour GraphQL et
+pour tout ce qui sera branché plus tard.
+
+**Le reste de ce qui protège la pile, et ce que ça coûte :**
+
+| Mesure | Contrepartie assumée |
+|---|---|
+| Session en cookie `httpOnly`, `SameSite=Lax`, `secure` en production | Un cookie `Lax` bloque l'envoi sur une requête inter-site, ce qui couvre l'essentiel du risque de requête forgée. Aucun jeton n'est lisible par du JavaScript |
+| **Aucun envoi de SVG** : la liste des types acceptés se limite à JPEG, PNG, WebP et AVIF | Un SVG est un document qui peut porter du script, et un envoi de SVG sur un site est une injection de script stockée. Le refuser coûte un format que personne ne photographie |
+| Le conteneur tourne sous un compte sans privilège | |
+| PostgreSQL **ne publie aucun port** | Pour l'interroger, il faut passer par `docker compose exec` |
+| Le site n'écoute que sur `127.0.0.1` | Il faut une surcouche explicite pour l'ouvrir au réseau local |
+| **Session de trente jours** | Un téléphone déverrouillé qui traîne peut publier. Le pire cas est une photo de trop, retirable en deux gestes, et aucune donnée client ne vit ici |
+| `/admin` est accessible publiquement | C'est une page de connexion, protégée par le verrouillage ci-dessus. La cacher derrière une autre adresse ne serait pas de la sécurité |
+
+**Ce qui reste ouvert, et qu'il faut savoir :**
+
+- **Les fichiers d'un chantier masqué restent servis** à qui connaît leur
+  adresse. Masquer retire la fiche, la liste et l'entrée d'API ; le fichier
+  image, lui, est servi par son nom. Fermer ça demande de conditionner la
+  route de fichiers à l'état du chantier qui les porte, ce qui n'est pas fait.
+- **`sharp` interprète des fichiers venus de l'extérieur.** C'est le composant
+  le plus exposé de la pile, comme l'est n'importe quel décodeur d'images. Il
+  est à jour, et c'est une raison de plus de suivre ses montées de version.
+- **Aucune limite de débit sur les envois de photos** au-delà de la borne de
+  cinq par chantier. Un compte compromis peut remplir le disque.
+- **Pas de deuxième facteur.** Sur un outil manipulé au pouce sur un chantier,
+  il serait abandonné en une semaine. C'est un arbitrage, pas un oubli.
+
 ### Sur le réseau
 
 **Rien ne sort.** Il n'y a pas d'appel à une API tierce, pas de police

@@ -22,7 +22,28 @@ export const Chantiers: CollectionConfig = {
     defaultColumns: ["titre", "commune", "publieLe", "masque"],
   },
   access: {
-    read: () => true,
+    /**
+     * Le masquage est une règle d'accès, pas un filtre d'affichage.
+     *
+     * Il était écrit une seule fois, dans la requête des pages publiques.
+     * Le site obéissait donc, et l'API ne savait rien. Vérifié sur la pile en
+     * marche, sans aucune session :
+     *
+     *   GET /api/chantiers/4                       → le chantier masqué, entier
+     *   GET /api/chantiers?where[masque][equals]=true → la liste des masqués
+     *
+     * Autrement dit, « masquer » retirait la page et laissait la donnée
+     * publique. Le guide remis au client promet l'inverse, et le cas d'usage
+     * qui compte est précisément celui d'un client qui demande à ne pas
+     * apparaître.
+     *
+     * Rendre une clause `where` plutôt qu'un booléen fait porter la règle par
+     * Payload lui-même : elle vaut pour l'API REST, pour GraphQL, pour les
+     * pages, et pour tout ce qui sera branché dessus plus tard. Un visiteur
+     * connecté voit tout, ce qui est nécessaire au back-office pour démasquer.
+     */
+    read: ({ req }) =>
+      req.user ? true : { masque: { not_equals: true } },
     create: ({ req }) => Boolean(req.user),
     update: ({ req }) => Boolean(req.user),
     delete: ({ req }) => Boolean(req.user),

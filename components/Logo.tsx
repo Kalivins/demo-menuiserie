@@ -1,19 +1,35 @@
 /**
- * La marque : une queue d'aronde.
+ * La marque : un assemblage à queue d'aronde, vu de face.
  *
- * L'assemblage à queue d'aronde est le signe que le meuble a été fait par
- * quelqu'un qui savait le faire. Il ne se visse pas, il ne se colle pas, il
- * tient par sa géométrie, et une machine bon marché ne sait pas le tailler.
- * C'est le seul symbole de menuiserie qui dit « massif » sans écrire le mot,
- * et il a la géométrie qu'il faut pour tenir dans un favicon de 32 pixels.
+ * La queue d'aronde est le signe qu'un meuble a été fait par quelqu'un qui
+ * savait le faire. Elle ne se visse pas, elle ne se colle pas, elle tient par
+ * sa géométrie, et une machine bon marché ne sait pas la tailler. C'est le
+ * seul symbole de menuiserie qui dit « massif » sans écrire le mot.
  *
- * Deux pièces qui s'emboîtent, l'une pleine en laiton, l'autre en trait :
- * la marque montre l'assemblage plutôt que la pièce finie.
+ * Trois dessins ont précédé celui-ci, et chacun a échoué pour une raison
+ * différente. Le premier posait deux trapèzes détachés, qui donnaient un seau.
+ * Le deuxième enfermait l'assemblage dans un cadre, qui donnait une caisse.
+ * Le troisième débordait du cadre et n'avait plus de silhouette, donc plus
+ * rien d'un logo.
  *
- * `currentColor` sur la seconde pièce : le trait suit la couleur du texte qui
- * l'entoure, donc la marque fonctionne posée sur le fond sombre du site comme
- * sur le fond clair d'une facture, sans deuxième fichier.
+ * Ce qui marche : **deux pièces pleines**, sans contour, qui se rejoignent le
+ * long d'une couture. Trois détails la rendent juste plutôt que décorative.
+ *
+ * 1. Les queues **s'évasent vers le haut**. C'est cet évasement qui empêche
+ *    l'assemblage de se défaire à la traction, et c'est ce qui distingue une
+ *    queue d'aronde d'un simple tenon droit.
+ * 2. La couture porte des **demi-queues aux deux bords**, comme sur un vrai
+ *    assemblage, où les éléments extrêmes appartiennent toujours à la pièce
+ *    percée.
+ * 3. Un **trait sombre suit la couture**. Sans lui, les deux pièces se lisent
+ *    comme un carré bicolore ; avec lui, l'œil voit deux morceaux de bois qui
+ *    se touchent. À 26 px, c'est le seul détail qui reste lisible, et c'est
+ *    celui qui porte tout le sens.
  */
+
+/** La couture, partagée exactement par les deux pièces. */
+const COUTURE = "L9,17 L7.5,9 L14.5,9 L13,17 L19,17 L17.5,9 L24.5,9 L23,17 L28,17";
+
 export function Logo({ className }: { className?: string }) {
   return (
     <svg
@@ -22,22 +38,23 @@ export function Logo({ className }: { className?: string }) {
       aria-hidden="true"
       focusable="false"
     >
-      {/* La pièce du bas, pleine. Ses deux queues montent dans l'autre, et
-          elles s'évasent vers le haut : c'est cet évasement qui empêche
-          l'assemblage de se défaire à la traction, et c'est ce qui distingue
-          une queue d'aronde d'un simple tenon. */}
+      {/* La pièce percée, en haut. `currentColor` : elle suit la couleur du
+          texte qui l'entoure, donc la marque tient sur le fond sombre du site
+          comme sur le fond clair d'un devis imprimé, sans second fichier. */}
       <path
-        d="M3,21 L9,21 L7,11 L15,11 L13,21 L21,21 L19,11 L27,11 L25,21 L29,21 L29,29 L3,29 Z"
-        fill="var(--color-laiton, #d6a75a)"
+        d={`M4,4 H28 V17 L23,17 L24.5,9 L17.5,9 L19,17 L13,17 L14.5,9 L7.5,9 L9,17 L4,17 Z`}
+        fill="currentColor"
       />
-      {/* La pièce du haut, en trait, creusée des entures qui reçoivent les
-          queues. Les deux tracés partagent exactement la même couture : c'est
-          ce qui fait lire un assemblage plutôt que deux formes voisines. */}
+      {/* La pièce à queues, en bas, toujours en laiton. */}
+      <path d={`M4,17 ${COUTURE} L28,28 L4,28 Z`} fill="var(--color-laiton, #d6a75a)" />
+      {/* Le joint. Il prend la couleur du fond, ce qui est sa seule limite :
+          la marque suppose le fond sombre du site. Posée sur un fond clair,
+          il faudrait passer cette valeur à la couleur de ce fond. */}
       <path
-        d="M3,3 H29 V21 L25,21 L27,11 L19,11 L21,21 L13,21 L15,11 L7,11 L9,21 L3,21 Z"
+        d={`M4,17 ${COUTURE}`}
         fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
+        stroke="var(--color-nuit, #14100d)"
+        strokeWidth="0.9"
         strokeLinejoin="round"
       />
     </svg>

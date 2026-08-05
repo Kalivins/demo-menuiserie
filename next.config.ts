@@ -13,6 +13,22 @@ const nextConfig: NextConfig = {
   },
 
   /**
+   * `experimental.optimizeCss` a été essayé ici, et retiré.
+   *
+   * L'intention était bonne : la feuille de style est le dernier bloqueur de
+   * rendu mesuré, 7 Ko pour 163 ms d'aller-retour sur le réseau bridé que
+   * simule Lighthouse. Le résultat mesuré a dit l'inverse de l'intention.
+   * La balise `<link rel="stylesheet">` est restée dans le document, donc
+   * rien n'a été inliné, et le temps de blocage du fil principal est passé de
+   * 60-140 ms à **590-720 ms**. La note de performance est tombée de 92-95 à
+   * 78-89.
+   *
+   * Gardé en commentaire plutôt qu'effacé : sans cette trace, quelqu'un
+   * relira la liste des bloqueurs de rendu dans six mois et refera exactement
+   * le même essai.
+   */
+
+  /**
    * Les images sont servies sans en-tête de cache, et ça se paie.
    *
    * Lighthouse a chiffré l'oubli : **270 Ko rechargés** à chaque visite,

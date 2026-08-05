@@ -54,13 +54,21 @@ type PhotoBrute = {
  */
 function versSrcset(photo: PhotoBrute): string {
   const tailles = photo.sizes ?? {};
-  const entrees = ["apercu", "moyenne", "grande"]
+
+  /**
+   * Les trois tailles dérivées, et le fichier d'origine jamais.
+   *
+   * La première version ajoutait l'original en fin de `srcset`. Sur un grand
+   * écran en densité double, le navigateur le choisissait : **309 ko** au lieu
+   * des 229 de la taille de 1600 px, pour une image que rien n'affiche
+   * au-dessus de 1600. Le fichier reste sur le disque, il sert d'archive et de
+   * source aux dérivées, et il ne part plus sur le réseau.
+   */
+  return ["apercu", "moyenne", "grande"]
     .map((nom) => tailles[nom])
     .filter((taille): taille is TailleBrute => Boolean(taille?.url && taille.width))
-    .map((taille) => `${taille.url} ${taille.width}w`);
-
-  if (photo.url && photo.width) entrees.push(`${photo.url} ${photo.width}w`);
-  return entrees.join(", ");
+    .map((taille) => `${taille.url} ${taille.width}w`)
+    .join(", ");
 }
 
 function versPhoto(brute: unknown): PhotoAffichable | null {

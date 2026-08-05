@@ -3,12 +3,16 @@
     La queue d'aronde de la marque, en fichier séparé.
 
     Next sert `app/icon.svg` comme favicon, et un favicon est un fichier
-    statique : il ne peut lire aucune variable CSS. Les deux couleurs sont
+    statique : il ne peut lire aucune variable CSS. Les trois couleurs sont
     donc écrites en dur ici, et il faut les changer avec celles de
     `globals.css` le jour où la palette bouge. C'est le seul endroit du dépôt
     où une couleur est dupliquée.
+
+    Le fond est plein plutôt que transparent : un favicon transparent posé sur
+    l'onglet clair d'un navigateur perdrait sa pièce du haut, qui est crème.
   -->
   <rect width="32" height="32" fill="#14100d" />
-  <path d="M3,21 L9,21 L7,11 L15,11 L13,21 L21,21 L19,11 L27,11 L25,21 L29,21 L29,29 L3,29 Z" fill="#d6a75a" />
-  <path d="M3,3 H29 V21 L25,21 L27,11 L19,11 L21,21 L13,21 L15,11 L7,11 L9,21 L3,21 Z" fill="none" stroke="#f4ede3" stroke-width="1.6" stroke-linejoin="round" />
+  <path d="M4,4 H28 V17 L23,17 L24.5,9 L17.5,9 L19,17 L13,17 L14.5,9 L7.5,9 L9,17 L4,17 Z" fill="#f4ede3" />
+  <path d="M4,17 L9,17 L7.5,9 L14.5,9 L13,17 L19,17 L17.5,9 L24.5,9 L23,17 L28,17 L28,28 L4,28 Z" fill="#d6a75a" />
+  <path d="M4,17 L9,17 L7.5,9 L14.5,9 L13,17 L19,17 L17.5,9 L24.5,9 L23,17 L28,17" fill="none" stroke="#14100d" stroke-width="0.9" stroke-linejoin="round" />
 </svg>

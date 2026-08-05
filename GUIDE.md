@@ -159,19 +159,16 @@ Un chantier publié par erreur, une photo qui montre le chantier du voisin, un
 client qui préfère ne pas apparaître. Ça se règle en quatre gestes, et rien
 n'est effacé : le chantier disparaît du site et reste dans vos archives.
 
-1. Ouvrez l'adresse de votre espace atelier en ajoutant **/admin** à la fin.
-2. Connectez-vous, si c'est demandé.
-3. Appuyez sur **Chantiers**, puis sur le chantier concerné.
-4. Cochez la case **Masqué**, et appuyez sur **Save**, en haut à droite.
+1. Ouvrez l'adresse de votre site en ajoutant **/espace** à la fin.
+2. Appuyez sur le chantier concerné.
+3. Descendez jusqu'à **Visibilité**, puis appuyez sur **Retirer du site**.
+4. Appuyez sur **Enregistrer**.
 
-Le chantier quitte le site immédiatement.
+Le chantier quitte le site immédiatement. Il reste dans votre liste, marqué
+**Masqué**, et le bouton devient **Remettre en ligne**.
 
-Pour le remettre, décochez la case au même endroit.
-
-> Cet écran est plus fourni que celui de la publication, et il n'a pas été
-> conçu pour être manipulé debout sur un chantier. Prenez-le au calme. Vous
-> n'y casserez rien : tant que vous ne touchez qu'à la case **Masqué**, il n'y
-> a rien à abîmer.
+> Rien n'est effacé, jamais. Un chantier retiré du site reste chez vous avec
+> ses photos et son texte, et il revient en un appui.
 
 ---
 
@@ -185,9 +182,8 @@ Autant que vous voulez. La page qui les liste en affiche cinquante, soit
 environ un an de votre activité.
 
 **Est-ce que je peux modifier un chantier déjà publié ?**
-Par l'écran **/admin**, oui, de la même façon que pour le masquer. Le titre,
-la commune et la description se modifient. Pour changer les photos, le plus
-simple reste de masquer le chantier et d'en publier un nouveau.
+Oui, entièrement, depuis **/espace**. Le texte, les photos, leur ordre, et le
+fait qu'il soit visible ou non.
 
 **Est-ce que mes photos sont abîmées par le site ?**
 Elles sont allégées pour être affichées vite. Sur un écran, la différence ne
@@ -198,7 +194,7 @@ Seulement avec votre mot de passe. Si vous perdez votre téléphone, appelez-moi
 et je coupe l'accès dans la minute.
 
 **Je veux changer mon mot de passe.**
-Par l'écran **/admin**, rubrique **Comptes**. Ou appelez-moi.
+Depuis **/espace**, onglet **Mon mot de passe**. On vous demandera l'ancien.
 
 **Est-ce que je dois payer quelque chose pour publier ?**
 Non. Ni au chantier, ni au mois, ni à la photo. Vous payez l'hébergement de

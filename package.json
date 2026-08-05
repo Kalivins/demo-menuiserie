@@ -30,6 +30,7 @@
   "dependencies": {
     "@payloadcms/db-postgres": "3.87.0",
     "@payloadcms/next": "3.87.0",
+    "@payloadcms/translations": "3.87.0",
     "graphql": "^16.11.0",
     "next": "16.2.12",
     "payload": "3.87.0",

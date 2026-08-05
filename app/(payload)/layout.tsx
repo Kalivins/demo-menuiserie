@@ -8,6 +8,15 @@ import React from "react";
 
 import { importMap } from "./admin/importMap.js";
 
+/**
+ * L'habillage du back-office.
+ *
+ * Payload 3 n'a pas de réglage `admin.css` : la feuille se charge par un
+ * import ordinaire depuis cette mise en page, après celle de Payload, ce qui
+ * lui donne le dernier mot sur les variables de thème.
+ */
+import "./admin.css";
+
 type Args = {
   children: React.ReactNode;
 };

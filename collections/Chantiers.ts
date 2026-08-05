@@ -19,7 +19,24 @@ export const Chantiers: CollectionConfig = {
   admin: {
     group: champs.groupes.atelier,
     useAsTitle: "titre",
-    defaultColumns: ["titre", "commune", "publieLe", "masque"],
+    /**
+     * La vignette d'abord, l'état ensuite.
+     *
+     * La liste par défaut donnait quatre colonnes de texte pour un contenu
+     * qui est fait de photos : il fallait ouvrir chaque ligne pour savoir de
+     * quel chantier il s'agissait.
+     */
+    defaultColumns: ["vignette", "titre", "commune", "publieLe", "masque"],
+    description:
+      "Les chantiers publiés sur le site. Pour en ajouter un, l'écran de publication est plus rapide.",
+    /**
+     * Le bouton « Aperçu » ouvre la vraie page publique du chantier.
+     *
+     * Sans lui, vérifier une correction demande de retenir l'adresse du site,
+     * de l'ouvrir à côté et de retrouver le chantier à la main.
+     */
+    preview: (doc) =>
+      typeof doc?.slug === "string" ? `/realisations/${doc.slug}` : null,
   },
   access: {
     /**
@@ -92,19 +109,41 @@ export const Chantiers: CollectionConfig = {
         return true;
       },
     },
+    /**
+     * Un champ `ui` : il existe pour la liste et n'a aucune colonne en base.
+     * C'est le support de la vignette, rendue par un composant serveur.
+     */
+    {
+      name: "vignette",
+      type: "ui",
+      label: champs.chantiers.vignette,
+      admin: {
+        components: { Cell: "/components/admin/CelluleVignette#CelluleVignette" },
+      },
+    },
     {
       name: "masque",
       type: "checkbox",
       defaultValue: false,
       label: champs.chantiers.masque,
-      admin: { description: champs.chantiers.masqueAide, position: "sidebar" },
+      admin: {
+        description: champs.chantiers.masqueAide,
+        position: "sidebar",
+        // La colonne affichait `true` et `false`, c'est-à-dire le type de la
+        // donnée montré tel quel à quelqu'un qui pose des fenêtres.
+        components: { Cell: "/components/admin/CelluleMasque#CelluleMasque" },
+      },
     },
     {
       name: "publieLe",
       type: "date",
       label: champs.chantiers.publieLe,
       defaultValue: () => new Date().toISOString(),
-      admin: { position: "sidebar" },
+      admin: {
+        position: "sidebar",
+        // Sans format explicite, Payload sort « July 5th 2026, 11:39 PM ».
+        date: { displayFormat: "d MMMM yyyy" },
+      },
     },
     {
       name: "slug",

@@ -2,6 +2,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { postgresAdapter } from "@payloadcms/db-postgres";
+import { fr } from "@payloadcms/translations/languages/fr";
 import { buildConfig } from "payload";
 import sharp from "sharp";
 
@@ -19,6 +20,74 @@ export default buildConfig({
     importMap: { baseDir: path.resolve(dirname) },
     meta: {
       titleSuffix: ` · ${entreprise.nom}`,
+    },
+
+    components: {
+      /**
+       * Le logo de l'éditeur du CMS remplacé par celui du client.
+       *
+       * C'est la première chose qu'on voit sur l'écran de connexion, et par
+       * défaut elle dit « ceci est un produit qu'on vous a installé ».
+       */
+      graphics: {
+        Logo: "/components/admin/Marque#Marque",
+        Icon: "/components/admin/Marque#Icone",
+      },
+      /**
+       * Le tableau de bord par défaut est une carte de la base de données.
+       * Ce panneau met devant les trois choses qu'un client vient faire.
+       */
+      beforeDashboard: ["/components/admin/Accueil#Accueil"],
+    },
+  },
+
+  /**
+   * L'interface d'administration parle français.
+   *
+   * Sans ce bloc, Payload sert son interface en anglais et le document porte
+   * `lang="en"`. Mesuré sur la version précédente : « Create New »,
+   * « Columns », « Filters », « Search by Titre », « Per Page », et des dates
+   * au format américain, « July 5th 2026, 11:39 PM ». Les libellés des champs
+   * étaient en français, tout le reste non, ce qui donnait le pire des deux :
+   * une interface qui a l'air traduite à moitié.
+   *
+   * `supportedLanguages` ne contient que le français, délibérément. Laissée
+   * ouverte, la liste fait apparaître un sélecteur de langue dans les
+   * préférences du compte, et un menuisier n'a rien à faire d'un menu qui
+   * propose de passer son back-office en croate.
+   */
+  i18n: {
+    supportedLanguages: { fr },
+    fallbackLanguage: "fr",
+
+    /**
+     * Quatre phrases réécrites par-dessus la traduction officielle.
+     *
+     * Le français de Payload est complet et il contourne le genre en le
+     * disant à voix haute : le bouton principal de chaque liste annonçait
+     * « Créer un(e) nouveau ou nouvelle Chantier ». Sur l'écran qu'un client
+     * ouvre en premier, cette phrase fait plus de dégâts que l'anglais, parce
+     * qu'elle ne se lit pas comme une langue étrangère mais comme un outil
+     * mal fini.
+     *
+     * Le contournement est correct pour une bibliothèque, qui ne connaît pas
+     * le genre des mots qu'on va lui donner. Nous, si : nos trois collections
+     * s'appellent Chantier, Photo et Compte. Un impératif sans article règle
+     * le problème pour les trois d'un coup, et se lit mieux qu'un accord
+     * correct.
+     */
+    translations: {
+      fr: {
+        general: {
+          createNew: "Ajouter",
+          createNewLabel: "Ajouter : {{label}}",
+          addNew: "Ajouter",
+          addNewLabel: "Ajouter : {{label}}",
+          // « Par Page: 10 » portait une majuscule anglaise et une espace
+          // manquante avant le deux-points.
+          perPage: "Par page : {{limit}}",
+        },
+      },
     },
   },
 

@@ -1,0 +1,139 @@
+/**
+ * L'habillage du back-office.
+ *
+ * Payload expose ses couleurs en variables CSS et les redéfinir suffit à
+ * remettre l'interface dans la palette du site. C'est la différence entre un
+ * outil qu'on a installé chez quelqu'un et un outil qui appartient à ce
+ * quelqu'un.
+ *
+ * Ce qui est volontairement laissé tel quel : la structure, les tableaux, les
+ * formulaires. Les repeindre ligne par ligne reviendrait à réécrire Payload
+ * en CSS, et le premier changement de version emporterait tout. Là où la
+ * structure gêne vraiment, la réponse est ailleurs : c'est l'espace client,
+ * qui est un écran à nous et pas un thème posé sur celui d'un autre.
+ */
+
+:root {
+  --theme-bg: #14100d;
+  --theme-input-bg: #1c1713;
+  --theme-elevation-0: #14100d;
+  --theme-elevation-50: #1c1713;
+  --theme-elevation-100: #241e19;
+  --theme-elevation-150: #2b241e;
+  --theme-elevation-200: #362d26;
+  --theme-elevation-300: #453a31;
+  --theme-elevation-400: #6b6055;
+  --theme-elevation-500: #8a7d6f;
+  --theme-elevation-600: #b3a596;
+  --theme-elevation-800: #e6ddd1;
+  --theme-elevation-1000: #f4ede3;
+  --theme-text: #f4ede3;
+
+  /* Le laiton reprend la place du bleu de Payload sur tout ce qui agit. */
+  --theme-success-500: #6f9f7f;
+  --color-base-800: #241e19;
+  --theme-baseline-body-size: 15px;
+}
+
+html[data-theme="dark"],
+html[data-theme="light"] {
+  --theme-bg: #14100d;
+  --theme-text: #f4ede3;
+}
+
+/* Les boutons d'action prennent le laiton, comme sur le site. */
+.btn--style-primary .btn__content,
+.btn--style-primary {
+  --color: #14100d;
+  background-color: #d6a75a;
+  border-color: #d6a75a;
+  color: #14100d;
+}
+
+.btn--style-primary:hover {
+  background-color: #e0b46e;
+  border-color: #e0b46e;
+}
+
+/* La marque, dans l'en-tête et sur l'écran de connexion. */
+.marque-admin {
+  width: 3rem;
+  height: 3rem;
+  color: #f4ede3;
+}
+
+.marque-admin-petite {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+
+/* ── Le panneau posé en haut du tableau de bord ─────────────────────────── */
+
+.panneau-atelier {
+  margin-bottom: 2.5rem;
+  padding: 2rem;
+  border: 1px solid #362d26;
+  background-color: #1c1713;
+}
+
+.panneau-atelier__titre {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.75rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.panneau-atelier__intro {
+  margin: 0.6rem 0 0;
+  max-width: 46ch;
+  color: #b3a596;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.panneau-atelier__actions {
+  display: grid;
+  gap: 1px;
+  margin-top: 1.75rem;
+  background-color: #362d26;
+  border: 1px solid #362d26;
+}
+
+@media (min-width: 40rem) {
+  .panneau-atelier__actions {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.panneau-atelier__action {
+  display: block;
+  padding: 1.25rem 1.4rem;
+  background-color: #14100d;
+  text-decoration: none;
+  transition: background-color 200ms ease;
+}
+
+.panneau-atelier__action:hover {
+  background-color: #241e19;
+}
+
+.panneau-atelier__action--principale {
+  background-color: #241e19;
+  box-shadow: inset 3px 0 0 #d6a75a;
+}
+
+.panneau-atelier__action-titre {
+  display: block;
+  color: #f4ede3;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.panneau-atelier__action-texte {
+  display: block;
+  margin-top: 0.4rem;
+  color: #b3a596;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}

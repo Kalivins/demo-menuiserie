@@ -266,6 +266,56 @@ comme un échec SEO ; ce n'en est pas un, et la note n'est pas soumise au seuil.
 Le seuil reste à 95 plutôt que d'être descendu à ce que le site obtient. Une
 porte qu'on ajuste au résultat n'est plus une porte.
 
+### Le back-office, et ce qu'il valait au départ
+
+Un client qui compare cette offre à WordPress ouvre le back-office et juge en
+dix secondes. Ouvert honnêtement, celui de Payload sortait de sa boîte avec
+huit défauts, tous mesurables :
+
+| Défaut | Constat |
+|---|---|
+| Interface en anglais | `lang="en"`, et « Create New », « Columns », « Filters », « Search by Titre », « Per Page » |
+| Dates américaines | « July 5th 2026, 11:39 PM » |
+| Typage exposé | La colonne Masqué affichait `true` et `false` |
+| Aucune vignette | Une liste de chantiers sans photo, alors que le contenu est fait de photos |
+| Marque absente | Le logo de l'éditeur du CMS en haut à gauche, pas celui du client |
+| Aucun lien vers le site | Ni vers l'écran de publication |
+| Tableau de bord inutile | Une grille de collections, c'est-à-dire une carte de la base |
+| Aucun aperçu | Vérifier une correction demandait de retrouver la page à la main |
+
+**Ce qui est corrigé**, et comment :
+
+- **Le français**, par `i18n`, plus quatre phrases réécrites par-dessus la
+  traduction officielle. Celle-ci contourne le genre en le disant à voix
+  haute : « Créer un(e) nouveau ou nouvelle Chantier ». Le contournement est
+  correct pour une bibliothèque, qui ignore le genre des mots qu'on lui
+  donnera. Nos trois collections s'appellent Chantier, Photo et Compte : un
+  impératif sans article règle les trois d'un coup.
+- **Les dates**, par un format explicite sur le champ.
+- **L'état**, par une cellule qui écrit « En ligne » ou « Masqué » plutôt que
+  le booléen, et qui dit ce qui est vrai du chantier au lieu de l'état d'une
+  case.
+- **Les vignettes**, par un composant **serveur**. La liste charge les
+  documents à faible profondeur, donc la ligne ne contient que des
+  identifiants de photos ; un composant client irait les chercher par le
+  réseau, ligne par ligne, après le rendu. Un composant serveur reçoit
+  `payload` et interroge la base pendant le rendu. Le coût est une requête par
+  ligne, acceptable sur un écran consulté quelques fois par mois.
+- **La marque**, sur l'écran de connexion et dans l'en-tête.
+- **Un panneau d'accueil** qui met devant les trois choses qu'un client vient
+  faire, au lieu de la carte des collections.
+- **Un bouton d'aperçu** qui ouvre la vraie page publique du chantier.
+- **Les couleurs du site**, par redéfinition des variables de thème de
+  Payload.
+
+**Ce qui n'est pas corrigé, et ne le sera pas par un thème.** La structure
+reste celle d'un outil de données : des collections, des colonnes, des
+filtres. C'est excellent pour qui sait ce qu'est une collection, et ce n'est
+pas le vocabulaire d'un menuisier. Repeindre Payload écran par écran
+reviendrait à le réécrire en CSS, et la première montée de version emporterait
+tout. La réponse à ce niveau-là est ailleurs : un espace client qui est un
+écran à nous, et non un thème posé sur celui d'un autre.
+
 ### Sécurité du back-office
 
 Cette offre se vend en partie contre WordPress, donc la question mérite des

@@ -2,13 +2,18 @@ import type { Metadata } from "next";
 
 import { chemins } from "../../../content/fr/chemins";
 import { site } from "../../../content/fr/site";
+import { lireTextes } from "../../../lib/textes";
 
 export const metadata: Metadata = {
   title: site.savoirFaire.titre,
   description: site.savoirFaire.intro,
 };
 
-export default function SavoirFaire() {
+export const dynamic = "force-dynamic";
+
+export default async function SavoirFaire() {
+  const textes = await lireTextes();
+
   return (
     <div className="mx-auto w-full max-w-[88rem] px-5 py-20 sm:px-8 sm:py-28 lg:px-12">
       <header className="border-b border-filet pb-14">
@@ -17,7 +22,7 @@ export default function SavoirFaire() {
           {site.savoirFaire.titre}
         </h1>
         <p className="mt-8 max-w-2xl text-lg leading-relaxed text-cendre">
-          {site.savoirFaire.intro}
+          {textes.savoirFaire.intro}
         </p>
       </header>
 
@@ -25,7 +30,7 @@ export default function SavoirFaire() {
           verticale et lente, ce qui est le rythme d'une page qu'on consulte
           avant d'appeler. */}
       <div className="divide-y divide-filet">
-        {site.savoirFaire.metiers.map((metier) => (
+        {textes.savoirFaire.metiers.map((metier) => (
           <section
             key={metier.numero}
             className="apparait grid gap-6 py-14 lg:grid-cols-[8rem_1fr_1.2fr] lg:gap-16 lg:py-20"

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
-import { entreprise, site } from "../../../content/fr/site";
+import { site } from "../../../content/fr/site";
+import { lireTextes } from "../../../lib/textes";
 
 export const metadata: Metadata = {
   title: site.contact.titre,
@@ -20,7 +21,11 @@ export const metadata: Metadata = {
  * Le téléphone reste de toute façon le canal par lequel un artisan est
  * réellement joint.
  */
-export default function Contact() {
+export const dynamic = "force-dynamic";
+
+export default async function Contact() {
+  const textes = await lireTextes();
+
   return (
     <div className="mx-auto w-full max-w-[88rem] px-5 py-20 sm:px-8 sm:py-28 lg:px-12">
       <header className="border-b border-filet pb-14">
@@ -29,38 +34,38 @@ export default function Contact() {
           {site.contact.titre}
         </h1>
         <p className="mt-8 max-w-2xl text-lg leading-relaxed text-cendre">
-          {site.contact.intro}
+          {textes.contact.intro}
         </p>
       </header>
 
       <div className="grid gap-16 py-16 lg:grid-cols-2 lg:gap-24 lg:py-24">
         <div>
           <a
-            href={`tel:${entreprise.telephone.replace(/\s/g, "")}`}
+            href={`tel:${textes.entreprise.telephone.replace(/\s/g, "")}`}
             className="chiffre block text-[clamp(2.2rem,6vw,4rem)] no-underline hover:text-laiton"
           >
-            {entreprise.telephone}
+            {textes.entreprise.telephone}
           </a>
 
           <dl className="mt-14 space-y-8">
             <div>
               <dt className="surtitre">{site.contact.courrielLibelle}</dt>
               <dd className="mt-3 break-words text-lg">
-                <a href={`mailto:${entreprise.courriel}`}>
-                  {entreprise.courriel}
+                <a href={`mailto:${textes.entreprise.courriel}`}>
+                  {textes.entreprise.courriel}
                 </a>
               </dd>
             </div>
             <div>
               <dt className="surtitre">{site.contact.adresseLibelle}</dt>
               <dd className="mt-3 text-lg leading-relaxed text-cendre">
-                {entreprise.adresse}
+                {textes.entreprise.adresse}
               </dd>
             </div>
             <div>
               <dt className="surtitre">{site.contact.horairesLibelle}</dt>
               <dd className="mt-3 text-lg leading-relaxed text-cendre">
-                {entreprise.horaires}
+                {textes.entreprise.horaires}
               </dd>
             </div>
           </dl>

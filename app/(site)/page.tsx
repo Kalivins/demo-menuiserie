@@ -1,8 +1,9 @@
 import { CarteChantier } from "../../components/CarteChantier";
 import { ImageSite } from "../../components/ImageSite";
 import { chemins } from "../../content/fr/chemins";
-import { entreprise, site } from "../../content/fr/site";
+import { site } from "../../content/fr/site";
 import { listerChantiers } from "../../lib/chantiers";
+import { lireTextes } from "../../lib/textes";
 
 /**
  * `force-dynamic`, et c'est délibéré.
@@ -18,7 +19,10 @@ import { listerChantiers } from "../../lib/chantiers";
 export const dynamic = "force-dynamic";
 
 export default async function Accueil() {
-  const chantiers = await listerChantiers(3);
+  const [chantiers, textes] = await Promise.all([
+    listerChantiers(3),
+    lireTextes(),
+  ]);
 
   return (
     <>
@@ -42,10 +46,10 @@ export default async function Accueil() {
         <div className="relative mx-auto flex min-h-[78svh] w-full max-w-[88rem] flex-col justify-end px-5 pb-16 pt-28 sm:px-8 sm:pb-24 lg:px-12 lg:pb-28">
           <p className="surtitre">{site.accueil.surtitre}</p>
           <h1 className="titre mt-6 max-w-4xl text-[clamp(2.6rem,8vw,6.5rem)]">
-            {site.accueil.titre}
+            {textes.accueil.titre}
           </h1>
           <p className="mt-8 max-w-xl text-lg leading-relaxed text-cendre sm:text-xl">
-            {site.accueil.intro}
+            {textes.accueil.intro}
           </p>
 
           <div className="mt-10 flex flex-wrap gap-4">
@@ -126,7 +130,7 @@ export default async function Accueil() {
           </div>
 
           <ul className="mt-16 grid gap-px border border-filet/70 bg-filet/70 sm:grid-cols-2 lg:grid-cols-4">
-            {site.savoirFaire.metiers.map((metier) => (
+            {textes.savoirFaire.metiers.map((metier) => (
               <li key={metier.numero} className="bg-ombre p-8 lg:p-10">
                 <p className="chiffre text-3xl text-laiton/70">{metier.numero}</p>
                 <h3 className="titre-section mt-6 text-2xl">{metier.titre}</h3>
@@ -186,10 +190,10 @@ export default async function Accueil() {
 
           <div className="mt-12 flex flex-wrap items-center gap-x-12 gap-y-6">
             <a
-              href={`tel:${entreprise.telephone.replace(/\s/g, "")}`}
+              href={`tel:${textes.entreprise.telephone.replace(/\s/g, "")}`}
               className="chiffre text-3xl no-underline hover:text-laiton sm:text-4xl"
             >
-              {entreprise.telephone}
+              {textes.entreprise.telephone}
             </a>
             <a href={chemins.contact} className="text-laiton">
               {site.accueil.contact.lien}

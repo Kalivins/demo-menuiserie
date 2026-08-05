@@ -89,8 +89,12 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    textes: Texte;
+  };
+  globalsSelect: {
+    textes: TextesSelect<false> | TextesSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -120,6 +124,8 @@ export interface UtilisateurAuthOperations {
   };
 }
 /**
+ * Les chantiers publiés sur le site. Pour en ajouter un, l'écran de publication est plus rapide.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "chantiers".
  */
@@ -426,6 +432,70 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * Les textes des pages. Chaque champ laissé vide reprend le texte d'origine, ce qui permet d'annuler une modification en effaçant simplement ce qu'on a écrit.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "textes".
+ */
+export interface Texte {
+  id: number;
+  telephone?: string | null;
+  courriel?: string | null;
+  adresse?: string | null;
+  horaires?: string | null;
+  accueilTitre?: string | null;
+  accueilIntro?: string | null;
+  savoirFaireIntro?: string | null;
+  metiers?:
+    | {
+        titre: string;
+        texte: string;
+        id?: string | null;
+      }[]
+    | null;
+  atelierIntro?: string | null;
+  atelierParagraphes?:
+    | {
+        texte: string;
+        id?: string | null;
+      }[]
+    | null;
+  contactIntro?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "textes_select".
+ */
+export interface TextesSelect<T extends boolean = true> {
+  telephone?: T;
+  courriel?: T;
+  adresse?: T;
+  horaires?: T;
+  accueilTitre?: T;
+  accueilIntro?: T;
+  savoirFaireIntro?: T;
+  metiers?:
+    | T
+    | {
+        titre?: T;
+        texte?: T;
+        id?: T;
+      };
+  atelierIntro?: T;
+  atelierParagraphes?:
+    | T
+    | {
+        texte?: T;
+        id?: T;
+      };
+  contactIntro?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

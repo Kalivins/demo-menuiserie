@@ -45,6 +45,51 @@ export const champs = {
   },
 } as const;
 
+/**
+ * Les libellés de l'écran des textes.
+ *
+ * Chaque champ y est facultatif : laissé vide, il vaut ce qu'écrit
+ * `content/fr/site.ts`. Les aides le disent onglet par onglet, parce que
+ * « laisser vide pour rétablir » est une mécanique qu'aucun CMS ne propose
+ * d'habitude et que personne ne devine.
+ */
+export const textes = {
+  label: { singular: "Textes du site", plural: "Textes du site" },
+  description:
+    "Les textes des pages. Chaque champ laissé vide reprend le texte d'origine, ce qui permet d'annuler une modification en effaçant simplement ce qu'on a écrit.",
+
+  onglets: {
+    coordonnees: "Coordonnées",
+    accueil: "Accueil",
+    savoirFaire: "Savoir-faire",
+    atelier: "L'atelier",
+    contact: "Contact",
+  },
+
+  aides: {
+    coordonnees:
+      "Elles s'affichent dans le pied de page, sur la page Contact et sur la page de l'atelier.",
+    accueil: "Le titre et le paragraphe du haut de la page d'accueil.",
+    savoirFaire:
+      "Les quatre métiers, tels qu'ils apparaissent sur l'accueil et sur la page Savoir-faire.",
+    atelier: "Les paragraphes de la page L'atelier.",
+    contact: "Le paragraphe d'introduction de la page Contact.",
+  },
+
+  telephone: "Téléphone",
+  courriel: "Courriel",
+  adresse: "Adresse de l'atelier",
+  horaires: "Horaires",
+  accueilTitre: "Titre de l'accueil",
+  accueilIntro: "Paragraphe d'accueil",
+  intro: "Paragraphe d'introduction",
+  metiers: "Les métiers",
+  metierTitre: "Nom du métier",
+  metierTexte: "Description",
+  paragraphes: "Paragraphes",
+  paragraphe: "Paragraphe",
+} as const;
+
 /** Le panneau posé en haut du tableau de bord du back-office. */
 export const adminAccueil = {
   titre: "Votre atelier",

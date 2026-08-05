@@ -7,3 +7,6 @@
  * configuration. Une constante isolée coupe le cycle.
  */
 export const ETIQUETTE_CHANTIERS = "chantiers";
+
+/** Les textes de pages, modifiables par le client. */
+export const ETIQUETTE_TEXTES = "textes";

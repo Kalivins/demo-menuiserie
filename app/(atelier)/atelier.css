@@ -194,3 +194,193 @@ body {
     animation-duration: 0s !important;
   }
 }
+
+/* ═══ L'espace client ═══════════════════════════════════════════════════════
+ *
+ * Il partage les classes de base de l'écran de publication (`.champ`,
+ * `.saisie`, `.bouton`), et c'est délibéré : la hauteur de cible tactile et
+ * l'anneau de focus doivent être identiques d'un écran à l'autre. Ce qui suit
+ * n'ajoute que la mise en page propre à l'espace.
+ */
+
+.espace-cadre {
+  @apply mx-auto flex min-h-dvh w-full max-w-3xl flex-col;
+  padding-left: max(1.25rem, env(safe-area-inset-left));
+  padding-right: max(1.25rem, env(safe-area-inset-right));
+}
+
+.espace-barre {
+  @apply flex flex-wrap items-center justify-between gap-4 border-b border-filet py-4;
+}
+
+.espace-barre__liens {
+  @apply flex flex-wrap gap-x-5 gap-y-2;
+}
+
+.espace-barre__lien {
+  @apply py-1 text-sm text-gris no-underline;
+}
+
+.espace-barre__lien[aria-current="page"] {
+  @apply text-encre;
+  box-shadow: inset 0 -2px 0 var(--color-bois);
+}
+
+.espace-barre__actions {
+  @apply flex flex-wrap items-center gap-4;
+}
+
+.espace-barre__discret {
+  @apply text-sm text-gris underline underline-offset-4;
+}
+
+.bouton-court {
+  @apply min-h-11 px-4 text-sm;
+}
+
+.espace-contenu {
+  @apply flex-1 py-8;
+  padding-bottom: calc(3rem + env(safe-area-inset-bottom));
+}
+
+.espace-entete {
+  @apply mb-8;
+}
+
+.espace-titre {
+  @apply text-2xl font-semibold tracking-tight;
+}
+
+.espace-intro {
+  @apply mt-2 max-w-prose text-sm leading-relaxed text-gris;
+}
+
+.espace-fil {
+  @apply mb-3 text-sm;
+}
+
+.espace-formulaire {
+  @apply flex flex-col gap-6;
+}
+
+.espace-bloc {
+  @apply flex flex-col gap-4 border border-filet bg-white p-5;
+}
+
+.espace-bloc__titre {
+  @apply text-base font-semibold;
+}
+
+.espace-sous-bloc {
+  @apply flex flex-col gap-4 border-l-2 border-filet pl-4;
+}
+
+/* Le texte d'origine, sous un champ laissé vide. C'est la pièce qui rend
+   compréhensible la règle « vide égale texte par défaut ». */
+.espace-origine {
+  @apply text-sm leading-relaxed text-gris;
+}
+
+/* ── La liste des chantiers ─────────────────────────────────────────────── */
+
+.espace-liste {
+  @apply flex flex-col gap-px border border-filet bg-filet;
+}
+
+.espace-ligne__lien {
+  @apply grid min-h-20 items-center gap-x-4 gap-y-2 bg-white p-3 no-underline;
+  /* Vignette, texte, état : trois colonnes sur un écran large, et deux sur un
+     téléphone, où l'état passe sous le texte. Le titre d'un chantier vaut
+     mieux qu'une troncature à quinze caractères. */
+  grid-template-columns: auto 1fr;
+}
+
+@media (min-width: 30rem) {
+  .espace-ligne__lien {
+    grid-template-columns: auto 1fr auto;
+  }
+}
+
+.espace-ligne__lien:hover {
+  @apply bg-papier;
+}
+
+.espace-ligne__vignette {
+  @apply block h-16 w-20 shrink-0 overflow-hidden bg-filet;
+}
+
+.espace-ligne__vignette img {
+  @apply h-full w-full object-cover;
+}
+
+.espace-ligne__corps {
+  @apply flex min-w-0 flex-1 flex-col gap-1;
+}
+
+.espace-ligne__titre {
+  @apply text-base font-medium;
+  /* Deux lignes au maximum : au-delà, la ligne de liste devient un bloc et la
+     liste perd son balayage vertical. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.espace-ligne__meta {
+  @apply text-sm text-gris;
+}
+
+.espace-etat {
+  @apply w-fit shrink-0 border border-vert px-2.5 py-1 text-xs text-vert;
+  grid-column: 2;
+}
+
+@media (min-width: 30rem) {
+  .espace-etat {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+
+.espace-etat--masque {
+  @apply border-alerte text-alerte;
+}
+
+.espace-vide {
+  @apply flex flex-col items-start gap-5 border border-filet bg-white p-8 text-gris;
+}
+
+/* ── Les photos d'un chantier ───────────────────────────────────────────── */
+
+.espace-photos {
+  @apply grid grid-cols-2 gap-3 sm:grid-cols-3;
+}
+
+.espace-photo {
+  @apply flex flex-col gap-1 border border-filet bg-papier p-2;
+}
+
+.espace-photo--echec {
+  @apply border-alerte;
+}
+
+.espace-photo__image {
+  @apply aspect-square w-full bg-filet object-cover;
+}
+
+.espace-photo__couverture {
+  @apply text-xs font-medium text-bois;
+}
+
+.espace-photo__etat {
+  @apply text-xs text-gris;
+}
+
+.espace-photo__actions {
+  @apply mt-auto flex flex-wrap gap-3 pt-1;
+}
+
+.espace-photo__actions button:disabled {
+  @apply cursor-not-allowed text-gris opacity-40 no-underline;
+}

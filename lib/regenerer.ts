@@ -1,7 +1,7 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 
 import { chemins } from "../content/fr/chemins";
-import { ETIQUETTE_CHANTIERS } from "./etiquettes";
+import { ETIQUETTE_CHANTIERS, ETIQUETTE_TEXTES } from "./etiquettes";
 
 /**
  * Remet le site à jour après une publication.
@@ -17,6 +17,23 @@ import { ETIQUETTE_CHANTIERS } from "./etiquettes";
  * servaient. Sans le premier, les pages se refabriqueraient à l'identique à
  * partir de données périmées.
  */
+/**
+ * Régénère tout le site.
+ *
+ * Un texte de page touche l'accueil, le savoir-faire, l'atelier, le contact et
+ * le pied de page de chaque écran. Invalider trois chemins ne suffit pas, et
+ * lister tous les chemins un par un serait une liste qui se périme au premier
+ * ajout de page. `layout` invalide la mise en page et tout ce qu'elle contient.
+ */
+export function regenererLeSite(): void {
+  try {
+    revalidateTag(ETIQUETTE_TEXTES, "max");
+    revalidatePath(chemins.accueil, "layout");
+  } catch {
+    /* Voir le commentaire de `regenererLesPages`. */
+  }
+}
+
 export function regenererLesPages(slug?: string | null): void {
   try {
     // Le second argument est obligatoire depuis Next 16. `max` expire tout ce

@@ -26,6 +26,8 @@ export const cheminsApi = {
   chantiers: "/api/chantiers",
   connexion: "/api/utilisateurs/login",
   deconnexion: "/api/utilisateurs/logout",
+  comptes: "/api/utilisateurs",
+  textes: "/api/globals/textes",
 } as const;
 
 export async function televerserPhoto(

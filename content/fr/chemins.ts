@@ -12,6 +12,10 @@ export const chemins = {
   atelier: "/atelier",
   contact: "/contact",
   publier: "/publier",
+  espace: "/espace",
+  espaceTextes: "/espace/textes",
+  espaceCompte: "/espace/compte",
+  espaceChantier: (id: string | number) => `/espace/chantier/${id}`,
   connexion: "/connexion",
   backOffice: "/admin",
 } as const;

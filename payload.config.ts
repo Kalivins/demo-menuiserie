@@ -10,6 +10,7 @@ import { Chantiers } from "./collections/Chantiers";
 import { migrations } from "./migrations";
 import { Photos } from "./collections/Photos";
 import { Utilisateurs } from "./collections/Utilisateurs";
+import { Textes } from "./globals/Textes";
 import { entreprise } from "./content/fr/site";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -92,6 +93,12 @@ export default buildConfig({
   },
 
   collections: [Chantiers, Photos, Utilisateurs],
+
+  /**
+   * Un global plutôt qu'une collection : il n'y a qu'un seul jeu de textes
+   * pour le site, et une collection obligerait à choisir lequel afficher.
+   */
+  globals: [Textes],
 
   /**
    * Aucun éditeur de texte riche n'est déclaré, et aucun n'est installé.

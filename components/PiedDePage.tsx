@@ -1,7 +1,17 @@
 import { chemins } from "../content/fr/chemins";
 import { entreprise, site } from "../content/fr/site";
+import { lireTextes } from "../lib/textes";
 
-export function PiedDePage() {
+/**
+ * Composant serveur asynchrone, appelé depuis la mise en page.
+ *
+ * Les coordonnées y sont affichées sur chaque page du site, donc c'est aussi
+ * le premier endroit qui bénéficie de leur passage en base : un numéro qui
+ * change se corrige une fois et s'applique partout.
+ */
+export async function PiedDePage() {
+  const textes = await lireTextes();
+
   return (
     <footer className="relative z-10 mt-24 border-t border-filet/70 bg-ombre">
       <div className="mx-auto w-full max-w-[88rem] px-5 py-16 sm:px-8 lg:px-12">
@@ -15,19 +25,19 @@ export function PiedDePage() {
 
           <div className="text-sm leading-relaxed">
             <p className="surtitre">{site.contact.adresseLibelle}</p>
-            <p className="mt-3 text-cendre">{entreprise.adresse}</p>
-            <p className="mt-1 text-cendre">{entreprise.horaires}</p>
+            <p className="mt-3 text-cendre">{textes.entreprise.adresse}</p>
+            <p className="mt-1 text-cendre">{textes.entreprise.horaires}</p>
           </div>
 
           <div className="text-sm leading-relaxed">
             <p className="surtitre">{site.contact.telephoneLibelle}</p>
             <p className="mt-3">
-              <a href={`tel:${entreprise.telephone.replace(/\s/g, "")}`}>
-                {entreprise.telephone}
+              <a href={`tel:${textes.entreprise.telephone.replace(/\s/g, "")}`}>
+                {textes.entreprise.telephone}
               </a>
             </p>
             <p className="mt-1">
-              <a href={`mailto:${entreprise.courriel}`}>{entreprise.courriel}</a>
+              <a href={`mailto:${textes.entreprise.courriel}`}>{textes.entreprise.courriel}</a>
             </p>
           </div>
         </div>

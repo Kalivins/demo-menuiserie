@@ -218,3 +218,44 @@ vous pouvez.
 
 Il n'existe pas de mauvaise question sur cet outil. S'il faut vous expliquer
 deux fois la même chose, c'est l'outil qui est à revoir.
+
+---
+
+# Votre espace
+
+En plus de l'écran de publication, une adresse regroupe tout ce que vous
+pouvez changer vous-même. Ajoutez **/espace** à la fin de l'adresse de votre
+site.
+
+Trois onglets, et rien d'autre.
+
+## Mes chantiers
+
+La liste de tout ce qui est publié, du plus récent au plus ancien, avec sa
+photo et son état. Un chantier retiré du site y apparaît quand même, marqué
+**Masqué** : c'est le seul endroit où vous le retrouverez.
+
+Appuyez sur un chantier pour le corriger. Vous pouvez y changer le texte,
+ajouter ou retirer des photos, **changer leur ordre** avec les boutons Monter
+et Descendre, et retirer le chantier du site ou l'y remettre.
+
+> La première photo de la liste est celle qui s'affiche dans la liste des
+> chantiers, sur le site. Pour en changer, faites-la monter jusqu'en haut.
+
+## Les textes du site
+
+Vos coordonnées, le titre de l'accueil, vos métiers, les paragraphes de la
+page de l'atelier.
+
+**Un champ laissé vide reprend le texte d'origine**, celui qui a été écrit à
+la livraison. C'est écrit sous chaque champ vide, et c'est aussi la façon
+d'annuler : effacez ce que vous avez écrit, enregistrez, et le texte de départ
+revient. Vous ne pouvez donc pas vider votre site par erreur.
+
+Le site est à jour dès que vous enregistrez.
+
+## Mon mot de passe
+
+On vous demande d'abord l'ancien. C'est volontaire : votre téléphone reste
+connecté un mois, et sans cette question, quelqu'un qui l'attrape pendant la
+pause pourrait changer le mot de passe et vous mettre dehors.

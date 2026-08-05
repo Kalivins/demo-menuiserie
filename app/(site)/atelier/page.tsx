@@ -3,14 +3,19 @@ import type { Metadata } from "next";
 import { ImageSite } from "../../../components/ImageSite";
 
 import { chemins } from "../../../content/fr/chemins";
-import { entreprise, site } from "../../../content/fr/site";
+import { site } from "../../../content/fr/site";
+import { lireTextes } from "../../../lib/textes";
 
 export const metadata: Metadata = {
   title: site.atelier.titre,
   description: site.atelier.intro,
 };
 
-export default function Atelier() {
+export const dynamic = "force-dynamic";
+
+export default async function Atelier() {
+  const textes = await lireTextes();
+
   return (
     <div className="mx-auto w-full max-w-[88rem] px-5 py-20 sm:px-8 sm:py-28 lg:px-12">
       <header className="border-b border-filet pb-14">
@@ -19,13 +24,13 @@ export default function Atelier() {
           {site.atelier.titre}
         </h1>
         <p className="mt-8 max-w-2xl text-lg leading-relaxed text-cendre">
-          {site.atelier.intro}
+          {textes.atelier.intro}
         </p>
       </header>
 
       <div className="grid gap-12 py-16 lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:py-24">
         <div className="space-y-7">
-          {site.atelier.paragraphes.map((paragraphe) => (
+          {textes.atelier.paragraphes.map((paragraphe) => (
             <p key={paragraphe} className="text-lg leading-relaxed">
               {paragraphe}
             </p>
@@ -61,27 +66,27 @@ export default function Atelier() {
           <div>
             <p className="surtitre">{site.contact.adresseLibelle}</p>
             <p className="mt-3 leading-relaxed text-cendre">
-              {entreprise.adresse}
+              {textes.entreprise.adresse}
             </p>
           </div>
           <div>
             <p className="surtitre">{site.contact.horairesLibelle}</p>
             <p className="mt-3 leading-relaxed text-cendre">
-              {entreprise.horaires}
+              {textes.entreprise.horaires}
             </p>
           </div>
           <div>
             <p className="surtitre">{site.contact.telephoneLibelle}</p>
             <p className="mt-3">
-              <a href={`tel:${entreprise.telephone.replace(/\s/g, "")}`}>
-                {entreprise.telephone}
+              <a href={`tel:${textes.entreprise.telephone.replace(/\s/g, "")}`}>
+                {textes.entreprise.telephone}
               </a>
             </p>
           </div>
           <div>
             <p className="surtitre">{site.contact.courrielLibelle}</p>
             <p className="mt-3 break-words">
-              <a href={`mailto:${entreprise.courriel}`}>{entreprise.courriel}</a>
+              <a href={`mailto:${textes.entreprise.courriel}`}>{textes.entreprise.courriel}</a>
             </p>
           </div>
         </div>

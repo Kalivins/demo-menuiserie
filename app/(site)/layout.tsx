@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 
+import { fraunces, inter } from "../polices";
 import { EnTete } from "../../components/EnTete";
 import { PiedDePage } from "../../components/PiedDePage";
 import { site } from "../../content/fr/site";
@@ -29,7 +30,7 @@ export default function LayoutSite({
   children: React.ReactNode;
 }) {
   return (
-    <html lang={site.langue}>
+    <html lang={site.langue} className={`${fraunces.variable} ${inter.variable}`}>
       <body className="grain flex min-h-dvh flex-col">
         <a
           href="#contenu"

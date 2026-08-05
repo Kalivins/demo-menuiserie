@@ -5,6 +5,7 @@
    en plus. */
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { preload } from "react-dom";
 
 import { chemins } from "../../../../content/fr/chemins";
 import { site } from "../../../../content/fr/site";
@@ -18,10 +19,30 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const chantier = await lireChantier(slug);
-  if (!chantier) return {};
+
+  /**
+   * Un repli, jamais un objet vide.
+   *
+   * `lireChantier` avale les erreurs de base et renvoie `null`. Une page dont
+   * le corps s'affiche mais dont les métadonnées sont parties en erreur
+   * sortait alors sans description : c'est exactement ce que Lighthouse a
+   * relevé sur cette fiche, avec un contenu correct à l'écran et neuf points
+   * de SEO en moins. Le corps et les métadonnées sont deux appels distincts,
+   * donc deux occasions distinctes d'échouer.
+   */
+  if (!chantier) return { description: site.meta.description };
+
   return {
     title: `${chantier.titre}, ${chantier.commune}`,
-    description: chantier.description,
+    /**
+     * Repassée sur une seule ligne, et bornée.
+     *
+     * La description est saisie dans un champ multiligne : telle quelle, elle
+     * porte un saut de ligne, et Next n'émet alors aucune balise. La page
+     * sortait avec son titre et sans description, ce qui a coûté neuf points
+     * de SEO à Lighthouse sans que rien ne le signale ailleurs.
+     */
+    description: chantier.description.replace(/\s+/g, " ").slice(0, 160),
   };
 }
 
@@ -31,6 +52,18 @@ export default async function FicheChantier({ params }: Props) {
   if (!chantier) notFound();
 
   const [couverture, ...suite] = chantier.photos;
+
+  // Même raison que dans `ImageSite` : la couverture est l'élément qui décide
+  // du plus grand rendu de contenu, et une balise découverte à l'analyse du
+  // document part trop tard.
+  if (couverture) {
+    preload(couverture.url, {
+      as: "image",
+      imageSrcSet: couverture.srcset,
+      imageSizes: "100vw",
+      fetchPriority: "high",
+    });
+  }
 
   return (
     <article>
@@ -90,7 +123,7 @@ export default async function FicheChantier({ params }: Props) {
               {chantier.description}
             </p>
             {chantier.publieLe && (
-              <p className="mt-6 text-xs uppercase tracking-[0.14em] text-cendre/70">
+              <p className="mt-6 text-xs uppercase tracking-[0.14em] text-cendre">
                 {site.realisations.publieLe}{" "}
                 <time dateTime={dateIso(chantier.publieLe)}>
                   {dateFr(chantier.publieLe)}

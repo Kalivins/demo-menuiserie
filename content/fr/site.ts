@@ -192,17 +192,31 @@ export const site = {
     droits: `© ${entreprise.nom}`,
   },
 
+  /**
+   * Les images du site lui-même, avec les largeurs que `preparer-photos.mjs`
+   * en a tirées. Chaque entrée décrit un `srcset` : le navigateur choisit,
+   * et un téléphone ne télécharge pas l'image de 2400 px.
+   */
   images: {
     ouverture: {
-      src: "/images/ouverture.jpg",
+      base: "/images/ouverture",
+      largeurs: [640, 1280, 2400],
+      largeur: 2400,
+      hauteur: 1350,
       alt: "Un rabot posé sur un établi, au milieu de copeaux de bois clair.",
     },
     atelierMains: {
-      src: "/images/atelier-mains.jpg",
+      base: "/images/atelier-mains",
+      largeurs: [640, 1280],
+      largeur: 1280,
+      hauteur: 960,
       alt: "Les mains d'un menuisier guidant une pièce de bois sur un établi.",
     },
     atelierEtabli: {
-      src: "/images/atelier-etabli.jpg",
+      base: "/images/atelier-etabli",
+      largeurs: [640, 1280],
+      largeur: 1280,
+      hauteur: 1600,
       alt: "Un compagnon assemblant un cadre de bois dans l'atelier.",
     },
   },

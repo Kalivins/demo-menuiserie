@@ -22,12 +22,23 @@ export function CarteChantier({
   chantier,
   large = false,
   priorite = false,
+  niveau = "h3",
 }: {
   chantier: ChantierAffichable;
   large?: boolean;
   priorite?: boolean;
+  /**
+   * Le niveau du titre de la carte, imposé par la page qui l'accueille.
+   *
+   * Sur l'accueil, les cartes vivent sous un `h2` de section, donc `h3`. Sur
+   * la page des chantiers, elles suivent directement le `h1` : un `h3` y saute
+   * un niveau, ce que Lighthouse relève et qui désoriente réellement quelqu'un
+   * qui navigue de titre en titre au lecteur d'écran.
+   */
+  niveau?: "h2" | "h3";
 }) {
   const couverture = chantier.photos[0];
+  const Titre = niveau;
 
   return (
     <article className={`groupe-chantier ${large ? "sm:col-span-2" : ""}`}>
@@ -63,12 +74,14 @@ export function CarteChantier({
           </div>
         )}
 
-        <div className="mt-5 flex items-baseline justify-between gap-4 border-t border-filet pt-4">
-          <h3 className="titre-section text-xl sm:text-2xl">{chantier.titre}</h3>
+        <div className="filet-chantier mt-5 flex items-baseline justify-between gap-4 border-t border-filet pt-4">
+          <Titre className="titre-chantier titre-section text-xl sm:text-2xl">
+            {chantier.titre}
+          </Titre>
           {chantier.publieLe && (
             <time
               dateTime={dateIso(chantier.publieLe)}
-              className="shrink-0 text-xs text-cendre/70"
+              className="shrink-0 text-xs text-cendre"
             >
               {dateFr(chantier.publieLe)}
             </time>

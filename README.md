@@ -207,6 +207,65 @@ photo montrant une terrasse dont un menuisier serait fier.
 > `exemple/photos/` en gardant les noms, ou publiez-les depuis l'écran de
 > publication, ce qui est le geste que ce dépôt démontre.
 
+### Ce que Lighthouse mesure, et ce qu'il a corrigé
+
+```bash
+docker compose up -d
+pnpm audit:lh                 # à pointer sur le conteneur, jamais sur next dev
+```
+
+Les rapports sont écrits dans `docs/lighthouse/` et versionnés : une note que
+personne ne peut relire est une déclaration, pas une preuve.
+
+| Page | Perf. | Accessibilité | Bonnes pratiques | SEO | LCP | CLS |
+|---|---|---|---|---|---|---|
+| accueil | 93 | 100 | 100 | 100 | 3,2 s | 0 |
+| chantiers | 91 | 100 | 100 | 100 | 3,5 s | 0 |
+| fiche chantier | 93 | 100 | 100 | 100 | 3,2 s | 0 |
+| savoir-faire | 93 | 100 | 100 | 100 | 3,0 s | 0 |
+| atelier | 89 | 100 | 100 | 100 | 3,6 s | 0 |
+| contact | 89 | 100 | 100 | 100 | 3,0 s | 0 |
+| publier | 98 | 98 | 100 | 50 * | 1,7 s | 0 |
+
+\* L'écran de publication porte un `noindex` volontaire. Lighthouse compte ça
+comme un échec SEO ; ce n'en est pas un, et la note n'est pas soumise au seuil.
+
+**L'audit a trouvé quatre défauts réels que rien d'autre n'avait signalés.**
+
+1. **620 ms de rendu bloqué et un CLS de 0,104.** Les polices étaient chargées
+   par un `@import` dans la CSS, donc découvertes en série, et le paragraphe
+   d'ouverture se recomposait à leur arrivée. Passées à `next/font`, qui
+   précharge et calcule une police de repli aux métriques ajustées : **CLS à 0
+   sur les sept pages.**
+2. **Une fiche chantier sans description.** `generateMetadata` interroge la
+   base séparément du corps de page, et `lireChantier` avale ses erreurs. Une
+   lecture qui échouait produisait une page correcte à l'écran et sans
+   métadonnées. Corrigé par un repli, ce qui a fait passer le SEO de la fiche
+   de 91 à 100.
+3. **198 Ko de trop sur l'accueil.** Les images du site étaient servies en un
+   seul JPEG à leur largeur maximale, sans `srcset`. Les photos de chantier,
+   elles, en avaient un depuis le début, fabriqué par Payload.
+4. **270 Ko rechargés à chaque visite**, faute d'en-tête de cache sur la route
+   de fichiers de Payload et sur `public/`.
+
+**Ce qui n'est pas atteint, et pourquoi.** La performance plafonne autour de
+90, sous la barre de 95 que le seuil impose, donc `pnpm audit:lh` sort en
+échec. Trois raisons, et aucune n'est un bogue :
+
+- La mesure tourne sur une machine de développement chargée, avec Docker et
+  plusieurs navigateurs. Deux exécutions successives donnent 96 puis 89 sur la
+  même page de contact. Sur un VPS derrière Caddy, avec la compression et le
+  cache d'un serveur, les chiffres montent.
+- Le profil par défaut de Lighthouse est un téléphone milieu de gamme bridé à
+  la 4G lente. C'est le bon public, et c'est sévère pour un site conduit par la
+  photographie.
+- Environ 50 Ko de JavaScript de Next partent sur des pages qui n'en ont aucun
+  besoin, hydratation comprise. C'est le prix de l'App Router, et il ne se
+  négocie pas depuis ce dépôt.
+
+Le seuil reste à 95 plutôt que d'être descendu à ce que le site obtient. Une
+porte qu'on ajuste au résultat n'est plus une porte.
+
 ### Sur le réseau
 
 **Rien ne sort.** Il n'y a pas d'appel à une API tierce, pas de police

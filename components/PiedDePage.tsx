@@ -35,11 +35,11 @@ export function PiedDePage() {
         {/* Écrit sur chaque page, et pas seulement dans le README : ce dépôt
             est publié, et une démonstration qui se fait passer pour l'atelier
             de quelqu'un est une démonstration malhonnête. */}
-        <p className="mt-14 max-w-3xl border-t border-filet pt-8 text-xs leading-relaxed text-cendre/80">
+        <p className="mt-14 max-w-3xl border-t border-filet pt-8 text-xs leading-relaxed text-cendre">
           {site.piedDePage.demonstration}
         </p>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 text-xs text-cendre/70">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 text-xs text-cendre">
           <span>{site.piedDePage.droits}</span>
           <a href={chemins.publier} className="no-underline hover:text-laiton">
             {site.piedDePage.espacePro}

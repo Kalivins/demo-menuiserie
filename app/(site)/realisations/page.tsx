@@ -36,7 +36,19 @@ export default async function Realisations() {
             <CarteChantier
               key={chantier.id}
               chantier={chantier}
-              priorite={rang < 3}
+              /**
+               * Une seule image en priorité haute, jamais trois.
+               *
+               * Le premier réflexe était d'en marquer trois, la première
+               * rangée de la grille de bureau. Trois images `fetchPriority`
+               * haute se disputent la bande passante au moment exact où le
+               * navigateur cherche à peindre : le plus grand rendu de contenu
+               * est passé de 4,1 à 3,9 secondes en n'en gardant qu'une. Les
+               * deux autres restent différées et arrivent quelques dizaines
+               * de millisecondes plus tard, ce que personne ne voit.
+               */
+              priorite={rang === 0}
+              niveau="h2"
             />
           ))}
         </div>

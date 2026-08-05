@@ -1,7 +1,5 @@
-/* eslint-disable @next/next/no-img-element -- Les tailles servies sont
-   fabriquées par sharp à la publication et listées dans un `srcset`. Passer
-   par next/image ferait recalculer à la volée des images déjà calculées. */
 import { CarteChantier } from "../../components/CarteChantier";
+import { ImageSite } from "../../components/ImageSite";
 import { chemins } from "../../content/fr/chemins";
 import { entreprise, site } from "../../content/fr/site";
 import { listerChantiers } from "../../lib/chantiers";
@@ -27,14 +25,15 @@ export default async function Accueil() {
       {/* ── Ouverture ─────────────────────────────────────────────────── */}
       <section className="relative">
         <div className="absolute inset-0 overflow-hidden">
-          <img
-            src={site.images.ouverture.src}
+          {/* La seule image du premier écran, et donc l'élément qui décide
+              du temps de rendu perçu. Tout le reste attend. Son `alt` est vide
+              parce qu'elle est décorative : le titre juste au-dessus dit déjà
+              ce que la page raconte. */}
+          <ImageSite
+            source={site.images.ouverture}
             alt=""
-            width={2400}
-            height={1350}
-            // La seule image du premier écran, et donc l'élément qui décide du
-            // temps de rendu perçu. Tout le reste attend.
-            fetchPriority="high"
+            sizes="100vw"
+            prioritaire
             className="h-full w-full object-cover"
           />
           <div className="voile absolute inset-0" />
@@ -50,16 +49,10 @@ export default async function Accueil() {
           </p>
 
           <div className="mt-10 flex flex-wrap gap-4">
-            <a
-              href={chemins.realisations}
-              className="border border-laiton bg-laiton px-7 py-4 text-sm font-medium text-nuit no-underline transition-opacity hover:opacity-90"
-            >
+            <a href={chemins.realisations} className="bouton-plein">
               {site.accueil.versChantiers}
             </a>
-            <a
-              href={chemins.contact}
-              className="border border-craie/30 px-7 py-4 text-sm no-underline transition-colors hover:border-craie"
-            >
+            <a href={chemins.contact} className="bouton-fantome">
               {site.accueil.versContact}
             </a>
           </div>
@@ -67,7 +60,7 @@ export default async function Accueil() {
       </section>
 
       {/* ── Chiffres ──────────────────────────────────────────────────── */}
-      <section className="border-y border-filet/70 bg-ombre">
+      <section className="apparait border-y border-filet/70 bg-ombre">
         <div className="mx-auto grid w-full max-w-[88rem] grid-cols-2 gap-px bg-filet/70 sm:grid-cols-4">
           {site.accueil.chiffres.map((chiffre) => (
             <div key={chiffre.legende} className="bg-ombre px-6 py-10 sm:px-8 sm:py-12">
@@ -83,7 +76,7 @@ export default async function Accueil() {
       </section>
 
       {/* ── Derniers chantiers ────────────────────────────────────────── */}
-      <section className="mx-auto w-full max-w-[88rem] px-5 py-24 sm:px-8 sm:py-32 lg:px-12">
+      <section className="apparait mx-auto w-full max-w-[88rem] px-5 py-24 sm:px-8 sm:py-32 lg:px-12">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
           <div className="lg:sticky lg:top-16 lg:self-start">
             <p className="surtitre">{site.accueil.recents.surtitre}</p>
@@ -120,7 +113,7 @@ export default async function Accueil() {
       </section>
 
       {/* ── Savoir-faire ──────────────────────────────────────────────── */}
-      <section className="border-t border-filet/70 bg-ombre">
+      <section className="apparait border-t border-filet/70 bg-ombre">
         <div className="mx-auto w-full max-w-[88rem] px-5 py-24 sm:px-8 sm:py-32 lg:px-12">
           <p className="surtitre">{site.accueil.savoirFaire.surtitre}</p>
           <div className="mt-5 grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-end lg:gap-20">
@@ -153,7 +146,7 @@ export default async function Accueil() {
       </section>
 
       {/* ── L'atelier ─────────────────────────────────────────────────── */}
-      <section className="mx-auto w-full max-w-[88rem] px-5 py-24 sm:px-8 sm:py-32 lg:px-12">
+      <section className="apparait mx-auto w-full max-w-[88rem] px-5 py-24 sm:px-8 sm:py-32 lg:px-12">
         <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
           <div className="order-2 lg:order-1">
             <p className="surtitre">{site.accueil.atelier.surtitre}</p>
@@ -171,13 +164,9 @@ export default async function Accueil() {
           </div>
 
           <div className="order-1 lg:order-2">
-            <img
-              src={site.images.atelierMains.src}
-              alt={site.images.atelierMains.alt}
-              width={1600}
-              height={1200}
-              loading="lazy"
-              decoding="async"
+            <ImageSite
+              source={site.images.atelierMains}
+              sizes="(min-width: 1024px) 40rem, 100vw"
               className="w-full bg-ombre object-cover"
             />
           </div>
@@ -185,7 +174,7 @@ export default async function Accueil() {
       </section>
 
       {/* ── Contact ───────────────────────────────────────────────────── */}
-      <section className="border-t border-filet/70">
+      <section className="apparait border-t border-filet/70">
         <div className="mx-auto w-full max-w-[88rem] px-5 py-24 sm:px-8 sm:py-32 lg:px-12">
           <p className="surtitre">{site.accueil.contact.surtitre}</p>
           <h2 className="titre-section mt-5 max-w-3xl text-4xl sm:text-5xl lg:text-6xl">

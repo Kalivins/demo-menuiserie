@@ -29,3 +29,7 @@ Thumbs.db
 # régénérer avant de compiler, alors que le code les importe. Un dépôt qui ne
 # compile pas au premier `docker compose up` a raté la seule chose que cette
 # démonstration doit prouver.
+
+# Rapports Lighthouse : les HTML pèsent lourd et se régénèrent en une commande.
+# Le résumé JSON, lui, est versionné : c'est la preuve chiffrée.
+docs/lighthouse/*.html

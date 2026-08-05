@@ -1,6 +1,6 @@
-/* eslint-disable @next/next/no-img-element -- Images statiques du site,
-   dimensionnées à l'avance par sharp. Voir `scripts/preparer-photos.mjs`. */
 import type { Metadata } from "next";
+
+import { ImageSite } from "../../../components/ImageSite";
 
 import { chemins } from "../../../content/fr/chemins";
 import { entreprise, site } from "../../../content/fr/site";
@@ -42,22 +42,15 @@ export default function Atelier() {
         </div>
 
         <div>
-          <img
-            src={site.images.atelierEtabli.src}
-            alt={site.images.atelierEtabli.alt}
-            width={1400}
-            height={1750}
-            fetchPriority="high"
-            decoding="async"
+          <ImageSite
+            source={site.images.atelierEtabli}
+            sizes="(min-width: 1024px) 34rem, 100vw"
+            prioritaire
             className="w-full bg-ombre object-cover"
           />
-          <img
-            src={site.images.atelierMains.src}
-            alt={site.images.atelierMains.alt}
-            width={1600}
-            height={1200}
-            loading="lazy"
-            decoding="async"
+          <ImageSite
+            source={site.images.atelierMains}
+            sizes="(min-width: 1024px) 34rem, 100vw"
             className="mt-6 w-full bg-ombre object-cover"
           />
         </div>

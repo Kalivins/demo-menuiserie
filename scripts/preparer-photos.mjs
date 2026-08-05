@@ -61,7 +61,7 @@ function vignette(largeur, hauteur) {
   );
 }
 
-async function traiter(source, destination, { largeur, hauteur }) {
+async function traiter(source, destination, { largeur, hauteur, webp = false }) {
   const base = sharp(path.join(sources, source))
     .rotate()
     .resize(largeur, hauteur, { fit: "cover", position: sharp.strategy.entropy });
@@ -87,10 +87,14 @@ async function traiter(source, destination, { largeur, hauteur }) {
 
   const pixels = await grade.png().toBuffer();
 
-  await sharp(pixels)
-    .composite([{ input: vignette(largeur, hauteur), blend: "multiply" }])
-    .jpeg({ quality: 86, mozjpeg: true })
-    .toFile(destination);
+  const composee = sharp(pixels).composite([
+    { input: vignette(largeur, hauteur), blend: "multiply" },
+  ]);
+
+  await (webp
+    ? composee.webp({ quality: 74, effort: 5 })
+    : composee.jpeg({ quality: 86, mozjpeg: true })
+  ).toFile(destination);
 }
 
 /**
@@ -142,11 +146,36 @@ for (const [source, nom] of chantiers) {
   process.stdout.write(`chantier  ${nom.padEnd(14)} ${Math.round((size ?? 0) / 1024)} ko\n`);
 }
 
+/**
+ * Les images du site sortent en WebP et en trois largeurs.
+ *
+ * La première version en écrivait une seule, en JPEG, à sa largeur maximale.
+ * Lighthouse a chiffré la facture : **198 Ko de trop sur l'accueil** et un
+ * plus grand rendu de contenu à 3,9 secondes, sur un téléphone bridé qui
+ * téléchargeait une image de 2400 px pour un écran de 390. Les photos de
+ * chantier avaient leur `srcset` depuis le début, fabriqué par Payload à
+ * l'envoi ; les images du site, elles, ne passent pas par Payload et n'avaient
+ * rien.
+ */
+const LARGEURS_SITE = [640, 1280, 2400];
+
 for (const [source, nom, taille] of duSite) {
-  const destination = path.join(SORTIE_SITE, `${nom}.jpg`);
-  await traiter(source, destination, taille);
-  const { size } = await sharp(destination).metadata();
-  process.stdout.write(`site      ${nom.padEnd(14)} ${Math.round((size ?? 0) / 1024)} ko\n`);
+  const rapport = taille.hauteur / taille.largeur;
+  const rendus = [];
+
+  for (const largeur of LARGEURS_SITE) {
+    if (largeur > taille.largeur) continue;
+    const destination = path.join(SORTIE_SITE, `${nom}-${largeur}.webp`);
+    await traiter(source, destination, {
+      largeur,
+      hauteur: Math.round(largeur * rapport),
+      webp: true,
+    });
+    const { size } = await sharp(destination).metadata();
+    rendus.push(`${largeur}px ${Math.round((size ?? 0) / 1024)} ko`);
+  }
+
+  process.stdout.write(`site      ${nom.padEnd(16)} ${rendus.join("  ")}\n`);
 }
 
 /** Le crédit de chaque image, écrit à partir du manifeste de collecte. */

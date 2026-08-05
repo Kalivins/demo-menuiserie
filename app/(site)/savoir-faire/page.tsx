@@ -28,7 +28,7 @@ export default function SavoirFaire() {
         {site.savoirFaire.metiers.map((metier) => (
           <section
             key={metier.numero}
-            className="grid gap-6 py-14 lg:grid-cols-[8rem_1fr_1.2fr] lg:gap-16 lg:py-20"
+            className="apparait grid gap-6 py-14 lg:grid-cols-[8rem_1fr_1.2fr] lg:gap-16 lg:py-20"
           >
             <p className="chiffre text-5xl text-laiton/60 lg:text-6xl">
               {metier.numero}
@@ -41,7 +41,7 @@ export default function SavoirFaire() {
         ))}
       </div>
 
-      <section className="mt-20 border-t border-filet pt-16">
+      <section className="apparait mt-20 border-t border-filet pt-16">
         <h2 className="titre-section text-3xl sm:text-4xl">
           {site.savoirFaire.essences.titre}
         </h2>

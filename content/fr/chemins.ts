@@ -8,6 +8,9 @@
 export const chemins = {
   accueil: "/",
   realisations: "/realisations",
+  savoirFaire: "/savoir-faire",
+  atelier: "/atelier",
+  contact: "/contact",
   publier: "/publier",
   connexion: "/connexion",
   backOffice: "/admin",

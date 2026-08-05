@@ -7,7 +7,7 @@ import { listerChantiers } from "../../../lib/chantiers";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: `${site.realisations.titre} · ${site.meta.titre}`,
+  title: site.realisations.titre,
   description: site.realisations.intro,
 };
 
@@ -17,21 +17,26 @@ export default async function Realisations() {
   const chantiers = await listerChantiers(50);
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-5 py-12 sm:px-8 sm:py-16">
-      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-        {site.realisations.titre}
-      </h1>
-      <p className="mt-4 max-w-prose text-gris">{site.realisations.intro}</p>
+    <div className="mx-auto w-full max-w-[88rem] px-5 py-20 sm:px-8 sm:py-28 lg:px-12">
+      <header className="border-b border-filet pb-12">
+        <p className="surtitre">{site.realisations.compteur(chantiers.length)}</p>
+        <h1 className="titre mt-6 text-[clamp(2.6rem,7vw,5.5rem)]">
+          {site.realisations.titre}
+        </h1>
+        <p className="mt-8 max-w-xl text-lg leading-relaxed text-cendre">
+          {site.realisations.intro}
+        </p>
+      </header>
 
       {chantiers.length === 0 ? (
-        <p className="mt-10 text-gris">{site.realisations.vide}</p>
+        <p className="mt-16 text-cendre">{site.realisations.vide}</p>
       ) : (
-        <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-16 grid gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
           {chantiers.map((chantier, rang) => (
             <CarteChantier
               key={chantier.id}
               chantier={chantier}
-              priorite={rang < 2}
+              priorite={rang < 3}
             />
           ))}
         </div>

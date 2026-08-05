@@ -16,33 +16,33 @@ export const chantiersExemple = [
     titre: "Escalier en chêne massif",
     commune: "Pontarlier",
     description:
-      "Limon central en acier noir, marches en chêne massif de 5 cm.\nGarde-corps à barreaudage vertical, finition huilée.",
+      "Vingt-deux marches en chêne massif de 5 cm, limon crémaillère.\nBalustres tournés un par un, finition huilée à la cire.",
     photos: ["escalier-1", "escalier-2", "escalier-3"],
     ilYAJours: 4,
+  },
+  {
+    titre: "Porte d'entrée sculptée",
+    commune: "Levier",
+    description:
+      "Porte à panneaux en chêne, sculptée d'après le dessin d'origine de 1876.\nSerrurerie d'époque déposée, restaurée et reposée.",
+    photos: ["porte-1", "porte-2", "porte-3"],
+    ilYAJours: 11,
   },
   {
     titre: "Fenêtres bois-aluminium",
     commune: "Ornans",
     description:
       "Remplacement de onze fenêtres sur une maison de 1920.\nBois à l'intérieur, aluminium dehors, double vitrage à contrôle solaire.",
-    photos: ["fenetres-1", "fenetres-2", "fenetres-3"],
-    ilYAJours: 12,
+    photos: ["fenetres-1", "fenetres-2"],
+    ilYAJours: 19,
   },
   {
-    titre: "Agencement de cuisine",
+    titre: "Agencement d'une salle à manger",
     commune: "Morteau",
     description:
-      "Îlot central de 3 mètres, façades en frêne, plan de travail en hêtre.\nRangements toute hauteur jusqu'au plafond mansardé.",
-    photos: ["cuisine-1", "cuisine-2", "cuisine-3", "cuisine-4"],
-    ilYAJours: 21,
-  },
-  {
-    titre: "Terrasse et garde-corps",
-    commune: "Besançon",
-    description:
-      "Platelage en douglas sur lambourdes, 42 m² au-dessus du jardin.\nGarde-corps assorti, câbles inox tendus.",
-    photos: ["terrasse-1", "terrasse-2", "terrasse-3"],
-    ilYAJours: 33,
+      "Table de 3,20 m en chêne, piètement mortaisé, sans une vis.\nBuffet bas et rangements toute hauteur assortis, façades en frêne.",
+    photos: ["agencement-1", "agencement-2", "agencement-3"],
+    ilYAJours: 31,
   },
 ] as const;
 

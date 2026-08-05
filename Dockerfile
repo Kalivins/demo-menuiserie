@@ -54,6 +54,11 @@ RUN addgroup -g 1001 -S nodejs && adduser -u 1001 -S nextjs -G nodejs
 COPY --from=build --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=build --chown=nextjs:nodejs /app/.next/static ./.next/static
 
+# `public` n'est pas embarqué par la sortie autonome, il faut le copier à la
+# main. Sans cette ligne, l'image d'ouverture et celles de la page atelier
+# répondent 404 dans le conteneur, alors que tout est correct en développement.
+COPY --from=build --chown=nextjs:nodejs /app/public ./public
+
 # Les images du jeu d'exemple. Le suivi de fichiers de Next ne les voit pas :
 # elles sont lues par un chemin calculé à l'exécution, pas importées.
 COPY --from=build --chown=nextjs:nodejs /app/exemple ./exemple

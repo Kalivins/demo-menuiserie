@@ -15,9 +15,10 @@ aucun service tiers, **aucun appel réseau sortant**.
 > d'écran ne répond pas à ça. Un dépôt qu'on clone, qu'on lance, où l'on se
 > connecte et où l'on publie depuis son propre téléphone, oui.
 >
-> L'entreprise « Bois du Doubs » est fictive et le site le dit sur chaque page.
-> Les images du jeu d'exemple portent écrit qu'elles ne sont pas des
-> photographies.
+> L'entreprise « Bois du Doubs » est fictive et le site le dit sur chaque page,
+> pied de page compris. Les photos viennent de Wikimedia Commons sous licence
+> libre, elles sont créditées dans [`exemple/PHOTOS.md`](exemple/PHOTOS.md), et
+> aucune ne montre le travail d'un atelier réel.
 
 ---
 
@@ -43,8 +44,8 @@ Compose (Linux).
 docker compose version
 ```
 
-Comptez **547 Mo d'images** à la première construction, en deux images :
-269 Mo pour le site, 278 Mo pour PostgreSQL. La construction elle-même
+Comptez **553 Mo d'images** à la première construction, en deux images :
+275 Mo pour le site, 278 Mo pour PostgreSQL. La construction elle-même
 télécharge davantage puis le jette : prévoyez de la place et cinq minutes.
 
 ---
@@ -62,7 +63,7 @@ Attendez une trentaine de secondes, le temps que PostgreSQL initialise son
 cluster et que l'application crée son schéma et ses quatre chantiers
 d'exemple. Puis :
 
-- **http://localhost:3000** : le site de la menuiserie
+- **http://localhost:3000** : le site de la menuiserie, cinq pages
 - **http://localhost:3000/publier** : l'écran de publication
 - **http://localhost:3000/admin** : le back-office complet, celui que le client
   n'ouvre jamais
@@ -156,9 +157,55 @@ déjà envoyées font partie du brouillon, donc rien n'est réenvoyé au retour.
 | **Les pages publiques sont rendues à la demande** | L'image se construit sans base de données. Une page pré-rendue à la construction le serait sur une base vide, et le premier visiteur d'une installation neuve verrait un site sans chantiers | Un rendu HTML par requête. La requête SQL, elle, est en cache et n'est refaite qu'après une publication |
 | **Aucun texte alternatif saisi** | Il est composé à l'affichage : « Escalier en chêne, Pontarlier, photo 2 sur 4 ». Demander cinq descriptions d'images à quelqu'un qui pose une fenêtre ferait passer le formulaire de trois champs à huit | Un lecteur d'écran apprend de quel chantier il s'agit, pas ce que la photo montre. C'est moins bien qu'une description écrite, et mieux qu'un champ vide, qui est le résultat réel de l'autre solution |
 | **Session de trente jours** | Le réglage par défaut est de deux heures, ce qui convient à quelqu'un assis devant un écran. À deux heures, chaque publication commence par un mot de passe qu'on ne retrouve pas, sur un chantier, avec des gants | Un téléphone déverrouillé qui traîne peut publier. Le pire cas est une photo de trop sur le site, retirable en deux gestes. Aucune donnée client ne vit ici |
-| **Aucune police téléchargée** | Deux fichiers de police, ce sont deux allers-retours de plus sur une connexion de chantier | Le site utilise la police du système. Sur une vitrine où l'identité typographique est le produit, ce serait le mauvais choix. Ici, non |
-| **Deux feuilles de style, deux racines de mise en page** | L'écran de publication ne charge ni la feuille du site public, ni son en-tête, ni son pied de page | Quelques règles de couleur écrites deux fois |
+| **Deux polices variables auto-hébergées sur le site public, la pile système sur l'écran de publication** | Voir l'encadré ci-dessous : la contrainte de réseau ne pèse pas sur les deux écrans, et le premier arbitrage de ce dépôt l'avait appliquée au mauvais | Environ 180 Ko de polices sur le site public, chargés une fois puis mis en cache |
+| **Deux feuilles de style, deux racines de mise en page** | L'écran de publication ne charge ni la feuille du site public, ni ses polices, ni son en-tête, ni son pied de page | Quelques règles de couleur écrites deux fois |
 | **Versions figées** des images Docker | Une pile qui se met à jour toute seule casse toute seule | Les montées de version sont manuelles |
+
+### Un arbitrage inversé en cours de route
+
+Les premières versions de ce dépôt refusaient les polices auto-hébergées, la
+photographie et la matière, au nom de la 4G de chantier. L'argument était bon
+et il s'appliquait au mauvais écran.
+
+La 4G médiocre est la contrainte de **l'écran de publication**, manipulé
+debout, dehors, entre deux poses. Le **site public**, lui, est consulté au
+calme, souvent sur un grand écran, par quelqu'un qui décide de dépenser
+plusieurs milliers d'euros chez un artisan qu'il ne connaît pas. Sur cet
+écran-là, un site sobre au point d'être quelconque ne coûte pas des
+millisecondes, il coûte le rendez-vous.
+
+Les deux racines de mise en page rendent la séparation littérale plutôt que
+théorique. Le site public charge Fraunces et Inter, ses photos et son grain.
+`/publier` charge la pile de polices du système et rien d'autre, et son
+document n'a aucun moyen d'atteindre la feuille de style de l'autre.
+
+Le coût mesuré de cette inversion : l'image applicative est passée de 269 à
+**275 Mo**.
+
+### Sur les photos
+
+Les onze photos du jeu d'exemple viennent de **Wikimedia Commons**, sous
+licence libre. Chaque fichier, sa licence, son auteur et sa page d'origine
+sont listés dans [`exemple/PHOTOS.md`](exemple/PHOTOS.md). Plusieurs sont sous
+licence à partage identique, qui suit les versions recadrées présentes ici.
+
+Elles ont un défaut commun : vingt photographes, vingt endroits, vingt
+appareils. Posées telles quelles dans une grille, elles se lisent comme une
+banque d'images. `scripts/preparer-photos.mjs` les recadre serré, les étalonne
+d'une seule main et leur pose un vignetage, ce qui les ramène à une série. Le
+recadrage sert autant que l'étalonnage : il coupe le panneau de musée ou le
+bout de rue qui trahit la source.
+
+Le tri a été sévère. Quarante-deux images téléchargées, onze retenues. Un
+cinquième chantier, une terrasse, a disparu du jeu d'exemple faute d'une seule
+photo montrant une terrasse dont un menuisier serait fier.
+
+> **Ce sont des photos d'illustration, et elles plafonnent le résultat.** Sur
+> une vraie livraison, les photos viennent du client ou d'un photographe, et
+> c'est le premier poste qui fait la différence entre un beau site et un site
+> qui vend. Pour les remplacer ici : déposez vos fichiers dans
+> `exemple/photos/` en gardant les noms, ou publiez-les depuis l'écran de
+> publication, ce qui est le geste que ce dépôt démontre.
 
 ### Sur le réseau
 

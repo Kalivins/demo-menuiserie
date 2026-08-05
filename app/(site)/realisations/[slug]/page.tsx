@@ -61,9 +61,19 @@ export default async function FicheChantier({ params }: Props) {
       )}
 
       <div className="mx-auto w-full max-w-[88rem] px-5 sm:px-8 lg:px-12">
+        {/*
+          `relative z-10` n'est pas décoratif.
+
+          Le bandeau remonte sur la photo par une marge négative. Sans
+          positionnement, il passait *dessous* : le conteneur de l'image est
+          `relative`, donc positionné, et un élément positionné peint par-dessus
+          un élément qui ne l'est pas, quel que soit l'ordre du document. La
+          première ligne du titre disparaissait derrière la photo, ce qui s'est
+          vu sur une capture et pas dans le code.
+        */}
         <header
-          className={`grid gap-8 border-b border-filet pb-14 lg:grid-cols-[1.4fr_1fr] lg:gap-20 ${
-            couverture ? "-mt-24 pt-0 sm:-mt-32" : "pt-20"
+          className={`relative z-10 grid gap-8 border-b border-filet pb-14 lg:grid-cols-[1.4fr_1fr] lg:gap-20 ${
+            couverture ? "-mt-16 pt-0 sm:-mt-24" : "pt-20"
           }`}
         >
           <div>

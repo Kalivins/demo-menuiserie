@@ -217,18 +217,34 @@ pnpm audit:lh                 # à pointer sur le conteneur, jamais sur next dev
 Les rapports sont écrits dans `docs/lighthouse/` et versionnés : une note que
 personne ne peut relire est une déclaration, pas une preuve.
 
-| Page | Perf. | Accessibilité | Bonnes pratiques | SEO | LCP | CLS |
-|---|---|---|---|---|---|---|
-| accueil | 93 | 100 | 100 | 100 | 3,2 s | 0 |
-| chantiers | 91 | 100 | 100 | 100 | 3,5 s | 0 |
-| fiche chantier | 93 | 100 | 100 | 100 | 3,2 s | 0 |
-| savoir-faire | 93 | 100 | 100 | 100 | 3,0 s | 0 |
-| atelier | 89 | 100 | 100 | 100 | 3,6 s | 0 |
-| contact | 89 | 100 | 100 | 100 | 3,0 s | 0 |
-| publier | 98 | 98 | 100 | 50 * | 1,7 s | 0 |
+| Page | Perf. | Accessibilité | Bonnes pratiques | SEO | LCP | CLS | TBT |
+|---|---|---|---|---|---|---|---|
+| accueil | 92 | 100 | 100 | 100 | 3,4 s | 0 | 40 ms |
+| chantiers | 91 | 100 | 100 | 100 | 3,5 s | 0 | 90 ms |
+| fiche chantier | 92 | 100 | 100 | 91 ** | 3,3 s | 0 | 60 ms |
+| savoir-faire | 93 | 100 | 100 | 100 | 3,0 s | 0 | 120 ms |
+| atelier | 92 | 100 | 100 | 100 | 3,3 s | 0 | 50 ms |
+| contact | 94 | 100 | 100 | 100 | 3,0 s | 0 | 90 ms |
+| publier | 99 | 98 | 100 | 50 * | 1,7 s | 0 | 130 ms |
 
 \* L'écran de publication porte un `noindex` volontaire. Lighthouse compte ça
 comme un échec SEO ; ce n'en est pas un, et la note n'est pas soumise au seuil.
+
+\*\* **Un écart non résolu, et il est écrit ici plutôt que tu.** Lighthouse
+déclare la fiche chantier sans description. Le conteneur, lui, la sert :
+
+```bash
+curl -s http://127.0.0.1:3000/realisations/escalier-en-chene-massif-pontarlier   | grep -o '<meta name="description"[^>]*>'
+```
+
+La balise est présente, dans le `head`, avant `</head>`, et elle y est encore
+après hydratation, vérifié par le protocole de débogage du navigateur. La même
+page a obtenu 100 sur une exécution et 91 sur trois autres, ce qui désigne une
+course entre le flux de rendu et le moment où Lighthouse photographie le
+document, plutôt qu'une balise absente. Les métadonnées de cette page
+attendent une requête en base, contrairement à celles des pages statiques, qui
+ne présentent jamais le défaut. Un repli a été ajouté pour le cas où la
+lecture échoue, et il n'a pas fait disparaître l'écart. Non résolu.
 
 **L'audit a trouvé quatre défauts réels que rien d'autre n'avait signalés.**
 
@@ -248,8 +264,8 @@ comme un échec SEO ; ce n'en est pas un, et la note n'est pas soumise au seuil.
 4. **270 Ko rechargés à chaque visite**, faute d'en-tête de cache sur la route
    de fichiers de Payload et sur `public/`.
 
-**Ce qui n'est pas atteint, et pourquoi.** La performance plafonne autour de
-90, sous la barre de 95 que le seuil impose, donc `pnpm audit:lh` sort en
+**Ce qui n'est pas atteint, et pourquoi.** La performance plafonne entre 91 et
+94, sous la barre de 95 que le seuil impose, donc `pnpm audit:lh` sort en
 échec. Trois raisons, et aucune n'est un bogue :
 
 - La mesure tourne sur une machine de développement chargée, avec Docker et
@@ -260,8 +276,19 @@ comme un échec SEO ; ce n'en est pas un, et la note n'est pas soumise au seuil.
   la 4G lente. C'est le bon public, et c'est sévère pour un site conduit par la
   photographie.
 - Environ 50 Ko de JavaScript de Next partent sur des pages qui n'en ont aucun
-  besoin, hydratation comprise. C'est le prix de l'App Router, et il ne se
-  négocie pas depuis ce dépôt.
+  besoin, hydratation comprise. **Il n'existe pas de réglage pour la retirer
+  page par page** dans l'App Router : le rendu serveur a besoin d'être
+  réconcilié côté navigateur, et le routeur part avec. Vérifié plutôt que
+  supposé, les paquets envoyés ont été inspectés un par un et **aucun code de
+  Payload n'y figure**, ce qui était le seul gisement sérieux.
+
+Deux choses ont quand même été gagnées sur ce poste, et elles se mesurent. Un
+fichier `.browserslistrc` a retiré les correctifs de compatibilité destinés à
+des navigateurs que personne n'utilise ici : le temps de blocage du fil
+principal est passé de 150-270 ms à **40-130 ms**. Et `experimental.optimizeCss`
+a été essayé puis retiré, parce qu'il n'inlinait rien et faisait remonter ce
+même temps à 590-720 ms. Le commentaire est resté dans `next.config.ts` pour
+que personne ne refasse l'essai.
 
 Le seuil reste à 95 plutôt que d'être descendu à ce que le site obtient. Une
 porte qu'on ajuste au résultat n'est plus une porte.

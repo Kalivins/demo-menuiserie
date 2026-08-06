@@ -502,15 +502,16 @@ fausse.
   vignette déjà envoyée la retire du chantier, pas du volume. Une purge des
   photos sans chantier est un travail d'une heure, à faire avant une vraie
   mise en production.
-- **Aucune sauvegarde automatique.** Deux choses sont à sauvegarder, et pas
-  une :
+- **Les sauvegardes ne sont pas planifiées ici**, mais les deux scripts
+  existent et ont été éprouvés :
   ```bash
-  docker compose exec base pg_dump -U menuiserie menuiserie > sauvegarde.sql
-  docker run --rm -v demo-menuiserie_photos:/photos -v "$PWD":/sortie alpine \
-    tar czf /sortie/photos.tar.gz -C /photos .
+  sh scripts/sauvegarder.sh /mnt/sauvegarde
+  JE_SAIS_CE_QUE_JE_FAIS=oui sh scripts/restaurer.sh <dump> <archive>
   ```
-  Perdre le volume des photos laisse une base pleine de chantiers dont les
-  images ont disparu.
+  Ils sauvegardent **la base et le volume des photos**, jamais l'un sans
+  l'autre : un dump seul restaure un site plein de chantiers dont les images
+  ont disparu. La planification se pose chez le client, et
+  [`LIVRAISON.md`](LIVRAISON.md) dit où.
 - **Pas de TLS, pas de nom de domaine.** Sur le serveur du client, Caddy est
   devant et s'en charge. Ici, ce serait un conteneur de plus pour rien.
 - **Pas de redimensionnement au recadrage**, pas de réordonnancement des
@@ -614,6 +615,32 @@ docker compose build   # celle qui compte
 ci-dessus passaient les trois premières commandes.
 
 ---
+
+## Mettre le site en ligne chez un client
+
+Toute la procédure est dans [`LIVRAISON.md`](LIVRAISON.md) : la pile de
+production avec Caddy devant, le TLS, les secrets, la création du compte, les
+sauvegardes, la formation d'une heure, et ce que le client reçoit.
+
+```bash
+docker compose -f compose.yaml -f compose.production.yaml up -d
+```
+
+Elle a été **répétée en entier** sur cette machine, avec le TLS interne de
+Caddy sur `localhost` : certificat obtenu, redirection HTTP en 308, cinq
+en-têtes de sécurité posés, application injoignable autrement que par le
+proxy, aucun contenu de démonstration livré, écritures anonymes en 403. Et la
+restauration éprouvée pour de bon : quatre chantiers, un supprimé, restauration,
+quatre chantiers de nouveau, suite d'intégration au vert derrière.
+
+La répétition a trouvé un défaut que la relecture n'avait pas vu. La mention
+« entreprise fictive » du pied de page était figée dans le contenu et serait
+donc partie chez le client, dont l'entreprise n'a rien de fictif. Elle dépend
+maintenant de `SITE_DEMONSTRATION`, que la pile de production met à `non`, et
+c'est la vérification écrite dans `LIVRAISON.md` qui l'a fait tomber.
+
+---
+
 
 ## Dépannage
 

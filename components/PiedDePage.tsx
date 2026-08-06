@@ -12,6 +12,11 @@ import { lireTextes } from "../lib/textes";
 export async function PiedDePage() {
   const textes = await lireTextes();
 
+  // Par défaut oui : un oubli de réglage laisse la mention, ce qui est
+  // gênant chez un client et se voit tout de suite. L'oubli inverse est
+  // silencieux et malhonnête.
+  const estDemonstration = process.env.SITE_DEMONSTRATION !== "non";
+
   return (
     <footer className="relative z-10 mt-24 border-t border-filet/70 bg-ombre">
       <div className="mx-auto w-full max-w-[88rem] px-5 py-16 sm:px-8 lg:px-12">
@@ -42,12 +47,25 @@ export async function PiedDePage() {
           </div>
         </div>
 
-        {/* Écrit sur chaque page, et pas seulement dans le README : ce dépôt
-            est publié, et une démonstration qui se fait passer pour l'atelier
-            de quelqu'un est une démonstration malhonnête. */}
-        <p className="mt-14 max-w-3xl border-t border-filet pt-8 text-xs leading-relaxed text-cendre">
-          {site.piedDePage.demonstration}
-        </p>
+        {/*
+          La mention de démonstration, et pourquoi elle est conditionnelle.
+
+          Elle doit apparaître sur chaque page tant que ce dépôt sert de
+          démonstration publiée : se faire passer pour l'atelier de quelqu'un
+          serait malhonnête. Elle ne doit apparaître nulle part sur le site
+          d'un vrai client, dont l'entreprise n'a rien de fictif.
+
+          Elle était figée dans le contenu, donc elle serait partie en
+          livraison. Trouvé en répétant la mise en ligne pour de bon, jamais
+          en relisant le code : la pile de production s'est levée, et la
+          vérification « aucun contenu de démonstration » de LIVRAISON.md est
+          tombée sur cette phrase.
+        */}
+        {estDemonstration && (
+          <p className="mt-14 max-w-3xl border-t border-filet pt-8 text-xs leading-relaxed text-cendre">
+            {site.piedDePage.demonstration}
+          </p>
+        )}
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 text-xs text-cendre">
           <span>{site.piedDePage.droits}</span>

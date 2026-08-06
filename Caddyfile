@@ -1,0 +1,51 @@
+# Caddy, devant le site, sur le serveur du client.
+#
+# Il tient trois choses que l'application ne doit pas connaître : le
+# certificat, la compression, et les en-têtes de sécurité. L'application ne
+# voit jamais le port 443, et son port n'est publié nulle part.
+#
+# `{$DOMAINE}` vient du `.env`. En local, mettez `localhost` : Caddy fabrique
+# alors un certificat avec son autorité interne, ce qui permet d'éprouver la
+# pile complète sans acheter de domaine.
+
+{$DOMAINE} {
+	# Un certificat Let's Encrypt sur un vrai domaine, une autorité locale sur
+	# `localhost`. Aucune ligne à changer entre les deux.
+	tls {$COURRIEL_TLS} {$TLS_INTERNE}
+
+	encode zstd gzip
+
+	header {
+		# Le navigateur ne tente plus jamais le HTTP sur ce domaine, y compris
+		# à la première visite suivante. Deux ans, sous-domaines compris.
+		Strict-Transport-Security "max-age=63072000; includeSubDomains"
+
+		# Le site ne charge aucun script tiers, aucune police distante et aucune
+		# mesure d'audience : la politique peut donc être stricte sans rien
+		# casser. `unsafe-inline` sur les styles reste nécessaire à Next, qui
+		# pose des styles en ligne pendant l'hydratation.
+		Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		# Aucune de ces trois interfaces n'est utilisée par le site.
+		Permissions-Policy "geolocation=(), microphone=(), camera=()"
+		# Le serveur n'a pas à annoncer ce qu'il est.
+		-Server
+	}
+
+	# Les artefacts de construction portent un condensat dans leur nom : leur
+	# contenu ne change jamais sous la même adresse.
+	@immuables path /_next/static/*
+	header @immuables Cache-Control "public, max-age=31536000, immutable"
+
+	# Les photos posent déjà leur propre en-tête dans `next.config.ts`, et
+	# Caddy la laisse passer.
+
+	reverse_proxy site:3000 {
+		# Sans ça, Payload voit toutes les requêtes venir du proxy et le jour
+		# où une limitation par adresse sera ajoutée, elle limitera Caddy.
+		header_up X-Forwarded-For {remote_host}
+		header_up X-Forwarded-Proto {scheme}
+	}
+}

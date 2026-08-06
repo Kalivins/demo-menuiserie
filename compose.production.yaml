@@ -1,0 +1,51 @@
+# La pile telle qu'elle tourne chez le client.
+#
+#   docker compose -f compose.yaml -f compose.production.yaml up -d
+#
+# Trois différences avec la pile de démonstration, et chacune répond à un
+# risque plutôt qu'à une préférence :
+#
+# 1. Caddy est devant, seul exposé, et termine le TLS. L'application ne voit
+#    jamais le port 443.
+# 2. Le port de l'application n'est plus publié du tout. Sur la démonstration
+#    il l'est sur `127.0.0.1` pour qu'on puisse essayer ; ici, rien ne doit
+#    pouvoir contourner le proxy.
+# 3. L'amorçage est coupé. Livrer quatre chantiers fictifs chez un menuisier
+#    est la faute qui se remarque le plus vite.
+
+services:
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAINE: ${DOMAINE:?il faut un domaine}
+      # Sur un vrai domaine : votre adresse, pour les avis d'expiration.
+      # En local sur `localhost` : laissez vide et mettez TLS_INTERNE=internal.
+      COURRIEL_TLS: ${COURRIEL_TLS:-}
+      TLS_INTERNE: ${TLS_INTERNE:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Les certificats survivent aux redémarrages. Sans ce volume, Caddy en
+      # redemande à chaque `up` et Let's Encrypt finit par refuser.
+      - caddy_donnees:/data
+      - caddy_config:/config
+    depends_on:
+      - site
+
+  site:
+    # Le port publié de la démonstration est retiré. `!override` remplace la
+    # liste au lieu de s'y ajouter : sans ce marqueur, l'entrée de
+    # `compose.yaml` resterait et l'application serait joignable directement.
+    ports: !override []
+    environment:
+      AMORCAGE: "non"
+      # Le site d'un vrai client n'annonce pas qu'il est une démonstration.
+      SITE_DEMONSTRATION: "non"
+
+volumes:
+  caddy_donnees:
+  caddy_config:

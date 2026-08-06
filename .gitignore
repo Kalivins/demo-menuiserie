@@ -33,3 +33,8 @@ Thumbs.db
 # Rapports Lighthouse : les HTML pèsent lourd et se régénèrent en une commande.
 # Le résumé JSON, lui, est versionné : c'est la preuve chiffrée.
 docs/lighthouse/*.html
+
+# Les sauvegardes, et le fichier d'environnement d'une répétition de livraison.
+# Ni l'un ni l'autre n'a sa place dans un dépôt.
+sauvegardes/
+.env.livraison

@@ -504,10 +504,18 @@ fausse.
   seul dans un travailleur de service. C'est faisable et ça n'a pas été fait :
   la reprise manuelle par photo couvre le cas réel, qui est un réseau faible
   plutôt qu'un réseau absent.
-- **Les photos envoyées puis abandonnées restent sur le disque.** Retirer une
-  vignette déjà envoyée la retire du chantier, pas du volume. Une purge des
-  photos sans chantier est un travail d'une heure, à faire avant une vraie
-  mise en production.
+- ~~Les photos envoyées puis abandonnées restent sur le disque.~~ **Fait.**
+  `pnpm photos:purger` liste, `--supprimer` efface, fichiers et tailles
+  dérivées compris.
+
+  Le point qui compte n'est pas la détection, c'est le **délai de garde**.
+  L'écran de publication envoie chaque photo dès qu'elle est choisie, donc une
+  photo vieille de trente secondes est une orpheline au sens strict, et c'est
+  celle d'un gérant en train d'écrire ses deux lignes. Rien de plus jeune que
+  vingt-quatre heures n'est touché.
+
+  Éprouvé : deux orphelines créées, protégées par la garde, puis supprimées
+  avec `--heures 0`, et zéro fichier orphelin restant sur le volume.
 - **Les sauvegardes ne sont pas planifiées ici**, mais les deux scripts
   existent et ont été éprouvés :
   ```bash

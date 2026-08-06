@@ -1,6 +1,7 @@
 import { chemins } from "../content/fr/chemins";
 import { entreprise, site } from "../content/fr/site";
 import { Logo } from "./Logo";
+import { NavPublique } from "./NavPublique";
 
 /**
  * L'en-tête, et le menu mobile sans une ligne de JavaScript.
@@ -44,11 +45,7 @@ export function EnTete() {
           className="hidden items-center gap-9 lg:flex"
           aria-label={site.navigation.menu}
         >
-          {liens.map((lien) => (
-            <a key={lien.href} href={lien.href} className="lien-nav">
-              {lien.texte}
-            </a>
-          ))}
+          <NavPublique liens={liens} classeLien="lien-nav" />
           <a href={chemins.contact} className="bouton-laiton">
             {site.accueil.versContact}
           </a>
@@ -73,15 +70,7 @@ export function EnTete() {
             </svg>
           </summary>
           <div className="panneau-menu absolute right-0 top-full z-40 mt-2 w-60 border border-filet bg-ombre p-1.5 shadow-2xl shadow-black/60">
-            {liens.map((lien) => (
-              <a
-                key={lien.href}
-                href={lien.href}
-                className="flex min-h-12 items-center px-4 text-sm no-underline transition-colors hover:bg-surface hover:text-laiton"
-              >
-                {lien.texte}
-              </a>
-            ))}
+            <NavPublique liens={liens} classeLien="lien-menu" />
           </div>
         </details>
       </div>

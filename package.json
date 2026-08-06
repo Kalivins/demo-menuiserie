@@ -20,7 +20,8 @@
     "photos:exemple": "node scripts/preparer-photos.mjs",
     "audit:lh": "node scripts/audit-lighthouse.mjs",
     "test": "node --experimental-strip-types --test tests/unite.test.ts",
-    "test:integration": "node --test tests/integration.test.mjs"
+    "test:integration": "node --test tests/integration.test.mjs",
+    "photos:purger": "node scripts/purger-photos.mjs"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

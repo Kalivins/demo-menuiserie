@@ -230,6 +230,51 @@ body {
 }
 
 /**
+ * La page en cours porte son trait en permanence.
+ *
+ * Le sélecteur vise `aria-current`, jamais une classe posée à la main : la
+ * règle visuelle et l'annonce au lecteur d'écran sortent alors du même
+ * attribut, et il devient impossible d'avoir l'une sans l'autre.
+ *
+ * `transform-origin: left` reste celui du survol : arrivé sur la page, le
+ * trait est déjà déployé, et le survol d'un autre lien dessine le sien depuis
+ * la gauche. Les deux gestes se ressemblent, ce qui est le but.
+ */
+.lien-nav[aria-current="page"] {
+  color: var(--color-craie);
+}
+
+.lien-nav[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+/* ── Le panneau du menu mobile ──────────────────────────────────────────── */
+
+.lien-menu {
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0 1rem;
+  font-size: 0.875rem;
+  color: var(--color-craie);
+  text-decoration: none;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.lien-menu:hover {
+  background-color: var(--color-surface);
+  color: var(--color-laiton);
+}
+
+/* Sur le panneau mobile, le repère est un liseré laiton à gauche : un trait
+   sous le texte se confondrait avec le soulignement des liens. */
+.lien-menu[aria-current="page"] {
+  color: var(--color-laiton);
+  background-color: var(--color-surface);
+  box-shadow: inset 3px 0 0 var(--color-laiton);
+}
+
+/**
  * Le bouton laiton, dont le fond monte du bas.
  *
  * Le remplissage vient d'un pseudo-élément mis à l'échelle, jamais d'une

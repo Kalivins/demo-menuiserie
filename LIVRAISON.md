@@ -209,7 +209,12 @@ le guide.
   adresse. Masquer retire la fiche, la liste et l'entrée d'API ; l'image, non.
 - **Aucune limite de débit sur les envois** au-delà des cinq photos par
   chantier. Un compte compromis peut remplir le disque.
-- **Aucune purge des photos orphelines**, envoyées puis retirées d'un
-  formulaire.
+- **La purge des photos orphelines n'est pas planifiée par défaut.** Le script
+  existe et se pose dans une tâche hebdomadaire :
+  ```
+  30 3 * * 0 cd /srv/site && node scripts/purger-photos.mjs --supprimer
+  ```
+  Il ne touche jamais une photo de moins de vingt-quatre heures, parce qu'un
+  formulaire en cours de saisie en produit.
 - **Pas de deuxième facteur.** Sur un outil manipulé au pouce sur un chantier,
   il serait abandonné en une semaine.

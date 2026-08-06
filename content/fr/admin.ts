@@ -30,9 +30,38 @@ export const champs = {
     erreurTropDePhotos: "Cinq photos au maximum.",
     erreurAucunePhoto: "Il faut au moins une photo.",
     vignette: "Photo",
+    // Le titre est obligatoire, donc ce mot ne s'affiche que sur une ligne
+    // abîmée à la main en base. Il existe pour que le lien vers la fiche reste
+    // cliquable dans ce cas, au lieu de devenir une cellule vide.
+    sansTitre: "Sans titre",
     etat: "État",
     etatMasque: "Masqué",
     etatEnLigne: "En ligne",
+
+    /**
+     * Les actions de ligne.
+     *
+     * Elles existent parce que la liste n'avait plus un seul lien. Payload ne
+     * transforme en lien que la première colonne, et la première colonne était
+     * devenue la vignette : le seul chemin vers l'édition passait donc par une
+     * case à cocher de 16 px suivie d'un bouton qui ouvre la modification en
+     * masse, laquelle change un champ à la fois.
+     */
+    actions: {
+      colonne: "Actions",
+      modifier: "Modifier",
+      voir: "Voir la page",
+      supprimer: "Supprimer",
+      confirmerTitre: "Supprimer ce chantier ?",
+      confirmerTexte: (titre: string) =>
+        `« ${titre} » et sa page disparaissent du site. Ses photos restent dans la médiathèque.`,
+      confirmerRappel:
+        "Pour le retirer du site sans le perdre, fermez cette fenêtre et cochez « Masqué » à la place.",
+      confirmer: "Supprimer définitivement",
+      annuler: "Annuler",
+      enCours: "Suppression",
+      echec: "La suppression n'a pas abouti.",
+    },
   },
 
   photos: {
@@ -40,6 +69,46 @@ export const champs = {
     masquee: "Masquée",
     masqueeAide:
       "Recopié depuis le chantier qui porte cette photo. Une photo masquée n'est plus servie du tout, fichier compris.",
+
+    /**
+     * La médiathèque, en grille.
+     *
+     * Le tableau par défaut alignait des noms de fichiers, une vignette de
+     * 40 px et une colonne « Masquée » qui affichait « faux ». Sur un contenu
+     * qui est fait de photographies, c'est la donnée la moins utile mise en
+     * avant : « escalier-2.webp » ne dit rien, l'image dit tout.
+     */
+    galerie: {
+      intro:
+        "Toutes les photos envoyées. Celles qu'aucun chantier n'utilise peuvent être supprimées sans rien casser.",
+      ajouter: "Ajouter des photos",
+      vide: "Aucune photo pour le moment.",
+      compte: (nombre: number) =>
+        nombre > 1 ? `${nombre} photos` : `${nombre} photo`,
+      utiliseePar: (titre: string) => `Dans « ${titre} »`,
+      imageDuSite: "Image d'une page du site",
+      orpheline: "Utilisée par aucun chantier",
+      masqueeAvec: "Masquée avec son chantier",
+      dimensions: (largeur: number, hauteur: number) => `${largeur} × ${hauteur} px`,
+      ouvrir: "Ouvrir la fiche",
+      voirFichier: "Voir en grand",
+      precedente: "Précédentes",
+      suivante: "Suivantes",
+      position: (page: number, total: number) => `Page ${page} sur ${total}`,
+    },
+
+    actions: {
+      supprimer: "Supprimer",
+      confirmerTitre: "Supprimer cette photo ?",
+      confirmerTexte: (nom: string) =>
+        `« ${nom} » et ses trois tailles sont effacées du disque. C'est définitif.`,
+      confirmerRappel:
+        "Aucun chantier ne l'utilise, sinon ce bouton ne serait pas là.",
+      confirmer: "Supprimer définitivement",
+      annuler: "Annuler",
+      enCours: "Suppression",
+      echec: "La suppression n'a pas abouti.",
+    },
   },
 
   utilisateurs: {
@@ -79,6 +148,34 @@ export const textes = {
     contact: "Le paragraphe d'introduction de la page Contact.",
   },
 
+  /**
+   * Les images des pages, derrière un interrupteur.
+   *
+   * Changer une phrase se relit d'un coup d'œil sur la page. Changer l'image
+   * qui occupe le premier écran ne se relit pas : une photo verticale à la
+   * place d'une horizontale, et le titre passe par-dessus un mur au lieu d'un
+   * établi. Le mode avancé n'interdit rien, il fait de ce changement une
+   * décision plutôt qu'une glissade, et il garde le formulaire court pour tous
+   * ceux qui viennent corriger un numéro de téléphone.
+   */
+  images: {
+    onglet: "Images",
+    aide: "Les photos qui habillent les pages. Elles ne changent pas les chantiers.",
+    modeAvance: "Modifier aussi les images des pages",
+    modeAvanceAide:
+      "Décoché, rien ne bouge et les images livrées restent en place. Coché, trois champs apparaissent.",
+    ouverture: "Image du premier écran",
+    ouvertureAide:
+      "Le grand fond de la page d'accueil, derrière le titre. Prenez-la horizontale : elle est recadrée en pleine largeur, et un sujet placé au bord disparaît sur un téléphone.",
+    atelierEtabli: "Page L'atelier, image du haut",
+    atelierEtabliAide: "La grande image verticale, à gauche du texte.",
+    atelierMains: "Page L'atelier, image du bas",
+    atelierMainsAide:
+      "L'image horizontale sous les paragraphes, reprise en bas de l'accueil.",
+    rappel:
+      "Vidé, un champ rétablit l'image livrée avec le site. C'est la même règle que pour les textes.",
+  },
+
   telephone: "Téléphone",
   courriel: "Courriel",
   adresse: "Adresse de l'atelier",
@@ -91,6 +188,47 @@ export const textes = {
   metierTexte: "Description",
   paragraphes: "Paragraphes",
   paragraphe: "Paragraphe",
+
+  /**
+   * Où chaque texte s'affiche, champ par champ.
+   *
+   * L'écran montrait des champs vides, sans le texte d'origine et sans dire à
+   * quel endroit du site chacun correspond. On y arrivait donc sans savoir ni
+   * ce qu'on allait remplacer, ni où. Deux réponses, et elles sont
+   * complémentaires : le texte d'origine devient l'indice grisé du champ, et
+   * ces phrases-ci disent l'endroit. L'indice disparaît quand on écrit,
+   * l'endroit reste.
+   */
+  emplacements: {
+    telephone: "Pied de page, page Contact, et bouton d'appel du téléphone.",
+    courriel: "Pied de page et page Contact.",
+    adresse: "Pied de page, page Contact et page L'atelier.",
+    horaires: "Page Contact, sous le téléphone.",
+    accueilTitre: "Le grand titre, par-dessus la photo d'ouverture.",
+    accueilIntro: "Le paragraphe sous ce titre, avant les deux boutons.",
+    savoirFaireIntro: "En haut de la page Savoir-faire, sous le titre.",
+    metiers:
+      "Les quatre encadrés de la page Savoir-faire, repris en résumé sur l'accueil. Quatre au maximum, sinon la rangée se casse en deux.",
+    atelierIntro: "En haut de la page L'atelier, sous le titre.",
+    atelierParagraphes:
+      "Le corps de la page L'atelier, dans l'ordre. Cinq au maximum.",
+    contactIntro: "En haut de la page Contact, avant les coordonnées.",
+  },
+
+  /**
+   * Ce qu'affiche le site quand la liste est laissée vide.
+   *
+   * Un champ de texte montre son origine en indice grisé. Une liste, non :
+   * tant qu'aucune ligne n'existe, il n'y a aucun champ où la montrer. La
+   * phrase la nomme donc, sinon vider la liste revient à parier sur ce qui
+   * reviendra.
+   */
+  origines: {
+    metiers: (noms: readonly string[]) =>
+      `Vide, le site affiche les métiers d'origine : ${noms.join(", ")}. Ajouter une ligne remplace la liste entière.`,
+    paragraphes: (nombre: number) =>
+      `Vide, le site affiche les ${nombre} paragraphes d'origine. Ajouter une ligne remplace le texte entier.`,
+  },
 } as const;
 
 /**

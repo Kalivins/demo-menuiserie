@@ -268,7 +268,33 @@ la livraison. C'est écrit sous chaque champ vide, et c'est aussi la façon
 d'annuler : effacez ce que vous avez écrit, enregistrez, et le texte de départ
 revient. Vous ne pouvez donc pas vider votre site par erreur.
 
+Le texte d'origine est écrit en gris clair dans chaque champ vide, et sous le
+champ vous lisez **à quel endroit du site** il s'affiche. Vous savez donc ce
+que vous remplacez avant de l'avoir remplacé.
+
 Le site est à jour dès que vous enregistrez.
+
+## Les images des pages
+
+Trois images habillent le site : le grand fond de la page d'accueil, et les
+deux photos de la page L'atelier. Elles ne changent pas vos chantiers.
+
+Elles sont rangées derrière un interrupteur, dans l'onglet **Images** des
+textes du site : cochez **« Modifier aussi les images des pages »** et trois
+champs apparaissent. Vous pouvez envoyer une nouvelle photo, ou choisir une de
+celles déjà en ligne.
+
+L'interrupteur est là pour une raison simple. Une phrase changée se relit d'un
+coup d'œil. Une image changée, non : une photo verticale mise à la place d'une
+horizontale fait passer le titre de l'accueil par-dessus un mur au lieu d'un
+établi. Regardez toujours la page après.
+
+**Pour revenir en arrière, videz le champ.** L'image livrée avec le site
+revient, exactement comme pour les textes.
+
+Pour l'image du premier écran, prenez une photo **horizontale** et large. Elle
+est recadrée en pleine largeur, et ce qui se trouve tout au bord disparaît sur
+un téléphone.
 
 ## Mon mot de passe
 

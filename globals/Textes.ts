@@ -1,6 +1,7 @@
 import type { GlobalConfig } from "payload";
 
 import { champs, textes as libelles } from "../content/fr/admin";
+import { entreprise, site } from "../content/fr/site";
 import { regenererLeSite } from "../lib/regenerer";
 
 /**
@@ -46,10 +47,42 @@ export const Textes: GlobalConfig = {
           label: libelles.onglets.coordonnees,
           description: libelles.aides.coordonnees,
           fields: [
-            { name: "telephone", type: "text", label: libelles.telephone },
-            { name: "courriel", type: "email", label: libelles.courriel },
-            { name: "adresse", type: "text", label: libelles.adresse },
-            { name: "horaires", type: "text", label: libelles.horaires },
+            {
+              name: "telephone",
+              type: "text",
+              label: libelles.telephone,
+              admin: {
+                placeholder: entreprise.telephone,
+                description: libelles.emplacements.telephone,
+              },
+            },
+            {
+              name: "courriel",
+              type: "email",
+              label: libelles.courriel,
+              admin: {
+                placeholder: entreprise.courriel,
+                description: libelles.emplacements.courriel,
+              },
+            },
+            {
+              name: "adresse",
+              type: "text",
+              label: libelles.adresse,
+              admin: {
+                placeholder: entreprise.adresse,
+                description: libelles.emplacements.adresse,
+              },
+            },
+            {
+              name: "horaires",
+              type: "text",
+              label: libelles.horaires,
+              admin: {
+                placeholder: entreprise.horaires,
+                description: libelles.emplacements.horaires,
+              },
+            },
           ],
         },
         {
@@ -60,12 +93,20 @@ export const Textes: GlobalConfig = {
               name: "accueilTitre",
               type: "text",
               label: libelles.accueilTitre,
+              admin: {
+                placeholder: site.accueil.titre,
+                description: libelles.emplacements.accueilTitre,
+              },
               maxLength: 90,
             },
             {
               name: "accueilIntro",
               type: "textarea",
               label: libelles.accueilIntro,
+              admin: {
+                placeholder: site.accueil.intro,
+                description: libelles.emplacements.accueilIntro,
+              },
               maxLength: 300,
             },
           ],
@@ -78,12 +119,21 @@ export const Textes: GlobalConfig = {
               name: "savoirFaireIntro",
               type: "textarea",
               label: libelles.intro,
+              admin: {
+                placeholder: site.savoirFaire.intro,
+                description: libelles.emplacements.savoirFaireIntro,
+              },
               maxLength: 300,
             },
             {
               name: "metiers",
               type: "array",
               label: libelles.metiers,
+              admin: {
+                description: `${libelles.emplacements.metiers} ${libelles.origines.metiers(
+                  site.savoirFaire.metiers.map((metier) => metier.titre),
+                )}`,
+              },
               /**
                * `maxRows` à quatre, comme la grille de l'accueil.
                *
@@ -94,7 +144,13 @@ export const Textes: GlobalConfig = {
                */
               maxRows: 4,
               fields: [
-                { name: "titre", type: "text", label: libelles.metierTitre, required: true },
+                {
+                  name: "titre",
+                  type: "text",
+                  label: libelles.metierTitre,
+                  required: true,
+                  admin: { placeholder: site.savoirFaire.metiers[0].titre },
+                },
                 {
                   name: "texte",
                   type: "textarea",
@@ -114,12 +170,21 @@ export const Textes: GlobalConfig = {
               name: "atelierIntro",
               type: "textarea",
               label: libelles.intro,
+              admin: {
+                placeholder: site.atelier.intro,
+                description: libelles.emplacements.atelierIntro,
+              },
               maxLength: 300,
             },
             {
               name: "atelierParagraphes",
               type: "array",
               label: libelles.paragraphes,
+              admin: {
+                description: `${libelles.emplacements.atelierParagraphes} ${libelles.origines.paragraphes(
+                  site.atelier.paragraphes.length,
+                )}`,
+              },
               maxRows: 5,
               fields: [
                 {
@@ -133,6 +198,59 @@ export const Textes: GlobalConfig = {
             },
           ],
         },
+        /**
+         * Les images, derrière un interrupteur.
+         *
+         * `admin.condition` ne cache que le champ à l'écran : la donnée reste
+         * en base et le site continue de l'afficher. C'est exactement ce qu'on
+         * veut ici. Décocher le mode avancé range les champs sans rien
+         * rétablir, et le client ne perd donc pas son choix en refermant le
+         * panneau. Pour revenir à l'image livrée, il faut vider le champ, ce
+         * que le rappel dit sous le premier.
+         */
+        {
+          label: libelles.images.onglet,
+          description: libelles.images.aide,
+          fields: [
+            {
+              name: "modeAvance",
+              type: "checkbox",
+              defaultValue: false,
+              label: libelles.images.modeAvance,
+              admin: { description: libelles.images.modeAvanceAide },
+            },
+            {
+              name: "imageOuverture",
+              type: "upload",
+              relationTo: "photos",
+              label: libelles.images.ouverture,
+              admin: {
+                condition: (donnees) => donnees?.modeAvance === true,
+                description: `${libelles.images.ouvertureAide} ${libelles.images.rappel}`,
+              },
+            },
+            {
+              name: "imageAtelierEtabli",
+              type: "upload",
+              relationTo: "photos",
+              label: libelles.images.atelierEtabli,
+              admin: {
+                condition: (donnees) => donnees?.modeAvance === true,
+                description: libelles.images.atelierEtabliAide,
+              },
+            },
+            {
+              name: "imageAtelierMains",
+              type: "upload",
+              relationTo: "photos",
+              label: libelles.images.atelierMains,
+              admin: {
+                condition: (donnees) => donnees?.modeAvance === true,
+                description: libelles.images.atelierMainsAide,
+              },
+            },
+          ],
+        },
         {
           label: libelles.onglets.contact,
           description: libelles.aides.contact,
@@ -141,6 +259,10 @@ export const Textes: GlobalConfig = {
               name: "contactIntro",
               type: "textarea",
               label: libelles.intro,
+              admin: {
+                placeholder: site.contact.intro,
+                description: libelles.emplacements.contactIntro,
+              },
               maxLength: 300,
             },
           ],

@@ -21,7 +21,8 @@
     "audit:lh": "node scripts/audit-lighthouse.mjs",
     "test": "node --experimental-strip-types --test tests/unite.test.ts",
     "test:integration": "node --test tests/integration.test.mjs",
-    "photos:purger": "node scripts/purger-photos.mjs"
+    "photos:purger": "node scripts/purger-photos.mjs",
+    "mesure:mobile": "node scripts/mesurer-mobile.mjs"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

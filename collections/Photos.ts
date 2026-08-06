@@ -21,6 +21,20 @@ export const Photos: CollectionConfig = {
   admin: {
     group: champs.groupes.atelier,
     useAsTitle: "filename",
+    /**
+     * La liste est remplacée par une grille.
+     *
+     * Payload alignait des noms de fichiers avec une vignette de 40 px et une
+     * colonne « Masquée » affichant « faux ». Sur une collection qui ne
+     * contient que des photographies, c'est la donnée la moins utile mise en
+     * avant. La vue de remplacement reprend la requête paginée de Payload et
+     * n'en refait aucune : voir le commentaire du composant.
+     */
+    components: {
+      views: {
+        list: { Component: "/components/admin/GaleriePhotos#GaleriePhotos" },
+      },
+    },
   },
   access: {
     /**

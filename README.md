@@ -278,6 +278,21 @@ régression. Les trois autres catégories restent à 95 et sortent à 100. Le
 chiffre est un arbitrage daté, écrit comme tel dans le script, et il se
 rediscute le jour où le site change de nature.
 
+> ⚠️ **État au 6 août 2026, après le second passage sur le back-office : la
+> porte est fermée.** Deux exécutions d'affilée donnent 77 à 91 en performance,
+> contre 91 à 94 auparavant, et `pnpm audit:lh` sort donc en échec.
+> L'accessibilité, les bonnes pratiques et le référencement restent à 100, et
+> le CLS à 0.
+>
+> Ce qui a été vérifié avant d'accuser le changement : le balisage de l'image
+> d'ouverture, qui décide du plus grand rendu, est **identique au caractère
+> près**, préchargement compris ; le temps de réponse du serveur sur l'accueil
+> est de **13 à 19 ms** ; et deux exécutions successives s'écartent de **sept
+> points sur la même page**, soit plus que la distance au seuil. La mesure est
+> donc dominée par la charge de la machine, et le seuil n'a pas été touché : une
+> porte qu'on ajuste au résultat n'est plus une porte. À reprendre sur une
+> machine au repos.
+
 Trois raisons à ce plafond, et aucune n'est un bogue :
 
 - La mesure tourne sur une machine de développement chargée, avec Docker et
@@ -347,13 +362,94 @@ huit défauts, tous mesurables :
 - **Les couleurs du site**, par redéfinition des variables de thème de
   Payload.
 
-**Ce qui n'est pas corrigé, et ne le sera pas par un thème.** La structure
-reste celle d'un outil de données : des collections, des colonnes, des
-filtres. C'est excellent pour qui sait ce qu'est une collection, et ce n'est
-pas le vocabulaire d'un menuisier. Repeindre Payload écran par écran
-reviendrait à le réécrire en CSS, et la première montée de version emporterait
-tout. La réponse à ce niveau-là est ailleurs : un espace client qui est un
-écran à nous, et non un thème posé sur celui d'un autre.
+#### Le second passage, et le défaut qu'il a trouvé
+
+Le premier passage repeignait. Le second a trouvé un vrai trou, en ouvrant la
+liste des chantiers et en cherchant par où on édite : **il n'y avait pas un
+seul lien dans le tableau**.
+
+Payload ne transforme en lien que la **première** colonne. La première colonne
+était devenue la vignette, posée là au passage précédent pour rendre la liste
+lisible, et le titre a cessé d'être cliquable sans que rien ne le signale. Le
+seul chemin restant vers l'édition : cocher une case de 16 px, puis
+« Modifier », qui n'ouvre pas la fiche mais le panneau de **modification en
+masse**, celui qui change un champ à la fois. D'où l'impression, parfaitement
+fondée, qu'il n'existait pas de page d'édition complète. Elle existait, elle
+était devenue inatteignable.
+
+| Corrigé | Comment |
+|---|---|
+| **Le titre et la photo mènent à la fiche** | Le lien est posé dans la cellule, pas laissé à la convention de la première colonne. Il survit donc au réordonnancement des colonnes par le client |
+| **Trois actions par ligne** | « Modifier », « Voir la page », « Supprimer ». 44 px de haut, la mesure recommandée au doigt |
+| **La suppression est confirmée** | Une fenêtre `<dialog>` native qui dit ce que la suppression emporte, ce qu'elle laisse, et rappelle que « Masquer » existe et se défait |
+| **« Voir la page » disparaît sur un chantier masqué** | Sa page publique répondrait 404, et un lien qui mène à une erreur est pire que pas de lien |
+| **La liste devient des cartes sous 60 rem** | Photo à gauche, titre et commune empilés, actions dessous. Mesuré à 390 px : plus de défilement latéral |
+| **La médiathèque devient une grille** | Voir ci-dessous |
+| **Les textes montrent leur valeur d'origine** | Chaque champ vide porte en indice grisé ce que le site affiche aujourd'hui, et sous lui une phrase qui dit **où** ce texte apparaît |
+| **Les images des pages deviennent modifiables** | Derrière un mode avancé. Voir ci-dessous |
+
+#### La médiathèque
+
+Le tableau des photos alignait des noms de fichiers, une vignette de 40 px et
+une colonne « Masquée » qui affichait « faux ». Sur une collection qui ne
+contient que des photographies, c'est la donnée la moins utile mise en avant :
+« escalier-2.webp » ne dit rien, l'image dit tout. C'est aussi l'écran auquel
+un client pense quand il dit « médiathèque ».
+
+La vue de liste est donc remplacée par une grille de cartes : la photo en
+grand, **le chantier qui l'utilise**, les dimensions, le poids, et un bouton
+« Supprimer » qui n'apparaît que sur les photos qu'aucune page et aucun
+chantier n'utilise.
+
+Elle **reprend la requête de Payload** plutôt que d'en faire une : `data`
+arrive déjà paginée et triée, donc la pagination reste la sienne. L'usage est
+résolu en **une** requête pour toute la page, et non une par photo, sans quoi
+une médiathèque de deux cents photos ferait deux cents allers-retours en base.
+
+Ce qu'elle abandonne, et c'est un arbitrage : la recherche par nom de fichier,
+le choix des colonnes, et l'envoi groupé de Payload. Chercher
+« escalier-2.webp » suppose de connaître déjà le nom du fichier, ce qui
+n'arrive jamais ici, et **la grille est la recherche**. Les photos, elles,
+arrivent par l'écran de publication ou par la fiche d'un chantier, pas par la
+médiathèque.
+
+#### Les images des pages, derrière un mode avancé
+
+Les trois images du site (le fond de l'accueil, les deux de la page atelier)
+étaient les seules choses qu'un client ne pouvait pas changer lui-même. Elles
+le sont maintenant, dans l'onglet **Images** des textes, en envoyant un fichier
+ou **en choisissant une photo déjà en ligne**.
+
+Un interrupteur les précède. Changer une phrase se relit d'un coup d'œil sur
+la page ; changer l'image qui occupe le premier écran ne se relit pas, et une
+photo verticale à la place d'une horizontale fait passer le titre par-dessus un
+mur au lieu d'un établi. Le mode avancé n'interdit rien : il fait de ce
+changement une décision plutôt qu'une glissade, et il garde le formulaire court
+pour tous ceux qui viennent corriger un numéro de téléphone.
+
+**La règle des textes s'applique à la lettre** : vidé, le champ rétablit
+l'image livrée. C'est ce qui rend le mode sans danger, et c'est éprouvé en
+intégration, préchargement compris.
+
+Deux pièges, tous deux fermés :
+
+- **Le texte alternatif devient vide.** Celui du dépôt décrit l'image livrée,
+  « un rabot posé sur un établi ». Le garder sur la photo mise à la place
+  ferait décrire à un lecteur d'écran une image qui n'est plus là, ce qui est
+  pire qu'un silence. Ces images sont décoratives, la page porte son sens dans
+  son titre.
+- **La purge aurait effacé l'image d'accueil.** Une image de page n'est
+  rattachée à aucun chantier : `purger-photos.mjs` l'aurait vue orpheline et
+  supprimée le dimanche suivant à trois heures et demie du matin. Le script lit
+  maintenant le global, la médiathèque aussi, et un test d'intégration tient la
+  règle.
+
+**Ce qui n'est toujours pas corrigé.** La structure reste celle d'un outil de
+données : des collections, des colonnes, des filtres. C'est excellent pour qui
+sait ce qu'est une collection, et ce n'est pas le vocabulaire d'un menuisier.
+Repeindre Payload écran par écran reviendrait à le réécrire en CSS, et la
+première montée de version emporterait tout. Deux vues sur mesure et une
+feuille de style ciblée valaient la peine ; vingt ne la vaudraient pas.
 
 ### Sécurité du back-office
 
@@ -628,9 +724,10 @@ l'écran.
 ## Les tests
 
 ```bash
-pnpm test              # unitaires : fonctions pures, sans base, en 200 ms
+pnpm test              # unitaires : fonctions pures, sans base, en 300 ms
 docker compose up -d
 pnpm test:integration  # contre la pile qui tourne
+pnpm mesure:mobile     # les écrans à 390 px, mesurés et photographiés
 ```
 
 **Le coureur de tests de Node**, pas Vitest ni Jest. La règle de dépendance de
@@ -659,6 +756,8 @@ Ce qu'ils couvrent, dans l'ordre de ce qui coûterait le plus cher à casser :
 | Un texte saisi s'affiche, et son effacement rétablit l'original | La règle qui donne au client son annulation |
 | Le lien de mot de passe part, mène à notre écran, ouvre la session, et ne ressert pas | Un jeton réutilisable laisse une porte ouverte dans toute boîte où le message traîne |
 | La onzième connexion ratée est refusée en 429, sans punir les voisins ni les lectures | Une limite qui déborde met le site hors service pour le client lui-même |
+| Une image de page choisie s'affiche, préchargement compris, et son retrait rétablit l'image livrée | La règle « vider rétablit » ne vaut que si elle vaut aussi pour les images |
+| Une image de page n'est jamais vue comme une photo orpheline | Sinon la purge hebdomadaire efface l'accueil du client un dimanche à 3 h 30 |
 
 **Ces tests ont été éprouvés en remettant la faille.** Le contrôle d'accès a été
 rétabli à `read: () => true`, l'image reconstruite, et trois tests sont passés au
@@ -674,6 +773,23 @@ la vraie. Sans ça, deux passages d'affilée useraient le même compteur de déb
 et le troisième échouerait pour une raison sans rapport avec ce qu'il éprouve.
 Le test qui sature une adresse en prend une autre, ce qui lui permet de la
 bloquer sans bloquer le reste du fichier.
+
+### La mesure sur téléphone
+
+`pnpm mesure:mobile` ouvre Chrome à **390 px**, ouvre une session, parcourt les
+écrans, mesure et photographie. Les captures vont dans `docs/mobile/`.
+
+Il existe parce que la promesse « utilisable depuis un chantier » se vérifiait
+à l'œil, en rétrécissant une fenêtre, ce qui ne dit ni la largeur réelle du
+contenu ni la taille des cibles au doigt. Ce qu'il a trouvé au premier
+passage : sur la liste des chantiers, **vingt-sept cibles sur vingt-huit sous
+les 44 px**, la plus petite à 16 px, et c'était la case à cocher, c'est-à-dire
+le seul chemin vers l'édition.
+
+Une seule mesure est tenue comme une porte, le débordement horizontal : le
+compte de cibles trop petites restera toujours élevé, parce que les flèches de
+tri de Payload et les liens de texte en font partie, et les repeindre
+reviendrait à réécrire son interface.
 
 **Ce qui n'est pas testé** : le trajet d'une photo depuis le navigateur, qui
 demande un vrai moteur de rendu et un vrai fichier. C'est la vérification

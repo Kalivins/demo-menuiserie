@@ -219,12 +219,19 @@ le guide.
   client, et la limite se contourne en changeant un en-tête. Le port de
   l'application ne doit être publié nulle part, et la pile de production s'en
   charge déjà.
+- **Les images des pages sont modifiables** depuis l'onglet Images des textes,
+  derrière la case « mode avancé ». Un champ vidé rétablit l'image livrée. À
+  montrer pendant la formation seulement si le client le demande : c'est le
+  réglage qui casse le plus vite une mise en page, et il ne sert que quelques
+  fois dans la vie du site.
 - **La purge des photos orphelines n'est pas planifiée par défaut.** Le script
   existe et se pose dans une tâche hebdomadaire :
   ```
   30 3 * * 0 cd /srv/site && node scripts/purger-photos.mjs --supprimer
   ```
   Il ne touche jamais une photo de moins de vingt-quatre heures, parce qu'un
-  formulaire en cours de saisie en produit.
+  formulaire en cours de saisie en produit, ni une photo choisie comme image
+  d'une page, qui n'est rattachée à aucun chantier et qu'il aurait sinon prise
+  pour une orpheline.
 - **Pas de deuxième facteur.** Sur un outil manipulé au pouce sur un chantier,
   il serait abandonné en une semaine.

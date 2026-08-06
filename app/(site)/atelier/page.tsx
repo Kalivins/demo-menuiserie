@@ -48,13 +48,13 @@ export default async function Atelier() {
 
         <div>
           <ImageSite
-            source={site.images.atelierEtabli}
+            source={textes.images.atelierEtabli}
             sizes="(min-width: 1024px) 34rem, 100vw"
             prioritaire
             className="w-full bg-ombre object-cover"
           />
           <ImageSite
-            source={site.images.atelierMains}
+            source={textes.images.atelierMains}
             sizes="(min-width: 1024px) 34rem, 100vw"
             className="mt-6 w-full bg-ombre object-cover"
           />

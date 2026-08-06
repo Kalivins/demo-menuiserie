@@ -446,13 +446,37 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  */
 export interface Texte {
   id: number;
+  /**
+   * Pied de page, page Contact, et bouton d'appel du téléphone.
+   */
   telephone?: string | null;
+  /**
+   * Pied de page et page Contact.
+   */
   courriel?: string | null;
+  /**
+   * Pied de page, page Contact et page L'atelier.
+   */
   adresse?: string | null;
+  /**
+   * Page Contact, sous le téléphone.
+   */
   horaires?: string | null;
+  /**
+   * Le grand titre, par-dessus la photo d'ouverture.
+   */
   accueilTitre?: string | null;
+  /**
+   * Le paragraphe sous ce titre, avant les deux boutons.
+   */
   accueilIntro?: string | null;
+  /**
+   * En haut de la page Savoir-faire, sous le titre.
+   */
   savoirFaireIntro?: string | null;
+  /**
+   * Les quatre encadrés de la page Savoir-faire, repris en résumé sur l'accueil. Quatre au maximum, sinon la rangée se casse en deux. Vide, le site affiche les métiers d'origine : Escaliers, Portes et fenêtres, Agencements, Restauration. Ajouter une ligne remplace la liste entière.
+   */
   metiers?:
     | {
         titre: string;
@@ -460,13 +484,38 @@ export interface Texte {
         id?: string | null;
       }[]
     | null;
+  /**
+   * En haut de la page L'atelier, sous le titre.
+   */
   atelierIntro?: string | null;
+  /**
+   * Le corps de la page L'atelier, dans l'ordre. Cinq au maximum. Vide, le site affiche les 3 paragraphes d'origine. Ajouter une ligne remplace le texte entier.
+   */
   atelierParagraphes?:
     | {
         texte: string;
         id?: string | null;
       }[]
     | null;
+  /**
+   * Décoché, rien ne bouge et les images livrées restent en place. Coché, trois champs apparaissent.
+   */
+  modeAvance?: boolean | null;
+  /**
+   * Le grand fond de la page d'accueil, derrière le titre. Prenez-la horizontale : elle est recadrée en pleine largeur, et un sujet placé au bord disparaît sur un téléphone. Vidé, un champ rétablit l'image livrée avec le site. C'est la même règle que pour les textes.
+   */
+  imageOuverture?: (number | null) | Photo;
+  /**
+   * La grande image verticale, à gauche du texte.
+   */
+  imageAtelierEtabli?: (number | null) | Photo;
+  /**
+   * L'image horizontale sous les paragraphes, reprise en bas de l'accueil.
+   */
+  imageAtelierMains?: (number | null) | Photo;
+  /**
+   * En haut de la page Contact, avant les coordonnées.
+   */
   contactIntro?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -497,6 +546,10 @@ export interface TextesSelect<T extends boolean = true> {
         texte?: T;
         id?: T;
       };
+  modeAvance?: T;
+  imageOuverture?: T;
+  imageAtelierEtabli?: T;
+  imageAtelierMains?: T;
   contactIntro?: T;
   updatedAt?: T;
   createdAt?: T;

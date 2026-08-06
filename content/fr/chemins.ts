@@ -20,4 +20,11 @@ export const chemins = {
   motDePasseOublie: "/mot-de-passe-oublie",
   nouveauMotDePasse: "/nouveau-mot-de-passe",
   backOffice: "/admin",
+  backOfficeChantiers: "/admin/collections/chantiers",
+  backOfficeChantier: (id: string | number) => `/admin/collections/chantiers/${id}`,
+  backOfficePhotos: "/admin/collections/photos",
+  backOfficePhoto: (id: string | number) => `/admin/collections/photos/${id}`,
+  backOfficeNouvellePhoto: "/admin/collections/photos/create",
+  /** La page publique d'un chantier, depuis son adresse. */
+  chantierPublic: (slug: string) => `/realisations/${slug}`,
 } as const;

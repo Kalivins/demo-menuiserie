@@ -34,6 +34,11 @@ Thumbs.db
 # Le résumé JSON, lui, est versionné : c'est la preuve chiffrée.
 docs/lighthouse/*.html
 
+# Les captures de `pnpm mesure:mobile` : 4,6 Mo par exécution, et elles se
+# refont en une commande. Les rapports Lighthouse tiennent en JSON, ce qui
+# n'est pas le cas d'une photographie d'écran.
+docs/mobile/
+
 # Les sauvegardes, et le fichier d'environnement d'une répétition de livraison.
 # Ni l'un ni l'autre n'a sa place dans un dépôt.
 sauvegardes/

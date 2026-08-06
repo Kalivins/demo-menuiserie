@@ -5,6 +5,7 @@ import { fusionner, ou, type Defauts } from "../lib/fusion-textes.ts";
 import { versSlug } from "../lib/slug.ts";
 import { dateFr, poids } from "../lib/format.ts";
 import { REGLES, adresseDe, creerCompteur, regleDe } from "../lib/debit.ts";
+import { depuisLeDepot, depuisUnePhoto, resoudreImages } from "../lib/image-site.ts";
 
 /**
  * Les tests des fonctions pures.
@@ -247,5 +248,92 @@ describe("limitation de débit", () => {
     // un nom qu'une chaîne vide qui se confondrait avec une adresse.
     assert.equal(adresseDe(entetes(null)), "sans-adresse");
     assert.equal(adresseDe(entetes("  ")), "sans-adresse");
+  });
+});
+
+describe("les images des pages", () => {
+  const LIVREE = {
+    base: "/images/ouverture",
+    largeurs: [640, 1280, 2400],
+    largeur: 2400,
+    hauteur: 1350,
+    alt: "Un rabot posé sur un établi",
+  };
+  const LIVREES = { ouverture: LIVREE, atelierMains: LIVREE, atelierEtabli: LIVREE };
+
+  const PHOTO = {
+    url: "/api/photos/file/etabli.webp",
+    width: 2000,
+    height: 1500,
+    sizes: {
+      apercu: { url: "/api/photos/file/etabli-480x360.webp", width: 480 },
+      moyenne: { url: "/api/photos/file/etabli-960.webp", width: 960 },
+      grande: { url: "/api/photos/file/etabli-1600.webp", width: 1600 },
+    },
+  };
+
+  it("compose le srcset d'une image livrée depuis ses largeurs", () => {
+    const source = depuisLeDepot(LIVREE);
+    assert.equal(source.src, "/images/ouverture-2400.webp");
+    assert.equal(
+      source.srcSet,
+      "/images/ouverture-640.webp 640w, /images/ouverture-1280.webp 1280w, /images/ouverture-2400.webp 2400w",
+    );
+  });
+
+  it("compose le srcset d'une photo envoyée depuis ses tailles", () => {
+    const source = depuisUnePhoto(PHOTO);
+    assert.ok(source);
+    // La plus grande sert de `src`, et c'est l'originale quand elle dépasse la
+    // plus grande dérivée.
+    assert.equal(source.src, "/api/photos/file/etabli.webp");
+    assert.match(source.srcSet, /etabli-480x360\.webp 480w/);
+    assert.match(source.srcSet, /etabli\.webp 2000w$/);
+  });
+
+  it("ne propose jamais deux fois la même largeur", () => {
+    // `withoutEnlargement` rend deux fichiers de même largeur quand la photo
+    // d'origine est plus petite que la dérivée demandée. Un srcset qui
+    // proposerait deux fois 960w laisserait le navigateur choisir au hasard.
+    const petite = {
+      url: "/f/p.webp",
+      width: 960,
+      height: 720,
+      sizes: {
+        moyenne: { url: "/f/p-960.webp", width: 960 },
+        grande: { url: "/f/p-960b.webp", width: 960 },
+      },
+    };
+    const source = depuisUnePhoto(petite);
+    assert.ok(source);
+    assert.equal(source.srcSet.split(",").length, 1);
+  });
+
+  it("vide le texte alternatif d'une photo envoyée", () => {
+    // Celui du dépôt décrit l'image livrée. Le garder ferait décrire à un
+    // lecteur d'écran une image qui n'est plus là.
+    assert.equal(depuisUnePhoto(PHOTO)?.alt, "");
+  });
+
+  it("refuse ce qui n'est pas une photo utilisable", () => {
+    assert.equal(depuisUnePhoto(null), null);
+    assert.equal(depuisUnePhoto(12), null);
+    assert.equal(depuisUnePhoto({ url: "/f/p.webp" }), null);
+    assert.equal(depuisUnePhoto({ width: 100, height: 100 }), null);
+  });
+
+  it("rétablit l'image livrée dès que le champ est vidé", () => {
+    const avec = resoudreImages({ imageOuverture: PHOTO }, LIVREES);
+    assert.equal(avec.ouverture.src, "/api/photos/file/etabli.webp");
+    // La règle des textes, à la lettre : vide, l'origine revient.
+    const sans = resoudreImages({ imageOuverture: null }, LIVREES);
+    assert.equal(sans.ouverture.src, "/images/ouverture-2400.webp");
+    assert.equal(resoudreImages(null, LIVREES).ouverture.src, "/images/ouverture-2400.webp");
+  });
+
+  it("laisse les autres images en place quand une seule est remplacée", () => {
+    const images = resoudreImages({ imageOuverture: PHOTO }, LIVREES);
+    assert.equal(images.atelierMains.src, "/images/ouverture-2400.webp");
+    assert.equal(images.atelierEtabli.alt, LIVREE.alt);
   });
 });

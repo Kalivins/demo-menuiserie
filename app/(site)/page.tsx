@@ -34,7 +34,7 @@ export default async function Accueil() {
               parce qu'elle est décorative : le titre juste au-dessus dit déjà
               ce que la page raconte. */}
           <ImageSite
-            source={site.images.ouverture}
+            source={textes.images.ouverture}
             alt=""
             sizes="100vw"
             prioritaire
@@ -169,7 +169,7 @@ export default async function Accueil() {
 
           <div className="order-1 lg:order-2">
             <ImageSite
-              source={site.images.atelierMains}
+              source={textes.images.atelierMains}
               sizes="(min-width: 1024px) 40rem, 100vw"
               className="w-full bg-ombre object-cover"
             />

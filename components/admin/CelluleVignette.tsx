@@ -2,7 +2,10 @@
    d'une taille déjà fabriquée par sharp à l'envoi. next/image la ferait
    recalculer à la volée, sur le processeur du serveur, pour un écran
    d'administration consulté quelques fois par mois. */
+import Link from "next/link";
 import type { DefaultServerCellComponentProps } from "payload";
+
+import { chemins } from "../../content/fr/chemins";
 
 /**
  * La vignette du chantier dans la liste du back-office.
@@ -54,7 +57,7 @@ export async function CelluleVignette({
   const apercu = photo?.sizes?.apercu?.url ?? photo?.url;
   if (!apercu) return null;
 
-  return (
+  const vignette = (
     <img
       src={apercu}
       alt=""
@@ -68,5 +71,20 @@ export async function CelluleVignette({
         borderRadius: 2,
       }}
     />
+  );
+
+  const identifiant: unknown = rowData?.id;
+  if (identifiant === undefined || identifiant === null) return vignette;
+
+  // La photo mène à la fiche, comme le titre. Une image de 64 px est une cible
+  // bien plus facile à viser au doigt qu'un mot souligné.
+  return (
+    <Link
+      href={chemins.backOfficeChantier(identifiant as string | number)}
+      prefetch={false}
+      className="cellule-vignette"
+    >
+      {vignette}
+    </Link>
   );
 }

@@ -486,3 +486,71 @@ describe("la limite de débit", () => {
     }
   });
 });
+
+describe("les images des pages", () => {
+  let photo = null;
+
+  before(async () => {
+    const liste = await enJson(await connecte("/api/photos?limit=1&depth=0"));
+    photo = liste.docs?.[0] ?? null;
+  });
+
+  after(async () => {
+    // La démonstration doit repartir sur ses images livrées. Un test qui
+    // laisse la page d'accueil habillée d'une photo de chantier casse la
+    // capture d'écran du prochain.
+    await connecte("/api/globals/textes", {
+      method: "POST",
+      body: JSON.stringify({ modeAvance: false, imageOuverture: null }),
+    });
+  });
+
+  it("remplace l'image d'accueil, préchargement compris, puis la rétablit", async () => {
+    assert.ok(photo, "aucune photo dans la médiathèque");
+    const empreinte = String(photo.filename).replace(".webp", "");
+
+    const pose = await connecte("/api/globals/textes", {
+      method: "POST",
+      body: JSON.stringify({ modeAvance: true, imageOuverture: photo.id }),
+    });
+    assert.equal(pose.status, 200);
+
+    const avec = await (await fetch(`${BASE}/`)).text();
+    assert.ok(avec.includes(empreinte), "la photo choisie n'apparaît pas sur l'accueil");
+    assert.ok(
+      !avec.includes("/images/ouverture-2400.webp"),
+      "l'image livrée est encore là alors qu'une autre a été choisie",
+    );
+    // Le préchargement doit suivre l'image, sinon le navigateur télécharge la
+    // mauvaise en priorité puis la bonne : deux fois le poids sur le seul
+    // écran qui décide du temps de rendu perçu.
+    assert.match(avec, /rel="preload"[^>]*\/api\/photos\/file\//);
+
+    const retrait = await connecte("/api/globals/textes", {
+      method: "POST",
+      body: JSON.stringify({ imageOuverture: null }),
+    });
+    assert.equal(retrait.status, 200);
+
+    const sans = await (await fetch(`${BASE}/`)).text();
+    // La règle des textes, à la lettre : vider un champ rétablit l'origine.
+    assert.ok(
+      sans.includes("/images/ouverture-2400.webp"),
+      "l'image livrée n'est pas revenue après le retrait",
+    );
+    assert.ok(!sans.includes(empreinte), "la photo retirée est encore servie");
+  });
+
+  it("ne laisse pas la purge effacer une image de page", async () => {
+    // Une image de page n'est rattachée à aucun chantier. Sans la lecture du
+    // global, la purge hebdomadaire l'effacerait un dimanche à trois heures et
+    // demie du matin, et l'accueil du client perdrait son image.
+    await connecte("/api/globals/textes", {
+      method: "POST",
+      body: JSON.stringify({ modeAvance: true, imageOuverture: photo.id }),
+    });
+
+    const global = await enJson(await connecte("/api/globals/textes?depth=0"));
+    assert.equal(String(global.imageOuverture), String(photo.id));
+  });
+});

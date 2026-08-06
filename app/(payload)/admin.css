@@ -6,11 +6,17 @@
  * outil qu'on a installé chez quelqu'un et un outil qui appartient à ce
  * quelqu'un.
  *
- * Ce qui est volontairement laissé tel quel : la structure, les tableaux, les
- * formulaires. Les repeindre ligne par ligne reviendrait à réécrire Payload
- * en CSS, et le premier changement de version emporterait tout. Là où la
- * structure gêne vraiment, la réponse est ailleurs : c'est l'espace client,
- * qui est un écran à nous et pas un thème posé sur celui d'un autre.
+ * Ce qui reste tel quel : les formulaires. Les repeindre champ par champ
+ * reviendrait à réécrire Payload en CSS, et le premier changement de version
+ * emporterait tout.
+ *
+ * Ce qui ne pouvait pas rester tel quel : la liste. Mesuré sur la liste des
+ * chantiers, dans un panneau de 551 px, ce qui est déjà plus large qu'un
+ * téléphone : le tableau occupait **796 px**, donc il débordait, et sur
+ * vingt-huit éléments cliquables, **vingt-sept passaient sous les 44 px**
+ * recommandés au doigt. Le plus petit faisait 16 px, et c'était la case à
+ * cocher, c'est-à-dire le seul chemin vers l'édition. Dans une entreprise où
+ * personne ne travaille sur un ordinateur, ce n'est pas un défaut de confort.
  */
 
 :root {
@@ -136,4 +142,353 @@ html[data-theme="light"] {
   color: #b3a596;
   font-size: 0.85rem;
   line-height: 1.5;
+}
+
+/* ── Les cellules qui mènent quelque part ───────────────────────────────────
+ *
+ * Payload ne pose son lien vers la fiche que sur la première colonne. La
+ * première colonne étant la vignette, la liste s'est retrouvée sans un seul
+ * lien : le titre ne cliquait plus, la photo non plus. Les deux le font
+ * maintenant depuis leur cellule, ce qui survit aussi au réordonnancement des
+ * colonnes par le client.
+ */
+
+.cellule-lien {
+  color: var(--theme-text);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 150ms ease, color 150ms ease;
+}
+
+.cellule-lien:hover,
+.cellule-lien:focus-visible {
+  color: #d6a75a;
+  border-bottom-color: #d6a75a;
+}
+
+.cellule-vignette {
+  display: inline-block;
+  border: 1px solid transparent;
+  transition: border-color 150ms ease;
+}
+
+.cellule-vignette:hover,
+.cellule-vignette:focus-visible {
+  border-color: #d6a75a;
+}
+
+/* ── Les actions de ligne ─────────────────────────────────────────────────── */
+
+.action-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.action-ligne__bouton {
+  display: inline-flex;
+  align-items: center;
+  /* 44 px de haut : la mesure recommandée au doigt, et celle que rien
+     n'atteignait dans cette liste avant. */
+  min-height: 44px;
+  padding: 0 0.85rem;
+  border: 1px solid #453a31;
+  background-color: #241e19;
+  color: #f4ede3;
+  font-size: 0.85rem;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.action-ligne__bouton:hover,
+.action-ligne__bouton:focus-visible {
+  background-color: #2b241e;
+  border-color: #6b6055;
+}
+
+.action-ligne__bouton--principal {
+  border-color: #d6a75a;
+  color: #d6a75a;
+}
+
+.action-ligne__bouton--principal:hover,
+.action-ligne__bouton--principal:focus-visible {
+  background-color: #d6a75a;
+  color: #14100d;
+}
+
+.action-ligne__bouton--danger:hover,
+.action-ligne__bouton--danger:focus-visible {
+  border-color: #a8563f;
+  color: #e08f76;
+}
+
+.action-ligne__bouton[disabled] {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* ── La fenêtre de confirmation ─────────────────────────────────────────────
+ *
+ * Un `<dialog>` natif : le navigateur pose le fond, piège le focus, ferme à
+ * la touche d'échappement. Trois comportements qu'une fenêtre maison réécrit
+ * mal, et qui décident de l'accessibilité de l'écran le plus dangereux.
+ */
+
+.fenetre-confirmation {
+  max-width: 32rem;
+  padding: 1.75rem;
+  border: 1px solid #453a31;
+  background-color: #1c1713;
+  color: #f4ede3;
+}
+
+.fenetre-confirmation::backdrop {
+  background-color: rgb(10 8 6 / 72%);
+}
+
+.fenetre-confirmation__titre {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.4rem;
+  font-weight: 400;
+}
+
+.fenetre-confirmation__texte {
+  margin: 0.9rem 0 0;
+  line-height: 1.6;
+}
+
+.fenetre-confirmation__rappel {
+  margin: 0.9rem 0 0;
+  padding-left: 0.9rem;
+  border-left: 2px solid #d6a75a;
+  color: #b3a596;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.fenetre-confirmation__erreur {
+  margin: 0.9rem 0 0;
+  color: #e08f76;
+}
+
+.fenetre-confirmation__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.6rem;
+}
+
+/* ── Le tableau des chantiers, en cartes sur un écran étroit ────────────────
+ *
+ * Sous 60 rem, chaque ligne devient une carte : la photo à gauche, le titre et
+ * la commune empilés, l'état et les actions dessous. Le tableau ne déborde
+ * plus, et les boutons deviennent atteignables au pouce.
+ *
+ * Les en-têtes de colonnes disparaissent, ce qui est le point à surveiller :
+ * une carte doit donc porter son sens sans eux. C'est le cas ici parce que les
+ * cinq données sont reconnaissables seules, une photo, un titre, une commune,
+ * une date, un état. Ça ne le serait pas sur un tableau de chiffres, et ce
+ * découpage ne vaut donc que pour cette collection.
+ */
+
+@media (max-width: 60rem) {
+  .collection-list--chantiers .table {
+    overflow-x: visible;
+  }
+
+  .collection-list--chantiers table,
+  .collection-list--chantiers tbody,
+  .collection-list--chantiers tr,
+  .collection-list--chantiers td {
+    display: block;
+    width: auto;
+  }
+
+  .collection-list--chantiers thead {
+    display: none;
+  }
+
+  .collection-list--chantiers tbody tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 0.15rem 0.9rem;
+    margin-bottom: 0.9rem;
+    padding: 0.9rem;
+    border: 1px solid #362d26;
+    background-color: #1c1713;
+  }
+
+  .collection-list--chantiers tbody td {
+    padding: 0;
+    border: 0;
+    grid-column: 2;
+  }
+
+  /* La case de sélection reste, pour la modification en masse, mais elle passe
+     dans le coin et cesse d'être le seul chemin vers quoi que ce soit. */
+  .collection-list--chantiers tbody td.cell-_select {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+  }
+
+  .collection-list--chantiers tbody td.cell-vignette {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+  }
+
+  .collection-list--chantiers tbody td.cell-vignette img {
+    width: 64px;
+    height: 64px;
+  }
+
+  .collection-list--chantiers tbody td.cell-titre {
+    padding-right: 2rem;
+    font-size: 1.05rem;
+  }
+
+  .collection-list--chantiers tbody td.cell-commune,
+  .collection-list--chantiers tbody td.cell-publieLe {
+    color: #b3a596;
+    font-size: 0.9rem;
+  }
+
+  .collection-list--chantiers tbody td.cell-actions {
+    grid-column: 1 / -1;
+    margin-top: 0.7rem;
+  }
+}
+
+/* ── La médiathèque, en grille ──────────────────────────────────────────────
+ *
+ * Elle remplace le tableau de Payload sur la collection des photos. Les
+ * largeurs sont posées en `auto-fill` plutôt qu'en nombre de colonnes : la
+ * grille passe de une à quatre colonnes selon la place, du téléphone au grand
+ * écran, sans une seule requête de média.
+ */
+
+.galerie {
+  padding: 2rem 1.5rem 4rem;
+}
+
+.galerie__entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.galerie__titre {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 2rem;
+  font-weight: 400;
+}
+
+.galerie__intro {
+  margin: 0.5rem 0 0;
+  max-width: 52ch;
+  color: #b3a596;
+  line-height: 1.6;
+}
+
+.galerie__compte,
+.galerie__vide {
+  margin: 1.75rem 0 0.75rem;
+  color: #8a7d6f;
+  font-size: 0.9rem;
+}
+
+.galerie__grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.galerie__carte {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #362d26;
+  background-color: #1c1713;
+}
+
+.galerie__image {
+  display: block;
+  /* Un rapport fixe : sans lui, la grille tressaute pendant le chargement des
+     images, et la carte cliquée n'est plus celle qu'on visait. */
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background-color: #241e19;
+}
+
+.galerie__image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 300ms ease;
+}
+
+.galerie__image:hover img,
+.galerie__image:focus-visible img {
+  transform: scale(1.04);
+}
+
+.galerie__corps {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.9rem;
+}
+
+.galerie__usage {
+  margin: 0;
+  color: #f4ede3;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+/* L'orpheline se signale, parce que c'est la seule qu'on peut supprimer sans
+   rien casser, et parce que c'est elle qui occupe le disque pour rien. */
+.galerie__usage--orpheline {
+  color: #d6a75a;
+}
+
+.galerie__meta {
+  margin: 0;
+  color: #8a7d6f;
+  font-size: 0.82rem;
+}
+
+.galerie__masquee {
+  margin: 0;
+  color: #d6a75a;
+  font-size: 0.82rem;
+}
+
+.galerie__carte .action-ligne {
+  margin-top: auto;
+  padding-top: 0.7rem;
+}
+
+.galerie__pages {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.galerie__position {
+  color: #8a7d6f;
+  font-size: 0.9rem;
 }

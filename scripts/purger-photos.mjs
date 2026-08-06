@@ -90,6 +90,24 @@ async function photosUtilisees() {
     if (!donnees.hasNextPage) break;
     page += 1;
   }
+
+  /**
+   * Les images des pages comptent, elles aussi.
+   *
+   * Elles ne sont rattachées à aucun chantier : le mode avancé des textes les
+   * pose sur le site lui-même. Sans cette lecture, la première purge
+   * hebdomadaire effacerait l'image d'accueil que le client vient de choisir,
+   * un dimanche à trois heures et demie du matin, sans que rien ne le dise.
+   */
+  const global = await (
+    await fetch(`${BASE}/api/globals/textes?depth=0`, { headers: entetes })
+  ).json();
+  for (const champ of ["imageOuverture", "imageAtelierEtabli", "imageAtelierMains"]) {
+    const valeur = global?.[champ];
+    if (valeur === undefined || valeur === null) continue;
+    utilisees.add(String(typeof valeur === "object" ? valeur.id : valeur));
+  }
+
   return utilisees;
 }
 
@@ -119,7 +137,7 @@ const aSupprimer = orphelines.filter(
 );
 const tropJeunes = orphelines.length - aSupprimer.length;
 
-console.log(`${toutes.length} photos, dont ${utilisees.size} rattachées à un chantier.`);
+console.log(`${toutes.length} photos, dont ${utilisees.size} utilisées par un chantier ou par une page.`);
 console.log(`${orphelines.length} orpheline(s), dont ${tropJeunes} sous le délai de garde de ${HEURES_DE_GARDE} h.`);
 
 if (aSupprimer.length === 0) {

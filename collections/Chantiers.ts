@@ -30,7 +30,14 @@ export const Chantiers: CollectionConfig = {
      * qui est fait de photos : il fallait ouvrir chaque ligne pour savoir de
      * quel chantier il s'agissait.
      */
-    defaultColumns: ["vignette", "titre", "commune", "publieLe", "masque"],
+    defaultColumns: [
+      "vignette",
+      "titre",
+      "commune",
+      "publieLe",
+      "masque",
+      "actions",
+    ],
     description:
       "Les chantiers publiés sur le site. Pour en ajouter un, l'écran de publication est plus rapide.",
     /**
@@ -75,7 +82,12 @@ export const Chantiers: CollectionConfig = {
       type: "text",
       required: true,
       label: champs.chantiers.titre,
-      admin: { description: champs.chantiers.titreAide },
+      admin: {
+        description: champs.chantiers.titreAide,
+        // Le lien vers la fiche est posé dans la cellule et non laissé à la
+        // convention de Payload, qui ne le donne qu'à la première colonne.
+        components: { Cell: "/components/admin/CelluleTitre#CelluleTitre" },
+      },
       maxLength: limites.titre,
     },
     {
@@ -123,6 +135,22 @@ export const Chantiers: CollectionConfig = {
       label: champs.chantiers.vignette,
       admin: {
         components: { Cell: "/components/admin/CelluleVignette#CelluleVignette" },
+      },
+    },
+    /**
+     * Les actions de ligne, dernière colonne.
+     *
+     * Payload n'en propose aucune : il attend qu'on ouvre la fiche pour agir
+     * dessus, et cache la suppression au bas de cette fiche. La conséquence
+     * mesurée, sur la liste telle qu'elle était : aucun lien dans le tableau,
+     * et un seul chemin vers l'édition, une case à cocher de 16 px.
+     */
+    {
+      name: "actions",
+      type: "ui",
+      label: champs.chantiers.actions.colonne,
+      admin: {
+        components: { Cell: "/components/admin/CelluleActions#CelluleActions" },
       },
     },
     {

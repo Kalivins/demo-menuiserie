@@ -9,73 +9,73 @@
   "resultats": [
     {
       "page": "accueil",
-      "performance": 95,
+      "performance": 77,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "LCP": "3.6 s",
+      "CLS": "0",
+      "TBT": "510 ms"
+    },
+    {
+      "page": "chantiers",
+      "performance": 88,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "LCP": "3.6 s",
+      "CLS": "0",
+      "TBT": "170 ms"
+    },
+    {
+      "page": "chantier-fiche",
+      "performance": 90,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "LCP": "3.2 s",
+      "CLS": "0",
+      "TBT": "180 ms"
+    },
+    {
+      "page": "savoir-faire",
+      "performance": 91,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100,
       "LCP": "2.9 s",
       "CLS": "0",
-      "TBT": "60 ms"
-    },
-    {
-      "page": "chantiers",
-      "performance": 91,
-      "accessibility": 100,
-      "best-practices": 100,
-      "seo": 100,
-      "LCP": "3.5 s",
-      "CLS": "0",
-      "TBT": "90 ms"
-    },
-    {
-      "page": "chantier-fiche",
-      "performance": 94,
-      "accessibility": 100,
-      "best-practices": 100,
-      "seo": 100,
-      "LCP": "3.0 s",
-      "CLS": "0",
-      "TBT": "40 ms"
-    },
-    {
-      "page": "savoir-faire",
-      "performance": 94,
-      "accessibility": 100,
-      "best-practices": 100,
-      "seo": 100,
-      "LCP": "3.0 s",
-      "CLS": "0",
-      "TBT": "70 ms"
+      "TBT": "240 ms"
     },
     {
       "page": "atelier",
-      "performance": 92,
+      "performance": 85,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100,
-      "LCP": "3.3 s",
+      "LCP": "3.8 s",
       "CLS": "0",
-      "TBT": "40 ms"
+      "TBT": "220 ms"
     },
     {
       "page": "contact",
-      "performance": 95,
+      "performance": 89,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100,
       "LCP": "3.0 s",
       "CLS": "0",
-      "TBT": "60 ms"
+      "TBT": "290 ms"
     },
     {
       "page": "connexion",
-      "performance": 99,
+      "performance": 87,
       "accessibility": 98,
       "best-practices": 100,
       "seo": "50 *",
       "LCP": "1.7 s",
       "CLS": "0",
-      "TBT": "70 ms"
+      "TBT": "510 ms"
     }
   ]
 }

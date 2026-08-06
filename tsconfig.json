@@ -31,7 +31,8 @@
       "@payload-config": [
         "./payload.config.ts"
       ]
-    }
+    },
+    "allowImportingTsExtensions": true
   },
   "include": [
     "next-env.d.ts",

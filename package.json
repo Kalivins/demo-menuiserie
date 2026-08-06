@@ -13,12 +13,14 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "verify": "pnpm typecheck && pnpm lint && pnpm build",
+    "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
     "payload": "payload",
     "generate:types": "payload generate:types",
     "generate:importmap": "payload generate:importmap",
     "photos:exemple": "node scripts/preparer-photos.mjs",
-    "audit:lh": "node scripts/audit-lighthouse.mjs"
+    "audit:lh": "node scripts/audit-lighthouse.mjs",
+    "test": "node --experimental-strip-types --test tests/unite.test.ts",
+    "test:integration": "node --test tests/integration.test.mjs"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

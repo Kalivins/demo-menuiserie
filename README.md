@@ -544,6 +544,54 @@ l'écran.
 
 ---
 
+## Les tests
+
+```bash
+pnpm test              # unitaires : fonctions pures, sans base, en 200 ms
+docker compose up -d
+pnpm test:integration  # contre la pile qui tourne
+```
+
+**Le coureur de tests de Node**, pas Vitest ni Jest. La règle de dépendance de
+ce dépôt demande d'abord si Node 22 fournit la chose : il fournit `node:test`,
+`node:assert`, et il exécute le TypeScript avec `--experimental-strip-types`.
+Deux paquets et leurs arbres en moins.
+
+**Les tests d'intégration n'importent aucune source.** Ils parlent au conteneur
+par HTTP, comme le fera un visiteur ou un attaquant, et c'est ce qui les rend
+utiles : le défaut le plus grave qu'ait produit ce projet, un chantier masqué
+que l'API servait en entier à un inconnu, était **invisible à tout test qui
+aurait importé le code**. La fonction de lecture des pages faisait son travail ;
+c'est le contrôle d'accès de la collection qui manquait.
+
+Ce qu'ils couvrent, dans l'ordre de ce qui coûterait le plus cher à casser :
+
+| Ce qui est vérifié | Pourquoi ce test existe |
+|---|---|
+| Écritures refusées sans session, comptes illisibles | La porte du dépôt |
+| Un chantier masqué sort de la liste, de sa fiche, et d'un filtre `where` | Une faille réelle, trouvée en écrivant la section sécurité |
+| Un chantier masqué reste visible à qui est connecté | Sans quoi on ne peut plus le remettre en ligne |
+| Chaque page publique répond, avec une description | Le SEO se perd en silence |
+| Aucun `srcset` n'offre le fichier d'origine | 309 ko servis pour afficher 1600 px |
+| Les photos portent un cache d'un an | 270 ko rechargés à chaque visite |
+| Les écrans de l'atelier redirigent et portent un `noindex` | |
+| Un texte saisi s'affiche, et son effacement rétablit l'original | La règle qui donne au client son annulation |
+
+**Ces tests ont été éprouvés en remettant la faille.** Le contrôle d'accès a été
+rétabli à `read: () => true`, l'image reconstruite, et trois tests sont passés au
+rouge : celui de la liste, celui de la fiche par identifiant, celui du filtre.
+Un test qui ne peut pas échouer ne prouve rien.
+
+Ils remettent la base dans l'état où ils l'ont trouvée. Un test qui laisse un
+chantier masqué casse la démonstration pour le suivant.
+
+**Ce qui n'est pas testé** : le trajet d'une photo depuis le navigateur, qui
+demande un vrai moteur de rendu et un vrai fichier. C'est la vérification
+manuelle décrite plus haut, en viewport mobile, et elle reste le seul moyen de
+prouver le geste central.
+
+---
+
 ## Développer
 
 ```bash

@@ -1,0 +1,250 @@
+import assert from "node:assert/strict";
+import { after, before, describe, it } from "node:test";
+
+/**
+ * Les tests d'intégration, contre la pile qui tourne.
+ *
+ * Ils ne montent aucun serveur et n'importent aucune source : ils parlent au
+ * conteneur par HTTP, exactement comme le fera un visiteur ou un attaquant.
+ * C'est volontaire, et c'est ce qui les rend utiles. Le défaut le plus grave
+ * qu'ait produit ce projet, un chantier masqué que l'API servait en entier à
+ * un inconnu, était **invisible à tout test qui aurait importé le code** :
+ * la fonction de lecture des pages faisait son travail, et c'est le contrôle
+ * d'accès de la collection qui manquait.
+ *
+ * Écrits en `.mjs` plutôt qu'en TypeScript, puisqu'ils n'importent rien du
+ * dépôt : aucun typage à valider, donc aucune raison de faire tourner un
+ * transformateur.
+ *
+ *   docker compose up -d
+ *   pnpm test:integration
+ */
+
+const BASE = process.env.BASE_URL ?? "http://127.0.0.1:3000";
+const COURRIEL = process.env.COMPTE_COURRIEL ?? "atelier@bois-du-doubs.invalid";
+const MOT_DE_PASSE = process.env.COMPTE_MOT_DE_PASSE ?? "chantier2026";
+
+let jeton = "";
+let chantierId = null;
+let etatInitial = null;
+
+const enJson = async (reponse) => reponse.json().catch(() => ({}));
+
+async function connecte(chemin, options = {}) {
+  return fetch(`${BASE}${chemin}`, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `JWT ${jeton}`,
+      ...(options.headers ?? {}),
+    },
+  });
+}
+
+before(async () => {
+  const vivant = await fetch(BASE).catch(() => null);
+  assert.ok(
+    vivant?.ok,
+    `La pile ne répond pas sur ${BASE}. Lancez « docker compose up -d ».`,
+  );
+
+  const connexion = await fetch(`${BASE}/api/utilisateurs/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: COURRIEL, password: MOT_DE_PASSE }),
+  });
+  const donnees = await enJson(connexion);
+  assert.ok(donnees.token, "Connexion refusée : compte d'amorçage absent ?");
+  jeton = donnees.token;
+
+  const liste = await enJson(await connecte("/api/chantiers?limit=1&depth=0"));
+  chantierId = liste.docs?.[0]?.id ?? null;
+  assert.ok(chantierId, "Aucun chantier : la base a-t-elle été amorcée ?");
+  etatInitial = liste.docs[0].masque === true;
+});
+
+after(async () => {
+  // Les tests remettent la base dans l'état où ils l'ont trouvée. Un test qui
+  // laisse un chantier masqué casse la démonstration pour le suivant.
+  if (jeton && chantierId !== null && etatInitial !== null) {
+    await connecte(`/api/chantiers/${chantierId}`, {
+      method: "PATCH",
+      body: JSON.stringify({ masque: etatInitial }),
+    });
+  }
+});
+
+describe("l'API refuse tout à un inconnu", () => {
+  const refus = [
+    ["création d'un chantier", "POST", "/api/chantiers", { titre: "pirate" }],
+    ["suppression d'un chantier", "DELETE", "/api/chantiers/1", null],
+    ["inscription", "POST", "/api/utilisateurs", { email: "p@p.fr", password: "pirate12" }],
+    ["modification des textes", "POST", "/api/globals/textes", { accueilTitre: "pirate" }],
+  ];
+
+  for (const [nom, methode, chemin, corps] of refus) {
+    it(`refuse la ${nom}`, async () => {
+      const reponse = await fetch(`${BASE}${chemin}`, {
+        method: methode,
+        headers: { "Content-Type": "application/json" },
+        ...(corps ? { body: JSON.stringify(corps) } : {}),
+      });
+      assert.equal(reponse.status, 403, `${methode} ${chemin} devrait être refusé`);
+    });
+  }
+
+  it("refuse de lister les comptes", async () => {
+    const reponse = await fetch(`${BASE}/api/utilisateurs`);
+    assert.equal(reponse.status, 403);
+  });
+
+  it("laisse lire les chantiers, puisque le site public en vit", async () => {
+    const reponse = await fetch(`${BASE}/api/chantiers`);
+    assert.equal(reponse.status, 200);
+  });
+});
+
+/**
+ * Le test qui existe à cause d'un vrai défaut.
+ *
+ * Masquer n'était écrit que dans la requête des pages publiques : la page
+ * disparaissait, l'API servait le chantier en entier. Le guide remis au client
+ * promet l'inverse, et le cas d'usage principal est un client qui a demandé à
+ * ne pas apparaître.
+ */
+describe("masquer un chantier le retire vraiment, pas seulement de la page", () => {
+  before(async () => {
+    const reponse = await connecte(`/api/chantiers/${chantierId}`, {
+      method: "PATCH",
+      body: JSON.stringify({ masque: true }),
+    });
+    assert.equal(reponse.status, 200);
+  });
+
+  it("le retire de la liste publique de l'API", async () => {
+    const liste = await enJson(await fetch(`${BASE}/api/chantiers?limit=100&depth=0`));
+    const trouve = (liste.docs ?? []).some((d) => d.id === chantierId);
+    assert.equal(trouve, false, "le chantier masqué apparaît encore dans la liste");
+  });
+
+  it("refuse de le servir par son identifiant", async () => {
+    const reponse = await fetch(`${BASE}/api/chantiers/${chantierId}`);
+    assert.notEqual(
+      reponse.status,
+      200,
+      "un inconnu peut lire le chantier masqué par son identifiant",
+    );
+  });
+
+  it("refuse de le retrouver par un filtre sur l'état", async () => {
+    const url = `${BASE}/api/chantiers?where%5Bmasque%5D%5Bequals%5D=true`;
+    const liste = await enJson(await fetch(url));
+    assert.equal(
+      (liste.docs ?? []).length,
+      0,
+      "un filtre sur `masque` rend la liste des chantiers cachés",
+    );
+  });
+
+  it("continue de le montrer à qui est connecté, sinon on ne peut plus le remettre", async () => {
+    const liste = await enJson(
+      await connecte(`/api/chantiers?where%5Bmasque%5D%5Bequals%5D=true&depth=0`),
+    );
+    assert.ok((liste.docs ?? []).length > 0);
+  });
+
+  it("retire aussi sa page publique", async () => {
+    const fiche = await enJson(await connecte(`/api/chantiers/${chantierId}?depth=0`));
+    const reponse = await fetch(`${BASE}/realisations/${fiche.slug}`);
+    assert.equal(reponse.status, 404);
+  });
+});
+
+describe("le site public", () => {
+  it("sert des pages, pas des coquilles vides", async () => {
+    for (const chemin of ["/", "/realisations", "/savoir-faire", "/atelier", "/contact"]) {
+      const reponse = await fetch(`${BASE}${chemin}`);
+      assert.equal(reponse.status, 200, `${chemin} ne répond pas`);
+      const html = await reponse.text();
+      assert.ok(html.length > 4000, `${chemin} rend une page suspectement courte`);
+      assert.ok(
+        /<meta name="description"/.test(html),
+        `${chemin} sort sans description`,
+      );
+    }
+  });
+
+  it("dit sur chaque page que l'entreprise est fictive", async () => {
+    const html = await (await fetch(`${BASE}/`)).text();
+    assert.ok(/entreprise fictive/i.test(html));
+  });
+
+  /**
+   * Le fichier d'origine fait 2000 px et pèse près du double de la plus grande
+   * taille dérivée. Servi dans un `srcset`, un grand écran le choisit pour
+   * afficher au plus 1600.
+   */
+  it("n'offre jamais le fichier d'origine dans un srcset", async () => {
+    const html = await (await fetch(`${BASE}/realisations`)).text();
+    const sources = [...html.matchAll(/srcSet="([^"]+)"|srcset="([^"]+)"/g)]
+      .map((m) => m[1] ?? m[2])
+      .join(" ");
+    assert.ok(sources.length > 0, "aucun srcset trouvé sur la page des chantiers");
+    const tailles = [...sources.matchAll(/\/api\/photos\/file\/([^\s]+?) (\d+)w/g)];
+    assert.ok(tailles.length > 0);
+    for (const [, fichier] of tailles) {
+      assert.match(
+        fichier,
+        /-\d+x\d+\.webp$/,
+        `${fichier} n'est pas une taille dérivée`,
+      );
+    }
+  });
+
+  it("pose un cache long sur les photos et les images du site", async () => {
+    const photo = await fetch(`${BASE}/api/photos/file/escalier-1-480x360.webp`);
+    assert.match(photo.headers.get("cache-control") ?? "", /immutable/);
+    const image = await fetch(`${BASE}/images/ouverture-640.webp`);
+    assert.match(image.headers.get("cache-control") ?? "", /immutable/);
+  });
+});
+
+describe("les écrans de l'atelier", () => {
+  it("renvoie vers la connexion sans session", async () => {
+    for (const chemin of ["/publier", "/espace", "/espace/textes", "/espace/compte"]) {
+      const reponse = await fetch(`${BASE}${chemin}`, { redirect: "manual" });
+      assert.equal(reponse.status, 307, `${chemin} devrait rediriger`);
+    }
+  });
+
+  it("porte un noindex, puisque ces écrans n'ont rien à faire dans un moteur", async () => {
+    const html = await (await fetch(`${BASE}/connexion`)).text();
+    assert.match(html, /noindex/);
+  });
+});
+
+describe("les textes du site", () => {
+  it("prennent la valeur saisie, puis rétablissent l'origine une fois vidés", async () => {
+    const original = await (await fetch(`${BASE}/`)).text();
+    const marque = "Titre écrit par le test d'intégration";
+
+    await connecte("/api/globals/textes", {
+      method: "POST",
+      body: JSON.stringify({ accueilTitre: marque }),
+    });
+    const avec = await (await fetch(`${BASE}/`)).text();
+    assert.ok(avec.includes(marque), "le titre saisi n'apparaît pas sur l'accueil");
+
+    await connecte("/api/globals/textes", {
+      method: "POST",
+      body: JSON.stringify({ accueilTitre: "" }),
+    });
+    const apres = await (await fetch(`${BASE}/`)).text();
+    assert.ok(!apres.includes(marque), "le titre saisi n'a pas été retiré");
+    assert.ok(
+      apres.includes("Le bois massif"),
+      "le titre d'origine n'est pas revenu après effacement",
+    );
+    assert.ok(original.length > 0);
+  });
+});

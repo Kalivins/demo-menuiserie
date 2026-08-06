@@ -46,6 +46,13 @@ services:
       # Le site d'un vrai client n'annonce pas qu'il est une démonstration.
       SITE_DEMONSTRATION: "non"
 
+  # Mailpit reçoit un profil que personne n'active, donc il ne démarre pas.
+  # Un service sans profil démarre toujours ; un service qui en porte un
+  # attend qu'on le demande. C'est la seule façon propre de retirer un service
+  # depuis une surcouche, Compose n'ayant pas de « supprimer ce service ».
+  mailpit:
+    profiles: ["jamais"]
+
 volumes:
   caddy_donnees:
   caddy_config:

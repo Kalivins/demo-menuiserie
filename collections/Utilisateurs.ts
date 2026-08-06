@@ -1,6 +1,6 @@
 import type { CollectionConfig } from "payload";
 
-import { champs } from "../content/fr/admin";
+import { champs, courriel } from "../content/fr/admin";
 
 /**
  * Les comptes qui peuvent publier.
@@ -29,6 +29,30 @@ export const Utilisateurs: CollectionConfig = {
      * retirable en deux gestes. Aucune donnée client ne vit ici.
      */
     tokenExpiration: 60 * 60 * 24 * 30,
+
+    /**
+     * Le message de réinitialisation, et son adresse.
+     *
+     * Par défaut, Payload envoie vers `/admin/reset/<jeton>`, c'est-à-dire
+     * vers son back-office technique. Un menuisier qui a oublié son mot de
+     * passe atterrirait sur l'écran le moins fait pour lui, en tapant sur un
+     * téléphone. Le lien pointe donc vers un écran à nous, et le message est
+     * écrit dans la langue du reste.
+     *
+     * Le jeton dure une heure, contre les trente jours de la session. Les deux
+     * durées répondent à deux risques opposés : la session doit survivre à un
+     * mois sans publication, un lien de réinitialisation voyage dans une boîte
+     * de courrier souvent partagée par l'atelier.
+     */
+    forgotPassword: {
+      expiration: 60 * 60 * 1000,
+      generateEmailSubject: () => courriel.motDePasse.objet,
+      generateEmailHTML: (args) => {
+        const jeton = typeof args?.token === "string" ? args.token : "";
+        const base = process.env.SITE_URL ?? "http://localhost:3000";
+        return courriel.motDePasse.corps(`${base}/nouveau-mot-de-passe?jeton=${jeton}`);
+      },
+    },
     cookies: {
       sameSite: "Lax",
       // `secure` seulement derrière HTTPS. En développement le site est servi

@@ -44,9 +44,13 @@ Compose (Linux).
 docker compose version
 ```
 
-Comptez **553 Mo d'images** à la première construction, en deux images :
-275 Mo pour le site, 278 Mo pour PostgreSQL. La construction elle-même
-télécharge davantage puis le jette : prévoyez de la place et cinq minutes.
+Comptez **587 Mo d'images** à la première construction, en trois images :
+275 Mo pour le site, 278 Mo pour PostgreSQL, 34 Mo pour Mailpit. La
+construction elle-même télécharge davantage puis le jette : prévoyez de la
+place et cinq minutes.
+
+Mailpit ne part pas chez le client : la pile de production le neutralise, et
+le site parle alors au serveur de courrier de sa boîte professionnelle.
 
 ---
 
@@ -67,6 +71,7 @@ d'exemple. Puis :
 - **http://localhost:3000/publier** : l'écran de publication
 - **http://localhost:3000/admin** : le back-office complet, celui que le client
   n'ouvre jamais
+- **http://localhost:8026** : Mailpit, la boîte locale qui attrape le courrier
 
 Le compte livré avec la démonstration :
 
@@ -531,9 +536,21 @@ fausse.
 - **Pas de redimensionnement au recadrage**, pas de réordonnancement des
   photos, pas de brouillon partagé entre deux téléphones. Chacune de ces
   fonctionnalités ajoute un geste à l'écran qui n'en compte qu'un.
-- **Aucun envoi de courrier électronique.** Payload le signale au démarrage.
-  La réinitialisation de mot de passe passe donc par le back-office, ou par
-  moi.
+- ~~Aucun envoi de courrier électronique.~~ **Fait.** Le site envoie un seul
+  message, le lien pour retrouver un mot de passe oublié, et c'est le seul
+  qu'il ait à envoyer : il n'y a ni infolettre ni formulaire de contact.
+
+  Aucun service tiers : un serveur SMTP ordinaire, celui de la boîte
+  professionnelle du client. Dans la démonstration, **Mailpit** attrape tout et
+  rien ne quitte la machine, ce qui rend le dépôt sûr à cloner et le parcours
+  visible plutôt que raconté. Demandez un lien depuis `/mot-de-passe-oublie`,
+  puis ouvrez **http://localhost:8026** et lisez le message tel que le client
+  le recevra.
+
+  Le lien pointe vers un écran à nous. Par défaut Payload envoie vers
+  `/admin/reset`, c'est-à-dire vers le back-office technique : un menuisier
+  qui a oublié son mot de passe atterrirait sur l'écran le moins fait pour
+  lui, en tapant sur un téléphone.
 
 ---
 

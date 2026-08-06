@@ -273,6 +273,110 @@ describe("les écrans de l'atelier", () => {
   });
 });
 
+/**
+ * Le parcours « mot de passe oublié », de bout en bout.
+ *
+ * Il traverse le seul envoi de courrier du site, et il n'a de sens que contre
+ * la pile complète : l'adaptateur, Mailpit, le message, le lien qu'il contient,
+ * l'écran qui le reçoit, et la session ouverte derrière. Aucun test unitaire
+ * n'aurait attrapé le défaut que ce montage évite, à savoir un lien pointant
+ * vers `/admin/reset`, l'écran technique, au lieu de l'écran du client.
+ *
+ * Il rétablit le mot de passe documenté dans le README à la fin. Sans ça, le
+ * dépôt cesse d'être clonable tel qu'il est écrit.
+ */
+describe("mot de passe oublié", () => {
+  const MAILPIT = process.env.MAILPIT_URL ?? "http://127.0.0.1:8026";
+  const PROVISOIRE = "motdepasseduntest2026";
+  let joignable = false;
+
+  before(async () => {
+    joignable = Boolean(await fetch(MAILPIT).catch(() => null));
+    if (joignable) await fetch(`${MAILPIT}/api/v1/messages`, { method: "DELETE" });
+  });
+
+  after(async () => {
+    if (!joignable) return;
+    const { token } = await enJson(
+      await fetch(`${BASE}/api/utilisateurs/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: COURRIEL, password: PROVISOIRE }),
+      }),
+    );
+    if (!token) return;
+    const moi = await enJson(
+      await fetch(`${BASE}/api/utilisateurs/me`, {
+        headers: { Authorization: `JWT ${token}` },
+      }),
+    );
+    await fetch(`${BASE}/api/utilisateurs/${moi.user.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `JWT ${token}` },
+      body: JSON.stringify({ password: MOT_DE_PASSE }),
+    });
+  });
+
+  it("envoie un message dont le lien mène à l'écran du client", async (t) => {
+    if (!joignable) {
+      t.skip("Mailpit n'est pas joignable : pile de démonstration éteinte ?");
+      return;
+    }
+
+    const demande = await fetch(`${BASE}/api/utilisateurs/forgot-password`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: COURRIEL }),
+    });
+    assert.equal(demande.status, 200);
+
+    await new Promise((ok) => setTimeout(ok, 2500));
+    const boite = await enJson(await fetch(`${MAILPIT}/api/v1/messages`));
+    assert.equal(boite.messages_count, 1, "aucun message reçu");
+
+    const message = boite.messages[0];
+    assert.match(message.Subject, /mot de passe/i, "objet en anglais ?");
+
+    const contenu = await enJson(
+      await fetch(`${MAILPIT}/api/v1/message/${message.ID}`),
+    );
+    const lien = (contenu.HTML.match(/href="([^"]+nouveau-mot-de-passe[^"]+)"/) ?? [])[1];
+    assert.ok(lien, "le message ne contient pas de lien vers l'écran du client");
+    assert.ok(
+      !contenu.HTML.includes("/admin/reset"),
+      "le lien pointe vers le back-office technique",
+    );
+
+    const jeton = new URL(lien).searchParams.get("jeton");
+    assert.ok(jeton, "le lien ne porte pas de jeton");
+
+    assert.equal((await fetch(lien)).status, 200, "l'écran ne répond pas");
+
+    const remise = await fetch(`${BASE}/api/utilisateurs/reset-password`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: jeton, password: PROVISOIRE }),
+    });
+    assert.equal(remise.status, 200);
+
+    const avec = await fetch(`${BASE}/api/utilisateurs/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: COURRIEL, password: PROVISOIRE }),
+    });
+    assert.equal(avec.status, 200, "le nouveau mot de passe ne fonctionne pas");
+
+    // Un jeton qui resservirait laisserait une porte ouverte dans toute boîte
+    // de courrier où le message traîne encore.
+    const rejoue = await fetch(`${BASE}/api/utilisateurs/reset-password`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: jeton, password: "autrechoseencore" }),
+    });
+    assert.notEqual(rejoue.status, 200, "le jeton est réutilisable");
+  });
+});
+
 describe("les textes du site", () => {
   it("prennent la valeur saisie, puis rétablissent l'origine une fois vidés", async () => {
     const original = await (await fetch(`${BASE}/`)).text();

@@ -93,6 +93,10 @@ export function FormulaireConnexion() {
       </button>
 
       <p className="aide">{connexion.resterConnecte}</p>
+
+      <p className="pied-publier">
+        <a href={chemins.motDePasseOublie}>{connexion.oublie}</a>
+      </p>
     </form>
   );
 }

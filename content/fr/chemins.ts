@@ -17,5 +17,7 @@ export const chemins = {
   espaceCompte: "/espace/compte",
   espaceChantier: (id: string | number) => `/espace/chantier/${id}`,
   connexion: "/connexion",
+  motDePasseOublie: "/mot-de-passe-oublie",
+  nouveauMotDePasse: "/nouveau-mot-de-passe",
   backOffice: "/admin",
 } as const;

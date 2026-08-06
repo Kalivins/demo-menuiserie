@@ -28,6 +28,8 @@ export const cheminsApi = {
   deconnexion: "/api/utilisateurs/logout",
   comptes: "/api/utilisateurs",
   textes: "/api/globals/textes",
+  oubli: "/api/utilisateurs/forgot-password",
+  reinitialisation: "/api/utilisateurs/reset-password",
 } as const;
 
 export async function televerserPhoto(

@@ -93,6 +93,45 @@ export const textes = {
   paragraphe: "Paragraphe",
 } as const;
 
+/**
+ * Le seul message que ce site envoie.
+ *
+ * Écrit en HTML minimal et en ligne, sans image et sans feuille de style
+ * externe : les clients de courrier bloquent l'un et ignorent l'autre, et un
+ * message de réinitialisation qui arrive cassé est un appel téléphonique.
+ * L'adresse est répétée en clair sous le bouton, parce qu'une partie des
+ * clients de courrier n'affiche pas les liens sur un bouton coloré.
+ */
+export const courriel = {
+  motDePasse: {
+    objet: "Retrouver votre mot de passe",
+    corps: (lien: string) => `
+<div style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.6; color: #1c1a17;">
+  <p>Bonjour,</p>
+  <p>
+    Vous avez demandé à changer le mot de passe de votre espace atelier.
+    Appuyez sur le bouton ci-dessous pour en choisir un nouveau.
+  </p>
+  <p style="margin: 28px 0;">
+    <a href="${lien}" style="background-color: #1c1a17; color: #faf8f5; padding: 14px 26px; text-decoration: none; display: inline-block;">
+      Choisir un nouveau mot de passe
+    </a>
+  </p>
+  <p style="font-size: 13px; color: #6b6560;">
+    Si le bouton ne fonctionne pas, copiez cette adresse dans votre navigateur :<br />
+    ${lien}
+  </p>
+  <p style="font-size: 13px; color: #6b6560;">
+    Ce lien est valable une heure. Passé ce délai, redemandez-en un.
+  </p>
+  <p style="font-size: 13px; color: #6b6560;">
+    Si vous n'avez rien demandé, ignorez ce message : votre mot de passe
+    n'a pas changé.
+  </p>
+</div>`,
+  },
+} as const;
+
 /** Le panneau posé en haut du tableau de bord du back-office. */
 export const adminAccueil = {
   titre: "Votre atelier",

@@ -11,6 +11,7 @@ import { migrations } from "./migrations";
 import { Photos } from "./collections/Photos";
 import { Utilisateurs } from "./collections/Utilisateurs";
 import { Textes } from "./globals/Textes";
+import { adaptateurCourriel } from "./lib/courriel";
 import { entreprise } from "./content/fr/site";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -138,6 +139,14 @@ export default buildConfig({
      */
     prodMigrations: migrations,
   }),
+
+  /**
+   * L'envoi de courrier, pour la seule réinitialisation de mot de passe.
+   *
+   * `undefined` quand aucun SMTP n'est configuré : Payload journalise alors le
+   * message au lieu de l'envoyer, et le dit au démarrage. Voir `lib/courriel.ts`.
+   */
+  email: adaptateurCourriel(),
 
   // sharp fabrique les tailles dérivées. Sans lui, Payload accepte les
   // fichiers et n'en tire aucune variante : le site servirait l'image de

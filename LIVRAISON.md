@@ -203,8 +203,12 @@ le guide.
 
 Écrit pour que personne ne le découvre en production.
 
-- **Aucun envoi de courrier.** Sans adaptateur, Payload journalise au lieu
-  d'envoyer, et la réinitialisation de mot de passe passe par vous.
+- **Le courrier dépend de la boîte du client.** Les réglages SMTP sont dans
+  `.env` et se vérifient avant de partir : demandez un lien depuis
+  `/mot-de-passe-oublie` et regardez-le arriver. `SITE_URL` doit porter le
+  vrai domaine, sinon le lien du message pointe sur `localhost`. Sans SMTP
+  configuré, Payload journalise le message au lieu de l'envoyer, et la
+  récupération repasse par vous.
 - **Une photo partagée entre deux chantiers**, l'un visible et l'autre masqué,
   se résout au dernier enregistré. Le formulaire ne produit jamais ce cas ;
   l'API le permet.

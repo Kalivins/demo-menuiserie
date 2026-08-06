@@ -26,6 +26,16 @@ services:
       PAYLOAD_SECRET: ${PAYLOAD_SECRET:-secret-de-demonstration-a-changer}
       COMPTE_COURRIEL: ${COMPTE_COURRIEL:-}
       COMPTE_MOT_DE_PASSE: ${COMPTE_MOT_DE_PASSE:-}
+      SITE_URL: ${SITE_URL:-http://localhost:3000}
+      # Par défaut, le courrier part dans Mailpit et ne quitte jamais la
+      # machine. Chez un client, ces valeurs pointent sur sa boîte
+      # professionnelle. Voir `.env.example`.
+      SMTP_HOTE: ${SMTP_HOTE:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_UTILISATEUR: ${SMTP_UTILISATEUR:-}
+      SMTP_MOT_DE_PASSE: ${SMTP_MOT_DE_PASSE:-}
+      SMTP_EXPEDITEUR: ${SMTP_EXPEDITEUR:-ne-pas-repondre@bois-du-doubs.invalid}
+      SMTP_NOM_EXPEDITEUR: ${SMTP_NOM_EXPEDITEUR:-Bois du Doubs}
     ports:
       # Sur `127.0.0.1` uniquement. Publié sur `0.0.0.0`, le site serait
       # accessible depuis le réseau local dès le premier essai, ce qui n'est
@@ -54,6 +64,31 @@ services:
       - base:/var/lib/postgresql/data
     # Aucun port publié. La base ne parle qu'au site, sur le réseau interne
     # que Compose crée. Pour l'interroger : `docker compose exec base psql`.
+
+  # ── La boîte de courrier locale ──────────────────────────────────────────
+  #
+  # Mailpit attrape tout ce que le site envoie et n'en laisse rien sortir. Deux
+  # raisons, et la seconde est celle qui compte : le dépôt reste sûr à cloner,
+  # et la démonstration de « mot de passe oublié » se **voit** au lieu de se
+  # raconter. Un prospect demande un lien, ouvre le port 8025, et lit le
+  # message tel que le client le recevra.
+  #
+  # La pile de production la neutralise, elle n'existe que pour la
+  # démonstration.
+  mailpit:
+    image: axllent/mailpit:v1.27
+    restart: unless-stopped
+    environment:
+      MP_MAX_MESSAGES: 200
+      # Aucune donnée à conserver : la boîte se vide au redémarrage, ce qui
+      # évite qu'un jeton de réinitialisation traîne un mois dans un volume.
+      MP_DATABASE: ""
+    ports:
+      # 8026 plutôt que le 8025 par défaut de Mailpit : la démonstration
+      # `devis-n8n` en fait déjà tourner un sur ce port, et un prospect qui
+      # essaie les deux dépôts recevrait « port is already allocated » sans
+      # comprendre lequel des deux est en cause.
+      - "127.0.0.1:8026:8025"
 
 volumes:
   photos:

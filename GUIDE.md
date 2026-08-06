@@ -196,6 +196,12 @@ et je coupe l'accès dans la minute.
 **Je veux changer mon mot de passe.**
 Depuis **/espace**, onglet **Mon mot de passe**. On vous demandera l'ancien.
 
+**J'ai oublié mon mot de passe.**
+Sur l'écran de connexion, appuyez sur **Mot de passe oublié ?**. Indiquez
+votre adresse e-mail : vous recevez un lien pour en choisir un nouveau. Le lien
+est valable une heure, et il ne fonctionne qu'une fois. Regardez le dossier des
+indésirables si rien n'arrive.
+
 **Est-ce que je dois payer quelque chose pour publier ?**
 Non. Ni au chantier, ni au mois, ni à la photo. Vous payez l'hébergement de
 votre site, et rien d'autre.

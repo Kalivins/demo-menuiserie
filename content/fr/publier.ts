@@ -77,4 +77,49 @@ export const connexion = {
   erreur: "Adresse ou mot de passe incorrect.",
   erreurReseau: "Connexion impossible. Vérifiez votre réseau.",
   resterConnecte: "Vous restez connecté un mois sur cet appareil.",
+  oublie: "Mot de passe oublié ?",
+} as const;
+
+/**
+ * Les deux écrans de récupération.
+ *
+ * Le premier demande l'adresse, le second reçoit le nouveau mot de passe.
+ * Ils existent parce que sans eux, chaque oubli devient un appel téléphonique,
+ * et un appel sur un projet à 4 500 € mange la marge.
+ */
+export const recuperation = {
+  demande: {
+    titre: "Mot de passe oublié",
+    intro:
+      "Indiquez l'adresse de votre compte. Vous recevrez un lien pour en choisir un nouveau.",
+    courriel: "Adresse e-mail",
+    bouton: "Envoyer le lien",
+    enCours: "Envoi",
+    retour: "Revenir à la connexion",
+    /**
+     * Le même message qu'on ait trouvé le compte ou non.
+     *
+     * Deux réponses différentes diraient à un inconnu quelles adresses ont un
+     * compte ici. Payload répond déjà de la même façon dans les deux cas ; ce
+     * texte ne fait que ne pas défaire ce qu'il protège.
+     */
+    envoye:
+      "Si un compte existe pour cette adresse, le lien vient de partir. Regardez votre boîte de réception, et le dossier des indésirables.",
+    erreur: "L'envoi n'a pas abouti. Réessayez.",
+  },
+  nouveau: {
+    titre: "Choisir un nouveau mot de passe",
+    intro: "Prenez-en un que votre téléphone retiendra. S'il vous le propose, acceptez.",
+    motDePasse: "Nouveau mot de passe",
+    confirmation: "Répétez le nouveau mot de passe",
+    bouton: "Enregistrer et se connecter",
+    enCours: "Enregistrement",
+    erreurCourt: "Choisissez au moins huit caractères.",
+    erreurDifferents: "Les deux mots de passe ne sont pas identiques.",
+    erreurJeton:
+      "Ce lien n'est plus valable. Il dure une heure. Demandez-en un nouveau.",
+    erreur: "L'enregistrement n'a pas abouti. Réessayez.",
+    demanderUnAutre: "Demander un nouveau lien",
+    longueurMinimale: 8,
+  },
 } as const;

@@ -268,6 +268,26 @@ lecture échoue, et il n'a pas fait disparaître l'écart. Non résolu.
    elles, en avaient un depuis le début, fabriqué par Payload.
 4. **270 Ko rechargés à chaque visite**, faute d'en-tête de cache sur la route
    de fichiers de Payload et sur `public/`.
+5. **Un palier de largeur manquant.** Les images du site sortaient en 640,
+   1280 et 2400 px. Un téléphone de 390 px à densité double en demande environ
+   682 : trop pour la variante 640, donc il prenait celle de 1280 et
+   téléchargeait près du double des pixels qu'il affichait. Un palier à
+   **960 px** l'a réglé, et il se mesure : sur la page de l'atelier, qui porte
+   deux de ces images, le téléphone télécharge **116 Ko au lieu de 172**. La
+   note de la page passe de 92 à 93 avec un écart nul entre les trois
+   passages, et le plus grand rendu de contenu de 3,4 s à 3,2 s.
+
+   Les trois images du site ont donc été **régénérées depuis leurs originaux**,
+   retéléchargés depuis Wikimedia Commons à partir des liens de
+   [`exemple/PHOTOS.md`](exemple/PHOTOS.md), et repassées dans la même chaîne :
+   même étalonnage, même vignetage. Les écarts de poids sur les tailles
+   existantes tiennent en quelques pour cent. Le script saute désormais les
+   sources absentes au lieu de s'arrêter, puisque régénérer les seules images
+   du site ne doit pas obliger à retrouver les onze photos de chantier.
+
+   Lighthouse en propose encore 98 Ko, qui demanderaient de servir exactement
+   la taille affichée. C'est le rendement décroissant : la page est à 93 avec
+   un écart nul.
 
 #### Vérifier un mot de passe sans verrouiller le compte
 
@@ -335,13 +355,13 @@ page. Ce que ça coûte : six minutes au lieu de deux.
 
 | Page | Performance | Écart | LCP | CLS | TBT |
 |---|---|---|---|---|---|
-| accueil | 93 | 2 | 3,2 s | 0 | 40 ms |
-| chantiers | 94 | 0 | 3,0 s | 0 | 40 ms |
-| chantier-fiche | 94 | 3 | 3,0 s | 0 | 40 ms |
-| savoir-faire | 94 | 0 | 3,0 s | 0 | 70 ms |
-| atelier | 92 | 3 | 3,4 s | 0 | 40 ms |
-| contact | 94 | 1 | 3,0 s | 0 | 70 ms |
-| connexion | 100 | 0 | 1,7 s | 0 | 60 ms |
+| accueil | 94 | 11 | 3,0 s | 0 | 60 ms |
+| chantiers | 94 | 0 | 3,0 s | 0 | 80 ms |
+| chantier-fiche | 94 | 3 | 3,0 s | 0 | 60 ms |
+| savoir-faire | 97 | 3 | 2,4 s | 0 | 100 ms |
+| atelier | 93 | 0 | 3,2 s | 0 | 60 ms |
+| contact | 93 | 1 | 3,0 s | 0 | 110 ms |
+| connexion | 99 | 0 | 1,7 s | 0 | 110 ms |
 
 Accessibilité, bonnes pratiques et référencement sortent à **100 partout**, et
 le CLS à **0** sur les sept pages.

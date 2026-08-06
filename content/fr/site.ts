@@ -196,25 +196,31 @@ export const site = {
    * Les images du site lui-même, avec les largeurs que `preparer-photos.mjs`
    * en a tirées. Chaque entrée décrit un `srcset` : le navigateur choisit,
    * et un téléphone ne télécharge pas l'image de 2400 px.
+   *
+   * **Le palier de 960 vient d'une mesure.** Sans lui, un téléphone de 390 px
+   * à densité double demande environ 682 px : trop pour la variante 640, donc
+   * il prend celle de 1280 et télécharge près du double des pixels qu'il
+   * affichera. Sur la page de l'atelier, qui porte deux de ces images, ça fait
+   * **55 Ko de moins** à chaque visite depuis un téléphone.
    */
   images: {
     ouverture: {
       base: "/images/ouverture",
-      largeurs: [640, 1280, 2400],
+      largeurs: [640, 960, 1280, 2400],
       largeur: 2400,
       hauteur: 1350,
       alt: "Un rabot posé sur un établi, au milieu de copeaux de bois clair.",
     },
     atelierMains: {
       base: "/images/atelier-mains",
-      largeurs: [640, 1280],
+      largeurs: [640, 960, 1280],
       largeur: 1280,
       hauteur: 960,
       alt: "Les mains d'un menuisier guidant une pièce de bois sur un établi.",
     },
     atelierEtabli: {
       base: "/images/atelier-etabli",
-      largeurs: [640, 1280],
+      largeurs: [640, 960, 1280],
       largeur: 1280,
       hauteur: 1600,
       alt: "Un compagnon assemblant un cadre de bois dans l'atelier.",

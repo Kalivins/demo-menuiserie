@@ -139,7 +139,31 @@ const duSite = [
 await mkdir(SORTIE_CHANTIERS, { recursive: true });
 await mkdir(SORTIE_SITE, { recursive: true });
 
+const { access } = await import("node:fs/promises");
+const presente = async (nom) => {
+  try {
+    await access(path.join(sources, nom));
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 for (const [source, nom] of chantiers) {
+  /**
+   * Une source manquante est signalée et sautée, au lieu d'arrêter le script.
+   *
+   * Ce dossier est un vivier de travail, pas un contenu versionné : il vit
+   * hors du dépôt et disparaît. Régénérer les seules images du site, parce
+   * qu'on leur ajoute une largeur, ne doit pas obliger à retrouver les onze
+   * photos de chantier qui, elles, n'ont pas bougé.
+   */
+  if (!(await presente(source))) {
+    process.stdout.write(`chantier  ${nom.padEnd(14)} source absente, sautée
+`);
+    continue;
+  }
+
   const destination = path.join(SORTIE_CHANTIERS, `${nom}.jpg`);
   await traiter(source, destination, { largeur: LARGE, hauteur: 1500 });
   const { size } = await sharp(destination).metadata();
@@ -156,10 +180,24 @@ for (const [source, nom] of chantiers) {
  * chantier avaient leur `srcset` depuis le début, fabriqué par Payload à
  * l'envoi ; les images du site, elles, ne passent pas par Payload et n'avaient
  * rien.
+ *
+ * **Le palier de 960 est arrivé après coup, et Lighthouse l'a chiffré.** Sans
+ * lui, un téléphone de 390 px à densité double demande environ 682 px de
+ * large : trop pour la variante 640, donc il prend celle de 1280 et
+ * télécharge près du double des pixels qu'il affichera. L'audit comptait
+ * **156 Ko de trop** sur la page de l'atelier, qui en porte deux. Un palier
+ * intermédiaire coûte trois fichiers de plus sur le disque et les rend au
+ * premier visiteur venu.
  */
-const LARGEURS_SITE = [640, 1280, 2400];
+const LARGEURS_SITE = [640, 960, 1280, 2400];
 
 for (const [source, nom, taille] of duSite) {
+  if (!(await presente(source))) {
+    process.stdout.write(`site      ${nom.padEnd(16)} source absente, sautée
+`);
+    continue;
+  }
+
   const rapport = taille.hauteur / taille.largeur;
   const rendus = [];
 

@@ -30,6 +30,29 @@ let etatInitial = null;
 
 const enJson = async (reponse) => reponse.json().catch(() => ({}));
 
+/**
+ * Chaque exécution se présente sous une adresse à elle.
+ *
+ * L'application compte les écritures par adresse, et elle lit cette adresse
+ * dans `X-Forwarded-For`, là où Caddy la pose. Sans cet en-tête, tous les
+ * passages de ces tests partageraient un seul compteur : le troisième d'affilée
+ * échouerait sur une limite atteinte, pour une raison sans rapport avec ce
+ * qu'il éprouve. Les adresses sont prises dans `2001:db8::/32`, la plage
+ * réservée à la documentation, qui n'existe sur aucun réseau.
+ *
+ * L'en-tête est posé par défaut et non de force : un test qui donne le sien
+ * garde le sien, et c'est ce qui permet d'en saturer un sans bloquer le reste.
+ */
+const EMPREINTE = Math.random().toString(16).slice(2, 10);
+const ADRESSE = `2001:db8::${EMPREINTE}`;
+
+const fetchDirect = globalThis.fetch;
+globalThis.fetch = (cible, options = {}) =>
+  fetchDirect(cible, {
+    ...options,
+    headers: { "X-Forwarded-For": ADRESSE, ...(options.headers ?? {}) },
+  });
+
 async function connecte(chemin, options = {}) {
   return fetch(`${BASE}${chemin}`, {
     ...options,
@@ -400,5 +423,66 @@ describe("les textes du site", () => {
       "le titre d'origine n'est pas revenu après effacement",
     );
     assert.ok(original.length > 0);
+  });
+});
+
+describe("la limite de débit", () => {
+  // Deux adresses à cette exécution, distinctes de celle du reste du fichier :
+  // la première va être saturée, la seconde sert à prouver que le refus ne
+  // déborde pas sur les voisins.
+  const SATUREE = `2001:db8:1::${EMPREINTE}`;
+  const VOISINE = `2001:db8:2::${EMPREINTE}`;
+
+  /**
+   * Un compte qui n'existe pas, et c'est délibéré.
+   *
+   * Payload verrouille un compte après cinq échecs. Onze tentatives sur
+   * l'adresse réelle de l'atelier verrouilleraient donc le compte pour dix
+   * minutes, et tous les tests suivants échoueraient à cause de celui-ci.
+   */
+  const essaiDeConnexion = (adresse) =>
+    fetch(`${BASE}/api/utilisateurs/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Forwarded-For": adresse },
+      body: JSON.stringify({ email: "inconnu@exemple.invalid", password: "faux" }),
+    });
+
+  it("laisse dix tentatives, refuse la onzième, et le dit en français", async () => {
+    let derniere;
+    for (let essai = 0; essai < 11; essai += 1) {
+      derniere = await essaiDeConnexion(SATUREE);
+      if (essai < 10) {
+        assert.notEqual(derniere.status, 429, `refusée dès la tentative ${essai + 1}`);
+      }
+    }
+
+    assert.equal(derniere.status, 429, "la onzième tentative est passée");
+    assert.ok(
+      Number(derniere.headers.get("retry-after")) > 0,
+      "aucun délai annoncé dans l'en-tête",
+    );
+
+    const corps = await enJson(derniere);
+    // La forme est celle de Payload, puisque les écrans lisent déjà celle-là.
+    assert.match(corps.errors?.[0]?.message ?? "", /Réessayez dans/);
+  });
+
+  it("ne punit que l'adresse fautive", async () => {
+    // Sans cette garantie, un seul visiteur mettrait le site hors service pour
+    // le client lui-même.
+    const ailleurs = await essaiDeConnexion(VOISINE);
+    assert.notEqual(ailleurs.status, 429);
+  });
+
+  it("laisse les lectures tranquilles, même depuis l'adresse bloquée", async () => {
+    // Le site public est un site de photographies : une fiche tire une dizaine
+    // de fichiers. Limiter les lectures reviendrait à casser le site pour se
+    // protéger d'un risque qui n'écrit rien.
+    for (let lecture = 0; lecture < 15; lecture += 1) {
+      const page = await fetch(`${BASE}/realisations`, {
+        headers: { "X-Forwarded-For": SATUREE },
+      });
+      assert.equal(page.status, 200, `lecture ${lecture + 1} refusée`);
+    }
   });
 });

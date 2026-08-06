@@ -212,8 +212,13 @@ le guide.
 - **Une photo partagée entre deux chantiers**, l'un visible et l'autre masqué,
   se résout au dernier enregistré. Le formulaire ne produit jamais ce cas ;
   l'API le permet.
-- **Aucune limite de débit sur les envois** au-delà des cinq photos par
-  chantier. Un compte compromis peut remplir le disque.
+- **La limite de débit repose sur Caddy.** L'application compte les écritures
+  par adresse en lisant `X-Forwarded-For`, et c'est Caddy qui pose cet en-tête
+  en **remplaçant** ce que le client aurait envoyé. Servez le site sans lui, ou
+  derrière un proxy qui se contente d'ajouter sa valeur derrière celle du
+  client, et la limite se contourne en changeant un en-tête. Le port de
+  l'application ne doit être publié nulle part, et la pile de production s'en
+  charge déjà.
 - **La purge des photos orphelines n'est pas planifiée par défaut.** Le script
   existe et se pose dans une tâche hebdomadaire :
   ```

@@ -7,7 +7,12 @@ import { limites } from "../content/fr/limites";
 import { publier } from "../content/fr/publier";
 import { ecrireBrouillon, effacerBrouillon, lireBrouillon } from "../lib/brouillon";
 import { compresser } from "../lib/compresser";
-import { creerChantier, lienChantier, televerserPhoto } from "../lib/televerser";
+import {
+  ErreurDebit,
+  creerChantier,
+  lienChantier,
+  televerserPhoto,
+} from "../lib/televerser";
 import { poids } from "../lib/format";
 import { ListePhotos, type PhotoEnCours } from "./ListePhotos";
 
@@ -127,6 +132,10 @@ export function FormulaireChantier({ prenom }: { prenom: string }) {
         const envoyee = await televerserPhoto(compressee.fichier);
         majPhoto(cle, { statut: "envoyee", idServeur: envoyee.id });
       } catch (cause) {
+        if (cause instanceof ErreurDebit) {
+          majPhoto(cle, { statut: "echec", erreur: publier.erreurs.tropDEnvois });
+          return;
+        }
         const illisible =
           cause instanceof Error && /createImageBitmap|decode|canvas/i.test(cause.message);
         majPhoto(cle, {

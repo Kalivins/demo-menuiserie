@@ -392,6 +392,55 @@ attempts`. Payload verrouille après cinq échecs, pour dix minutes.
 > cinq mauvais mots de passe. Sur un chantier, ça veut dire ne pas pouvoir
 > publier. C'est le bon compromis, et il faut le connaître.
 
+**Les écritures sont limitées par adresse**, et c'est le complément de ce
+verrouillage : celui qui essaie une adresse électronique après l'autre ne
+verrouille jamais rien, et n'est visible que par son débit. Payload 2 offrait
+un réglage `rateLimit` ; Payload 3 vit dans les routes de Next et ne l'expose
+plus, donc la limite est posée dans `middleware.ts`, devant l'API, avant que la
+requête ne coûte une lecture de base ou une écriture de disque.
+
+| Chemin | Limite | Ce qu'elle empêche |
+|---|---|---|
+| `POST /api/photos` | 40 par 10 min | Un compte compromis qui remplit le disque |
+| `POST /api/utilisateurs/forgot-password` | **3 par heure** | Inonder la boîte de l'atelier de messages que **nous** envoyons |
+| `login` et `reset-password` | 10 par 10 min | Essayer les adresses une par une |
+| Le reste des écritures | 60 par 10 min | |
+
+Les lectures ne sont jamais limitées : une fiche de chantier tire une dizaine
+de fichiers, et un moteur de recherche qui parcourt le site en tire des
+centaines en quelques secondes. Les brider reviendrait à se déréférencer
+soi-même pour se protéger d'un risque qui n'écrit rien.
+
+Les chiffres viennent de l'usage décrit dans le devis, quatre à cinq chantiers
+par mois et cinq photos chacun : quarante photos par dix minutes, c'est huit
+chantiers d'affilée. Une limite qu'un chef d'atelier peut atteindre un jour de
+rattrapage serait pire que pas de limite du tout, parce qu'elle se
+manifesterait le seul jour où il publie beaucoup, et qu'il en conclurait que
+l'outil est cassé.
+
+> ⚠️ **Deux garde-fous rendent cette limite sûre, et elle ne vaut rien sans
+> eux.** L'adresse est lue dans `X-Forwarded-For`, et Caddy **remplace** cet
+> en-tête au lieu d'y ajouter sa valeur (`header_up X-Forwarded-For
+> {remote_host}`) : ce qu'un client prétendrait n'arrive jamais jusqu'à
+> l'application. Et le port de l'application n'est publié nulle part, Caddy est
+> la seule entrée. Exposez l'application directement, ou mettez devant elle un
+> proxy qui se contente d'ajouter sa valeur derrière celle du client, et la
+> limite se contourne en changeant un en-tête.
+
+Le compteur vit dans la mémoire du processus. Aucune dépendance, aucun Redis à
+faire tourner ; en échange, un redémarrage remet les compteurs à zéro, ce qui
+est sans conséquence puisque le redémarrage n'est pas à la main de qui attaque,
+et la pile ne tourne qu'en un seul exemplaire. Le jour où elle en tournerait
+plusieurs, cette mémoire devrait devenir commune, et c'est la seule ligne à
+changer.
+
+**Éprouvé sur la pile en marche** : quarante photos acceptées, la quarante et
+unième refusée en **429** avec `Retry-After: 567` et le message « Trop de
+tentatives depuis cet appareil. Réessayez dans 10 minutes. », pendant qu'une
+autre adresse continuait de recevoir 201. Les quarante et une photos envoyées
+pour l'occasion ont été retirées par `pnpm photos:purger`, ce qui a éprouvé la
+purge au passage.
+
 **Une faille a été trouvée en écrivant cette section**, et elle est corrigée.
 Le masquage d'un chantier n'était écrit que dans la requête des pages
 publiques. Le site obéissait, l'API ne savait rien :
@@ -435,8 +484,8 @@ pour tout ce qui sera branché plus tard.
 - **`sharp` interprète des fichiers venus de l'extérieur.** C'est le composant
   le plus exposé de la pile, comme l'est n'importe quel décodeur d'images. Il
   est à jour, et c'est une raison de plus de suivre ses montées de version.
-- **Aucune limite de débit sur les envois de photos** au-delà de la borne de
-  cinq par chantier. Un compte compromis peut remplir le disque.
+- ~~Aucune limite de débit sur les envois de photos.~~ **Fermée**, par adresse
+  et par chemin, avec les chiffres et l'épreuve ci-dessus.
 - **Pas de deuxième facteur.** Sur un outil manipulé au pouce sur un chantier,
   il serait abandonné en une semaine. C'est un arbitrage, pas un oubli.
 
@@ -608,6 +657,8 @@ Ce qu'ils couvrent, dans l'ordre de ce qui coûterait le plus cher à casser :
 | Les photos portent un cache d'un an | 270 ko rechargés à chaque visite |
 | Les écrans de l'atelier redirigent et portent un `noindex` | |
 | Un texte saisi s'affiche, et son effacement rétablit l'original | La règle qui donne au client son annulation |
+| Le lien de mot de passe part, mène à notre écran, ouvre la session, et ne ressert pas | Un jeton réutilisable laisse une porte ouverte dans toute boîte où le message traîne |
+| La onzième connexion ratée est refusée en 429, sans punir les voisins ni les lectures | Une limite qui déborde met le site hors service pour le client lui-même |
 
 **Ces tests ont été éprouvés en remettant la faille.** Le contrôle d'accès a été
 rétabli à `read: () => true`, l'image reconstruite, et trois tests sont passés au
@@ -616,6 +667,13 @@ Un test qui ne peut pas échouer ne prouve rien.
 
 Ils remettent la base dans l'état où ils l'ont trouvée. Un test qui laisse un
 chantier masqué casse la démonstration pour le suivant.
+
+**Chaque exécution se présente sous une adresse à elle**, tirée de la plage de
+documentation `2001:db8::/32` et posée dans `X-Forwarded-For`, là où Caddy pose
+la vraie. Sans ça, deux passages d'affilée useraient le même compteur de débit
+et le troisième échouerait pour une raison sans rapport avec ce qu'il éprouve.
+Le test qui sature une adresse en prend une autre, ce qui lui permet de la
+bloquer sans bloquer le reste du fichier.
 
 **Ce qui n'est pas testé** : le trajet d'une photo depuis le navigateur, qui
 demande un vrai moteur de rendu et un vrai fichier. C'est la vérification

@@ -16,6 +16,15 @@ export type ReponseTeleversement = {
   readonly url: string;
 };
 
+/**
+ * Le refus pour cause de débit, distingué des autres échecs.
+ *
+ * Une vignette qui affiche « L'envoi n'a pas abouti » invite à appuyer sur
+ * « Réessayer », ce qui est exactement le geste qui prolonge le refus. Le type
+ * existe pour que l'écran puisse dire d'attendre au lieu d'inviter à insister.
+ */
+export class ErreurDebit extends Error {}
+
 type ReponsePayload = {
   doc?: { id?: string | number; url?: string | null };
   errors?: readonly { message?: string }[];
@@ -50,6 +59,10 @@ export async function televerserPhoto(
   });
 
   const donnees = (await reponse.json().catch(() => ({}))) as ReponsePayload;
+
+  if (reponse.status === 429) {
+    throw new ErreurDebit(donnees.errors?.[0]?.message ?? "");
+  }
 
   if (!reponse.ok || !donnees.doc?.id) {
     throw new Error(donnees.errors?.[0]?.message ?? String(reponse.status));

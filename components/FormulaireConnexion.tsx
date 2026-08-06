@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { chemins } from "../content/fr/chemins";
-import { connexion } from "../content/fr/publier";
+import { connexion, debit } from "../content/fr/publier";
 import { cheminsApi } from "../lib/televerser";
 
 /**
@@ -35,7 +35,10 @@ export function FormulaireConnexion() {
       });
 
       if (!reponse.ok) {
-        setErreur(connexion.erreur);
+        // Sans cette distinction, un refus de débit s'afficherait « Adresse ou
+        // mot de passe incorrect », et le client changerait un mot de passe
+        // qui était le bon.
+        setErreur(reponse.status === 429 ? debit.message : connexion.erreur);
         setEnCours(false);
         return;
       }

@@ -5,8 +5,9 @@ import { useCallback, useState } from "react";
 import { chemins } from "../../content/fr/chemins";
 import { espace } from "../../content/fr/espace";
 import { limites } from "../../content/fr/limites";
+import { publier } from "../../content/fr/publier";
 import { compresser } from "../../lib/compresser";
-import { cheminsApi, televerserPhoto } from "../../lib/televerser";
+import { ErreurDebit, cheminsApi, televerserPhoto } from "../../lib/televerser";
 import { GestionPhotos, type PhotoEditee } from "./GestionPhotos";
 
 export type ChantierEditable = {
@@ -59,7 +60,12 @@ export function FormulaireEdition({ chantier }: { chantier: ChantierEditable }) 
         majPhoto(cle, { statut: "envoi" });
         const envoyee = await televerserPhoto(compressee.fichier);
         majPhoto(cle, { statut: "envoyee", idServeur: envoyee.id });
-      } catch {
+      } catch (cause) {
+        // La vignette de cet écran n'a qu'un état d'échec, sans message. Le
+        // refus pour cause de débit remonte donc au bandeau du formulaire :
+        // sans ça, l'écran inviterait à réessayer, ce qui est le geste qui
+        // prolonge le refus.
+        if (cause instanceof ErreurDebit) setErreur(publier.erreurs.tropDEnvois);
         majPhoto(cle, { statut: "echec" });
       }
     },

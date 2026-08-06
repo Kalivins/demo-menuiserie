@@ -43,8 +43,11 @@
 	# Caddy la laisse passer.
 
 	reverse_proxy site:3000 {
-		# Sans ça, Payload voit toutes les requêtes venir du proxy et le jour
-		# où une limitation par adresse sera ajoutée, elle limitera Caddy.
+		# `header_up` **remplace** cet en-tête, il ne s'y ajoute pas, et c'est
+		# ce qui rend la limitation de débit sûre. L'application compte les
+		# écritures par adresse en le lisant : si Caddy se contentait
+		# d'ajouter sa valeur derrière celle du client, n'importe qui
+		# contournerait la limite en envoyant son propre `X-Forwarded-For`.
 		header_up X-Forwarded-For {remote_host}
 		header_up X-Forwarded-Proto {scheme}
 	}

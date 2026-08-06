@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { fusionner, ou, type Defauts } from "../lib/fusion-textes.ts";
 import { versSlug } from "../lib/slug.ts";
 import { dateFr, poids } from "../lib/format.ts";
+import { REGLES, adresseDe, creerCompteur, regleDe } from "../lib/debit.ts";
 
 /**
  * Les tests des fonctions pures.
@@ -176,5 +177,75 @@ describe("mise en forme", () => {
   it("rend une chaîne vide plutôt que « Invalid Date »", () => {
     assert.equal(dateFr(null), "");
     assert.equal(dateFr("n'importe quoi"), "");
+  });
+});
+
+describe("limitation de débit", () => {
+  /**
+   * L'horloge est passée en paramètre, jamais lue par le compteur. C'est ce
+   * qui permet d'éprouver une fenêtre de dix minutes en une milliseconde, au
+   * lieu de tester la limite avec un `setTimeout` que personne ne relancerait.
+   */
+  const REGLE = { max: 3, fenetreMs: 60_000 };
+  const T = 1_000_000;
+
+  it("laisse passer jusqu'à la limite, puis refuse", () => {
+    const compteur = creerCompteur();
+    for (let essai = 0; essai < REGLE.max; essai += 1) {
+      assert.equal(compteur.verifier("a", REGLE, T).autorise, true, `essai ${essai}`);
+    }
+    assert.equal(compteur.verifier("a", REGLE, T).autorise, false);
+  });
+
+  it("annonce un délai qui décroît, et jamais zéro", () => {
+    const compteur = creerCompteur();
+    for (let essai = 0; essai <= REGLE.max; essai += 1) compteur.verifier("a", REGLE, T);
+
+    assert.equal(compteur.verifier("a", REGLE, T).attendreSecondes, 60);
+    assert.equal(compteur.verifier("a", REGLE, T + 30_000).attendreSecondes, 30);
+    // Une seconde restante s'arrondirait à zéro, et `Retry-After: 0` invite à
+    // recommencer tout de suite, ce qui est exactement le contraire du but.
+    assert.equal(compteur.verifier("a", REGLE, T + 59_999).attendreSecondes, 1);
+  });
+
+  it("repart à zéro à la fenêtre suivante", () => {
+    const compteur = creerCompteur();
+    for (let essai = 0; essai <= REGLE.max; essai += 1) compteur.verifier("a", REGLE, T);
+    assert.equal(compteur.verifier("a", REGLE, T + 59_999).autorise, false);
+    assert.equal(compteur.verifier("a", REGLE, T + 60_000).autorise, true);
+  });
+
+  it("compte chaque adresse séparément", () => {
+    const compteur = creerCompteur();
+    for (let essai = 0; essai <= REGLE.max; essai += 1) compteur.verifier("a", REGLE, T);
+    assert.equal(compteur.verifier("a", REGLE, T).autorise, false);
+    // Sans ça, la première adresse à saturer ferait tomber le site pour tout
+    // le monde, y compris pour le client.
+    assert.equal(compteur.verifier("b", REGLE, T).autorise, true);
+  });
+
+  it("ne limite que les écritures de l'API", () => {
+    assert.equal(regleDe("/api/photos", "GET"), null);
+    assert.equal(regleDe("/realisations", "POST"), null);
+    assert.equal(regleDe("/api/photos", "POST"), REGLES.photos);
+  });
+
+  it("applique la règle du chemin, et une règle par défaut au reste", () => {
+    assert.equal(regleDe("/api/utilisateurs/forgot-password", "POST"), REGLES.oubli);
+    assert.equal(regleDe("/api/utilisateurs/login", "POST"), REGLES.connexion);
+    assert.equal(regleDe("/api/utilisateurs/reset-password", "POST"), REGLES.connexion);
+    assert.equal(regleDe("/api/chantiers/12", "PATCH"), REGLES.ecriture);
+    assert.equal(regleDe("/api/globals/textes", "POST"), REGLES.ecriture);
+  });
+
+  it("lit l'adresse dans le premier élément de l'en-tête", () => {
+    const entetes = (valeur: string | null) => ({ get: () => valeur });
+    assert.equal(adresseDe(entetes("203.0.113.7")), "203.0.113.7");
+    assert.equal(adresseDe(entetes("203.0.113.7, 10.0.0.1")), "203.0.113.7");
+    // Sans proxy devant, l'en-tête est absent et tout le monde partage un
+    // compteur. C'est le cas de la démonstration, et il vaut mieux qu'il ait
+    // un nom qu'une chaîne vide qui se confondrait avec une adresse.
+    assert.equal(adresseDe(entetes(null)), "sans-adresse");
+    assert.equal(adresseDe(entetes("  ")), "sans-adresse");
   });
 });

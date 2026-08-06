@@ -127,6 +127,18 @@ Appuyez sur **Réessayer**, sous la photo concernée.
 Si ça recommence, avancez de quelques mètres, ou attendez d'être dans le
 camion, et réessayez. Vous n'avez rien perdu.
 
+## L'écran vous demande d'attendre quelques minutes
+
+Le site compte les envois, et il s'arrête au-delà de quarante photos en dix
+minutes. C'est une protection : si votre téléphone était perdu et que
+quelqu'un s'en servait, elle l'empêcherait de remplir le site.
+
+En publiant normalement, vous ne la rencontrerez jamais. Un chantier compte
+cinq photos au maximum, et il en faudrait huit d'affilée pour y arriver.
+
+Attendez le temps annoncé à l'écran, puis reprenez. Votre saisie est
+conservée.
+
 ## Le site affiche « Pas de réseau »
 
 Vous êtes dans une zone sans couverture. Votre saisie est conservée.
@@ -200,7 +212,9 @@ Depuis **/espace**, onglet **Mon mot de passe**. On vous demandera l'ancien.
 Sur l'écran de connexion, appuyez sur **Mot de passe oublié ?**. Indiquez
 votre adresse e-mail : vous recevez un lien pour en choisir un nouveau. Le lien
 est valable une heure, et il ne fonctionne qu'une fois. Regardez le dossier des
-indésirables si rien n'arrive.
+indésirables si rien n'arrive. Demandez-le au plus trois fois par heure : au
+delà, le site attend, pour éviter que n'importe qui remplisse votre boîte de
+messages en tapant votre adresse.
 
 **Est-ce que je dois payer quelque chose pour publier ?**
 Non. Ni au chantier, ni au mois, ni à la photo. Vous payez l'hébergement de

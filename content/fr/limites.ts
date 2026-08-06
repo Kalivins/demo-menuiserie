@@ -25,4 +25,9 @@ export const limites = {
   qualiteJpeg: 0.78,
   /** Au-delà, le fichier est refusé avant même de partir. */
   poidsMaxOctets: 25 * 1024 * 1024,
+
+  // Les limites de débit vivent dans `lib/debit.ts` et non ici. Ce fichier
+  // porte les bornes que trois endroits doivent lire à l'identique, dont un
+  // écran ; celles-là ne servent qu'à un seul module, et l'y garder le rend
+  // lisible et éprouvable sans rien importer.
 } as const;

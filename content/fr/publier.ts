@@ -62,6 +62,7 @@ export const publier = {
     fichierTropLourd: "Cette photo est trop lourde, même réduite.",
     fichierIllisible: "Ce fichier n'est pas une photo lisible.",
     publicationEchouee: "La publication n'a pas abouti. Réessayez.",
+    tropDEnvois: "Trop de photos envoyées d'un coup. Attendez quelques minutes.",
   },
 
   compteur: (restants: number) => `${restants} caractères restants`,
@@ -78,6 +79,23 @@ export const connexion = {
   erreurReseau: "Connexion impossible. Vérifiez votre réseau.",
   resterConnecte: "Vous restez connecté un mois sur cet appareil.",
   oublie: "Mot de passe oublié ?",
+} as const;
+
+/**
+ * Ce que répond le serveur quand il a refusé faute de patience.
+ *
+ * Un code 429 sec afficherait « Adresse ou mot de passe incorrect » sur
+ * l'écran de connexion, puisque c'est le message de tout ce qui échoue là. Le
+ * client changerait alors un mot de passe qui était le bon, et appellerait.
+ * Le délai est dit, parce qu'un message qui demande d'attendre sans dire
+ * combien conduit à réessayer tout de suite.
+ */
+export const debit = {
+  message: "Trop de tentatives depuis cet appareil. Attendez quelques minutes.",
+  avecDelai: (minutes: number) =>
+    minutes <= 1
+      ? "Trop de tentatives depuis cet appareil. Réessayez dans une minute."
+      : `Trop de tentatives depuis cet appareil. Réessayez dans ${minutes} minutes.`,
 } as const;
 
 /**

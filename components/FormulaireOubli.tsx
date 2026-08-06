@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { chemins } from "../content/fr/chemins";
-import { recuperation } from "../content/fr/publier";
+import { debit, recuperation } from "../content/fr/publier";
 import { cheminsApi } from "../lib/televerser";
 
 /**
@@ -31,6 +31,13 @@ export function FormulaireOubli() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: courriel.trim() }),
       });
+      // Trois demandes par heure suffisent à qui a vraiment oublié. Au-delà,
+      // l'écran le dit, parce que le message de succès affiché à tort ferait
+      // attendre un lien qui n'est jamais parti.
+      if (reponse.status === 429) {
+        setErreur(debit.message);
+        return;
+      }
       if (!reponse.ok) throw new Error(String(reponse.status));
       setEnvoye(true);
     } catch {

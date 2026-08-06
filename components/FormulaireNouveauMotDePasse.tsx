@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { chemins } from "../content/fr/chemins";
-import { recuperation } from "../content/fr/publier";
+import { debit, recuperation } from "../content/fr/publier";
 import { cheminsApi } from "../lib/televerser";
 
 /**
@@ -44,7 +44,9 @@ export function FormulaireNouveauMotDePasse({ jeton }: { jeton: string }) {
         // Un jeton périmé ou déjà consommé est le cas de loin le plus
         // fréquent, et le message doit dire quoi faire plutôt que ce qui
         // s'est passé.
-        setErreur(recuperation.nouveau.erreurJeton);
+        setErreur(
+          reponse.status === 429 ? debit.message : recuperation.nouveau.erreurJeton,
+        );
         setEnCours(false);
         return;
       }

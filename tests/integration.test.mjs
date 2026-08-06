@@ -284,15 +284,30 @@ describe("le site public", () => {
 
 describe("les écrans de l'atelier", () => {
   it("renvoie vers la connexion sans session", async () => {
-    for (const chemin of ["/publier", "/espace", "/espace/textes", "/espace/compte"]) {
-      const reponse = await fetch(`${BASE}${chemin}`, { redirect: "manual" });
-      assert.equal(reponse.status, 307, `${chemin} devrait rediriger`);
-    }
+    const reponse = await fetch(`${BASE}/publier`, { redirect: "manual" });
+    assert.equal(reponse.status, 307, "/publier devrait rediriger");
+
+    // Le back-office, lui, sert sa propre page de connexion plutôt qu'une
+    // redirection. Ce qui compte est qu'il ne rende rien du contenu.
+    const back = await (await fetch(`${BASE}/admin/collections/chantiers`)).text();
+    assert.ok(
+      !back.includes("Escalier en chêne massif"),
+      "le back-office rend la liste des chantiers sans session",
+    );
   });
 
   it("porte un noindex, puisque ces écrans n'ont rien à faire dans un moteur", async () => {
     const html = await (await fetch(`${BASE}/connexion`)).text();
     assert.match(html, /noindex/);
+  });
+
+  it("ne sert plus l'espace client, supprimé au profit du back-office", async () => {
+    // Il doublait `/admin` écran pour écran, et deux surfaces divergent : le
+    // formulaire des textes n'y montrait pas les mêmes valeurs par défaut.
+    for (const chemin of ["/espace", "/espace/textes", "/espace/compte"]) {
+      const reponse = await fetch(`${BASE}${chemin}`, { redirect: "manual" });
+      assert.equal(reponse.status, 404, `${chemin} répond encore`);
+    }
   });
 });
 

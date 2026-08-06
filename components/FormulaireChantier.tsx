@@ -384,8 +384,18 @@ export function FormulaireChantier({ prenom }: { prenom: string }) {
         {enCours ? publier.etats.enAttentePhotos : publier.boutons.publier}
       </button>
 
+      {/**
+       * Les trois sorties de cet écran, et il n'y en aura pas de quatrième.
+       *
+       * Elles menaient à l'espace client, qui doublait le back-office et a été
+       * supprimé. Elles mènent donc à `/admin`, y compris la déconnexion : sans
+       * elle, quelqu'un qui prête son téléphone n'aurait aucun moyen de fermer
+       * sa session depuis le seul écran qu'il connaît.
+       */}
       <footer className="pied-publier">
         <a href={chemins.accueil}>{publier.boutons.voirLeSite}</a>
+        <a href={chemins.backOfficeChantiers}>{publier.boutons.mesChantiers}</a>
+        <a href={chemins.backOfficeSortie}>{publier.boutons.seDeconnecter}</a>
       </footer>
     </form>
   );

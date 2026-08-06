@@ -31,7 +31,7 @@ Vous n'avez pas non plus à me prévenir quand vous publiez.
 
 **Sur iPhone**
 
-1. Ouvrez **Safari** et tapez l'adresse de votre espace atelier.
+1. Ouvrez **Safari** et tapez l'adresse de votre écran de publication.
 2. Appuyez sur le bouton **Partager**, le carré avec une flèche vers le haut,
    en bas de l'écran.
 3. Faites défiler, puis appuyez sur **Sur l'écran d'accueil**.
@@ -39,7 +39,7 @@ Vous n'avez pas non plus à me prévenir quand vous publiez.
 
 **Sur Android**
 
-1. Ouvrez **Chrome** et tapez l'adresse de votre espace atelier.
+1. Ouvrez **Chrome** et tapez l'adresse de votre écran de publication.
 2. Appuyez sur les **trois points**, en haut à droite.
 3. Appuyez sur **Ajouter à l'écran d'accueil**.
 
@@ -171,13 +171,13 @@ Un chantier publié par erreur, une photo qui montre le chantier du voisin, un
 client qui préfère ne pas apparaître. Ça se règle en quatre gestes, et rien
 n'est effacé : le chantier disparaît du site et reste dans vos archives.
 
-1. Ouvrez l'adresse de votre site en ajoutant **/espace** à la fin.
-2. Appuyez sur le chantier concerné.
-3. Descendez jusqu'à **Visibilité**, puis appuyez sur **Retirer du site**.
-4. Appuyez sur **Enregistrer**.
+1. En bas de l'écran de publication, appuyez sur **Mes chantiers**.
+2. Appuyez sur **Modifier**, sur la ligne du chantier concerné.
+3. Cochez **Masqué**, dans la colonne de droite.
+4. Appuyez sur **Sauvegarder**.
 
 Le chantier quitte le site immédiatement. Il reste dans votre liste, marqué
-**Masqué**, et le bouton devient **Remettre en ligne**.
+**Masqué**, et il suffit de décocher pour le remettre en ligne.
 
 > Rien n'est effacé, jamais. Un chantier retiré du site reste chez vous avec
 > ses photos et son texte, et il revient en un appui.
@@ -194,8 +194,8 @@ Autant que vous voulez. La page qui les liste en affiche cinquante, soit
 environ un an de votre activité.
 
 **Est-ce que je peux modifier un chantier déjà publié ?**
-Oui, entièrement, depuis **/espace**. Le texte, les photos, leur ordre, et le
-fait qu'il soit visible ou non.
+Oui, entièrement, depuis **Mes chantiers**. Le texte, les photos, leur ordre,
+et le fait qu'il soit visible ou non.
 
 **Est-ce que mes photos sont abîmées par le site ?**
 Elles sont allégées pour être affichées vite. Sur un écran, la différence ne
@@ -206,7 +206,7 @@ Seulement avec votre mot de passe. Si vous perdez votre téléphone, appelez-moi
 et je coupe l'accès dans la minute.
 
 **Je veux changer mon mot de passe.**
-Depuis **/espace**, onglet **Mon mot de passe**. On vous demandera l'ancien.
+Depuis **/admin**, en appuyant sur votre nom en haut à droite.
 
 **J'ai oublié mon mot de passe.**
 Sur l'écran de connexion, appuyez sur **Mot de passe oublié ?**. Indiquez
@@ -237,13 +237,14 @@ deux fois la même chose, c'est l'outil qui est à revoir.
 
 ---
 
-# Votre espace
+# Tout le reste
 
-En plus de l'écran de publication, une adresse regroupe tout ce que vous
-pouvez changer vous-même. Ajoutez **/espace** à la fin de l'adresse de votre
-site.
+Publier se fait sur l'écran que vous connaissez. Corriger, retirer, changer un
+texte ou une image se fait ailleurs : ajoutez **/admin** à la fin de l'adresse
+de votre site. Le lien **Mes chantiers**, en bas de l'écran de publication, y
+mène directement.
 
-Trois onglets, et rien d'autre.
+C'est le même mot de passe, et vous y êtes déjà connecté.
 
 ## Mes chantiers
 
@@ -251,12 +252,28 @@ La liste de tout ce qui est publié, du plus récent au plus ancien, avec sa
 photo et son état. Un chantier retiré du site y apparaît quand même, marqué
 **Masqué** : c'est le seul endroit où vous le retrouverez.
 
-Appuyez sur un chantier pour le corriger. Vous pouvez y changer le texte,
-ajouter ou retirer des photos, **changer leur ordre** avec les boutons Monter
-et Descendre, et retirer le chantier du site ou l'y remettre.
+Chaque ligne porte trois boutons : **Modifier**, **Voir la page** et
+**Supprimer**. Vous pouvez aussi appuyer sur la photo ou sur le titre, qui
+mènent au même endroit que Modifier.
+
+Sur la fiche, vous changez le texte, vous ajoutez ou retirez des photos, vous
+changez leur ordre en les faisant glisser, et vous cochez ou décochez
+**Masqué**.
 
 > La première photo de la liste est celle qui s'affiche dans la liste des
-> chantiers, sur le site. Pour en changer, faites-la monter jusqu'en haut.
+> chantiers, sur le site. Pour en changer, faites-la remonter en haut.
+
+> **Masquer et Supprimer ne font pas la même chose.** Masquer retire le
+> chantier du site et le garde chez vous ; c'est ce qu'il vous faut dans neuf
+> cas sur dix. Supprimer efface pour de bon, et le site vous le demande deux
+> fois avant.
+
+## Mes photos
+
+L'onglet **Photos** montre toutes vos photos en grand, avec le chantier qui
+les utilise. Celles que personne n'utilise portent la mention **« Utilisée par
+aucun chantier »** et peuvent être supprimées sans rien casser : ce sont des
+restes de saisies abandonnées.
 
 ## Les textes du site
 
@@ -298,6 +315,10 @@ un téléphone.
 
 ## Mon mot de passe
 
-On vous demande d'abord l'ancien. C'est volontaire : votre téléphone reste
-connecté un mois, et sans cette question, quelqu'un qui l'attrape pendant la
-pause pourrait changer le mot de passe et vous mettre dehors.
+Depuis **/admin**, appuyez sur votre nom en haut à droite, puis renseignez le
+nouveau mot de passe.
+
+> Verrouillez votre téléphone. Vous restez connecté un mois, et cet écran ne
+> redemande pas l'ancien mot de passe : quelqu'un qui attrape votre téléphone
+> déverrouillé peut donc en choisir un autre. Si ça arrive, appelez-moi, je
+> coupe l'accès dans la minute.

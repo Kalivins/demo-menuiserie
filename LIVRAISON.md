@@ -104,7 +104,7 @@ docker compose exec site node -e '
 
 Sinon, plus simple et sans commande : remettre `AMORCAGE=oui` le temps du
 premier démarrage, puis supprimer les quatre chantiers d'exemple depuis
-`/espace` et repasser à `non`. Choisir selon le confort ; la première voie ne
+`/admin` et repasser à `non`. Choisir selon le confort ; la première voie ne
 crée jamais de contenu à effacer.
 
 ## 5. Vérifier, avant de dire que c'est en ligne
@@ -175,8 +175,8 @@ JE_SAIS_CE_QUE_JE_FAIS=oui sh scripts/restaurer.sh \
 Dans cet ordre, sur **le téléphone du client**, jamais sur votre écran :
 
 1. Poser le raccourci sur son écran d'accueil.
-2. Lui faire changer son mot de passe, depuis `/espace`. C'est le moment où le
-   provisoire disparaît.
+2. Lui faire changer son mot de passe, depuis `/admin`, en appuyant sur son nom
+   en haut à droite. C'est le moment où le provisoire disparaît.
 3. Lui faire publier un vrai chantier, avec ses vraies photos, sans l'aider.
 4. Lui faire retirer ce chantier, puis le remettre en ligne.
 5. Lui faire corriger un texte, puis vider le champ pour voir le texte

@@ -32,6 +32,7 @@ export const publier = {
     reessayer: "Réessayer",
     seDeconnecter: "Se déconnecter",
     voirLeSite: "Voir le site",
+    mesChantiers: "Mes chantiers",
   },
 
   photo: {

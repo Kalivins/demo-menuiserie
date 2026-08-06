@@ -444,6 +444,37 @@ Deux pièges, tous deux fermés :
   maintenant le global, la médiathèque aussi, et un test d'intégration tient la
   règle.
 
+#### L'espace client, et pourquoi il n'existe plus
+
+Le projet a porté pendant quelques jours une seconde surface d'édition,
+`/espace` : quatre écrans à nous, taillés pour le pouce, qui doublaient
+`/admin` écran pour écran. Ils sont supprimés.
+
+Deux surfaces qui font la même chose finissent par ne plus dire la même chose,
+et c'est arrivé ici avant que la question se pose : le formulaire des textes
+de `/espace` pré-remplissait les métiers et les paragraphes, celui de `/admin`
+les laissait vides. Enregistrer depuis l'un recopiait les valeurs par défaut en
+base, pas depuis l'autre. Un défaut qui n'existait que parce qu'il y avait deux
+formulaires.
+
+L'argument qui les tenait était le téléphone, et il s'est mesuré plutôt que de
+se supposer : `/admin` sert **2 294 ko** de JavaScript décodé contre 620 ko
+pour l'espace, et sa liste n'avait aucune cible atteignable au doigt. Le premier
+chiffre reste vrai et c'est le prix à payer. Le second ne l'est plus : les
+actions de ligne font 44 px, la liste devient des cartes sous 60 rem, et
+`pnpm mesure:mobile` le tient.
+
+**Ce qui n'a pas été supprimé, et ne le sera jamais** : `/publier`, qui n'est le
+doublon de rien. Compression dans le navigateur, envoi dès le choix de la
+photo, brouillon repris, aucun menu. C'est le geste que cette offre vend, et
+`/admin` ne sait pas le faire. Les écrans de connexion et de mot de passe oublié
+restent avec lui, puisque le lien du courriel y mène.
+
+Son pied de page porte maintenant les trois seules sorties de l'écran : le
+site, la liste des chantiers, et la déconnexion. Sans cette dernière, le client
+n'aurait plus eu aucun moyen de fermer sa session depuis le seul écran qu'il
+connaît.
+
 **Ce qui n'est toujours pas corrigé.** La structure reste celle d'un outil de
 données : des collections, des colonnes, des filtres. C'est excellent pour qui
 sait ce qu'est une collection, et ce n'est pas le vocabulaire d'un menuisier.
@@ -582,6 +613,14 @@ pour tout ce qui sera branché plus tard.
   est à jour, et c'est une raison de plus de suivre ses montées de version.
 - ~~Aucune limite de débit sur les envois de photos.~~ **Fermée**, par adresse
   et par chemin, avec les chiffres et l'épreuve ci-dessus.
+- **Le changement de mot de passe ne redemande plus l'ancien.** L'écran de
+  l'espace client le faisait, et il a disparu avec lui : celui de Payload
+  demande le nouveau, rien d'autre. Conjugué à la session de trente jours, ça
+  veut dire qu'un téléphone déverrouillé qui traîne permet de changer le mot de
+  passe et d'enfermer dehors son propriétaire, là où le pire cas était
+  jusqu'ici une photo de trop. Écrit dans le guide, avec la consigne de
+  verrouiller le téléphone et le numéro à appeler. Le refermer demanderait une
+  vue de compte sur mesure.
 - **Pas de deuxième facteur.** Sur un outil manipulé au pouce sur un chantier,
   il serait abandonné en une semaine. C'est un arbitrage, pas un oubli.
 

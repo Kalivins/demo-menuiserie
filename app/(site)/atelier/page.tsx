@@ -47,10 +47,24 @@ export default async function Atelier() {
         </div>
 
         <div>
+          {/**
+           * Pas de `prioritaire` ici, et c'est une correction.
+           *
+           * Cette image commence à **1245 px du haut** sur un écran de
+           * téléphone, c'est-à-dire bien après le pli. La marquer prioritaire
+           * la faisait précharger en haute priorité depuis l'en-tête : elle
+           * disputait la bande passante bridée au texte et à la feuille de
+           * style, qui sont eux au-dessus du pli et décident du plus grand
+           * rendu de contenu. Mesuré : cette page plafonnait à 89 quand les
+           * autres passaient 93.
+           *
+           * `prioritaire` ne se pose que sur l'élément qui décide du LCP. Sur
+           * l'accueil c'est l'image d'ouverture, en plein écran. Ici, c'est le
+           * titre.
+           */}
           <ImageSite
             source={textes.images.atelierEtabli}
             sizes="(min-width: 1024px) 34rem, 100vw"
-            prioritaire
             className="w-full bg-ombre object-cover"
           />
           <ImageSite

@@ -18,6 +18,7 @@ import lighthouse from "lighthouse";
  * chaud : ses chiffres décrivent un site que personne ne visitera jamais.
  *
  *   node scripts/audit-lighthouse.mjs http://127.0.0.1:3000
+ *   PASSAGES=1 node scripts/audit-lighthouse.mjs      # un seul passage, pour itérer
  */
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:3000";
@@ -80,21 +81,60 @@ mkdirSync(SORTIE, { recursive: true });
 const resume = [];
 let echec = false;
 
+/**
+ * Trois passages par page, et la médiane fait foi.
+ *
+ * Un seul passage ne mesure pas une page, il mesure une page **et** ce que la
+ * machine faisait à cet instant. Éprouvé sur trois exécutions d'affilée,
+ * machine au repos : la page Contact, la plus légère du site, est sortie une
+ * fois à **80** avec 600 ms de blocage, entourée de deux passages à 94. Une
+ * porte qui se ferme sur ce genre d'accident se fait désactiver au bout de
+ * trois fois, et c'est comme ça qu'un projet perd ses garde-fous.
+ *
+ * La médiane, et non la moyenne : elle jette l'accident au lieu d'en diluer un
+ * tiers dans le résultat. C'est aussi ce que fait Lighthouse CI, pour la même
+ * raison.
+ *
+ * Ce que ça coûte : trois fois le temps, soit environ six minutes pour les
+ * sept pages. C'est le prix d'un chiffre auquel on peut se fier.
+ */
+const PASSAGES = Number(process.env.PASSAGES ?? 3);
+
+const mediane = (valeurs) => {
+  const triees = [...valeurs].sort((a, b) => a - b);
+  return triees[Math.floor(triees.length / 2)] ?? 0;
+};
+
 try {
   for (const page of PAGES) {
     const url = `${BASE}${page.chemin}`;
-    process.stdout.write(`→ ${url}\n`);
+    process.stdout.write(`→ ${url}
+`);
 
-    const resultat = await lighthouse(
-      url,
-      { port: chrome.port, output: ["html", "json"], logLevel: "error" },
-      // Le réglage par défaut simule un téléphone milieu de gamme sur un
-      // réseau bridé. C'est le public, donc c'est la bonne mesure.
-      undefined,
+    const passages = [];
+    for (let passage = 0; passage < PASSAGES; passage += 1) {
+      const resultat = await lighthouse(
+        url,
+        { port: chrome.port, output: ["html", "json"], logLevel: "error" },
+        // Le réglage par défaut simule un téléphone milieu de gamme sur un
+        // réseau bridé. C'est le public, donc c'est la bonne mesure.
+        undefined,
+      );
+      if (resultat === undefined) throw new Error(`aucun résultat pour ${url}`);
+      passages.push(resultat);
+    }
+
+    // Le rapport conservé est celui dont la performance est médiane : les
+    // chiffres écrits dans `docs/lighthouse/` décrivent alors une exécution
+    // réelle, et non une moyenne qui n'a eu lieu nulle part.
+    const parPerformance = [...passages].sort(
+      (a, b) =>
+        (a.lhr.categories.performance?.score ?? 0) -
+        (b.lhr.categories.performance?.score ?? 0),
     );
-    if (resultat === undefined) throw new Error(`aucun résultat pour ${url}`);
+    const retenu = parPerformance[Math.floor(parPerformance.length / 2)];
 
-    const [html, json] = resultat.report;
+    const [html, json] = retenu.report;
     writeFileSync(join(SORTIE, `${page.nom}.html`), html);
     writeFileSync(join(SORTIE, `${page.nom}.json`), json);
 
@@ -104,17 +144,25 @@ try {
 
     const notes = {};
     for (const categorie of CATEGORIES) {
-      const valeur = pourcent(resultat.lhr.categories[categorie]?.score);
+      const valeur = mediane(
+        passages.map((p) => pourcent(p.lhr.categories[categorie]?.score)),
+      );
       notes[categorie] =
         page.noindex && categorie === "seo" ? `${valeur} *` : valeur;
       const seuil = SEUILS[categorie] ?? 95;
       if (soumises.includes(categorie) && valeur < seuil) echec = true;
     }
 
-    const audits = resultat.lhr.audits;
+    const performances = passages.map((p) =>
+      pourcent(p.lhr.categories.performance?.score),
+    );
+    const audits = retenu.lhr.audits;
     resume.push({
       page: page.nom,
       ...notes,
+      // L'écart entre le meilleur et le pire passage : quand il dépasse une
+      // dizaine de points, c'est la machine qu'il faut regarder, pas la page.
+      écart: Math.max(...performances) - Math.min(...performances),
       LCP: audits["largest-contentful-paint"]?.displayValue ?? "",
       CLS: audits["cumulative-layout-shift"]?.displayValue ?? "",
       TBT: audits["total-blocking-time"]?.displayValue ?? "",

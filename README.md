@@ -294,8 +294,8 @@ passait au vert et la démonstration repartait sur un mot de passe d'essai que
 le README ne documente pas. La panne se déclarait au passage suivant, ailleurs.
 Les deux rétablissements vérifient maintenant leur propre code de retour.
 
-**Le seuil de performance, et qui l'a fixé.** La performance plafonne entre 91
-et 95 selon l'exécution, sous la barre de 95 reprise du site vitrine.
+**Le seuil de performance, et qui l'a fixé.** La performance tient entre 92 et
+94 sur les pages du site, sous la barre de 95 reprise du site vitrine.
 L'auteur a arbitré le 6 août 2026 : c'est acceptable pour ce site, et le seuil
 de performance est descendu à **90**, assez bas pour ne pas se déclencher sur
 le bruit d'une machine chargée, assez haut pour fermer sur une vraie
@@ -303,27 +303,56 @@ régression. Les trois autres catégories restent à 95 et sortent à 100. Le
 chiffre est un arbitrage daté, écrit comme tel dans le script, et il se
 rediscute le jour où le site change de nature.
 
-> ⚠️ **État au 6 août 2026, après le second passage sur le back-office : la
-> porte est fermée.** Deux exécutions d'affilée donnent 77 à 91 en performance,
-> contre 91 à 94 auparavant, et `pnpm audit:lh` sort donc en échec.
-> L'accessibilité, les bonnes pratiques et le référencement restent à 100, et
-> le CLS à 0.
->
-> Ce qui a été vérifié avant d'accuser le changement : le balisage de l'image
-> d'ouverture, qui décide du plus grand rendu, est **identique au caractère
-> près**, préchargement compris ; le temps de réponse du serveur sur l'accueil
-> est de **13 à 19 ms** ; et deux exécutions successives s'écartent de **sept
-> points sur la même page**, soit plus que la distance au seuil. La mesure est
-> donc dominée par la charge de la machine, et le seuil n'a pas été touché : une
-> porte qu'on ajuste au résultat n'est plus une porte. À reprendre sur une
-> machine au repos.
+**Reprise sur machine au repos, le 7 août 2026.** L'échec constaté la veille
+tenait pour l'essentiel à la charge de la machine : le temps de blocage du fil
+principal est passé de 170-510 ms à **40-80 ms**, et la porte se referme. Deux
+choses en sont sorties, et aucune ne se voyait sur une machine chargée.
+
+**La première est un vrai défaut, et il était de moi.** La page L'atelier
+plafonnait à 89 quand les autres passaient 93, avec un plus grand rendu de
+contenu à 3,8 s. Sa grande image portait `prioritaire`, donc un préchargement
+en haute priorité depuis l'en-tête. Or elle commence à **1245 px du haut** sur
+un écran de téléphone : bien après le pli. Elle disputait la bande passante
+bridée au texte et à la feuille de style, qui sont au-dessus du pli et
+décident du LCP. `prioritaire` ne se pose que sur l'élément qui décide du plus
+grand rendu ; sur l'accueil c'est l'image d'ouverture en plein écran, sur cette
+page-là c'est le titre. Retiré : **89, 89, 90 → 92, 92, 95**.
+
+**La seconde est un défaut de la porte elle-même.** Trois exécutions d'affilée,
+machine au repos, ont donné une fois la page Contact à **80** avec 600 ms de
+blocage, entourée de deux passages à 94. C'est la page la plus légère du site.
+Une porte qui se ferme sur ce genre d'accident se fait désactiver au bout de
+trois fois, et c'est comme ça qu'un projet perd ses garde-fous.
+
+`audit-lighthouse.mjs` fait donc **trois passages par page et retient la
+médiane**, comme Lighthouse CI et pour la même raison : la médiane jette
+l'accident au lieu d'en diluer un tiers dans le résultat. Le rapport écrit sur
+le disque est celui du passage médian, pour que les chiffres versionnés
+décrivent une exécution réelle plutôt qu'une moyenne qui n'a eu lieu nulle part.
+Une colonne « écart » montre la distance entre le meilleur et le pire passage :
+au-dessus d'une dizaine de points, c'est la machine qu'il faut regarder, pas la
+page. Ce que ça coûte : six minutes au lieu de deux.
+
+| Page | Performance | Écart | LCP | CLS | TBT |
+|---|---|---|---|---|---|
+| accueil | 93 | 2 | 3,2 s | 0 | 40 ms |
+| chantiers | 94 | 0 | 3,0 s | 0 | 40 ms |
+| chantier-fiche | 94 | 3 | 3,0 s | 0 | 40 ms |
+| savoir-faire | 94 | 0 | 3,0 s | 0 | 70 ms |
+| atelier | 92 | 3 | 3,4 s | 0 | 40 ms |
+| contact | 94 | 1 | 3,0 s | 0 | 70 ms |
+| connexion | 100 | 0 | 1,7 s | 0 | 60 ms |
+
+Accessibilité, bonnes pratiques et référencement sortent à **100 partout**, et
+le CLS à **0** sur les sept pages.
 
 Trois raisons à ce plafond, et aucune n'est un bogue :
 
-- La mesure tourne sur une machine de développement chargée, avec Docker et
-  plusieurs navigateurs. Deux exécutions successives donnent 96 puis 89 sur la
-  même page de contact. Sur un VPS derrière Caddy, avec la compression et le
-  cache d'un serveur, les chiffres montent.
+- La mesure tourne sur une machine de développement, avec Docker et plusieurs
+  navigateurs. C'est la raison de la médiane sur trois passages : sans elle,
+  deux exécutions successives donnaient 94 puis 80 sur la même page de contact.
+  Sur un VPS derrière Caddy, avec la compression et le cache d'un serveur, les
+  chiffres montent.
 - Le profil par défaut de Lighthouse est un téléphone milieu de gamme bridé à
   la 4G lente. C'est le bon public, et c'est sévère pour un site conduit par la
   photographie.

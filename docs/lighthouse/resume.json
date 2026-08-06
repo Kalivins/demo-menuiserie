@@ -9,73 +9,80 @@
   "resultats": [
     {
       "page": "accueil",
-      "performance": 77,
+      "performance": 93,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100,
-      "LCP": "3.6 s",
+      "écart": 2,
+      "LCP": "3.2 s",
       "CLS": "0",
-      "TBT": "510 ms"
+      "TBT": "40 ms"
     },
     {
       "page": "chantiers",
-      "performance": 88,
+      "performance": 94,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100,
-      "LCP": "3.6 s",
+      "écart": 0,
+      "LCP": "3.0 s",
       "CLS": "0",
-      "TBT": "170 ms"
+      "TBT": "40 ms"
     },
     {
       "page": "chantier-fiche",
-      "performance": 90,
+      "performance": 94,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100,
-      "LCP": "3.2 s",
+      "écart": 3,
+      "LCP": "3.0 s",
       "CLS": "0",
-      "TBT": "180 ms"
+      "TBT": "40 ms"
     },
     {
       "page": "savoir-faire",
-      "performance": 91,
+      "performance": 94,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100,
-      "LCP": "2.9 s",
+      "écart": 0,
+      "LCP": "3.0 s",
       "CLS": "0",
-      "TBT": "240 ms"
+      "TBT": "70 ms"
     },
     {
       "page": "atelier",
-      "performance": 85,
+      "performance": 92,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100,
-      "LCP": "3.8 s",
+      "écart": 3,
+      "LCP": "3.4 s",
       "CLS": "0",
-      "TBT": "220 ms"
+      "TBT": "40 ms"
     },
     {
       "page": "contact",
-      "performance": 89,
+      "performance": 94,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100,
+      "écart": 1,
       "LCP": "3.0 s",
       "CLS": "0",
-      "TBT": "290 ms"
+      "TBT": "70 ms"
     },
     {
       "page": "connexion",
-      "performance": 87,
+      "performance": 100,
       "accessibility": 98,
       "best-practices": 100,
       "seo": "50 *",
+      "écart": 0,
       "LCP": "1.7 s",
       "CLS": "0",
-      "TBT": "510 ms"
+      "TBT": "60 ms"
     }
   ]
 }

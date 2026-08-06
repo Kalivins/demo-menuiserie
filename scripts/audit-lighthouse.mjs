@@ -21,7 +21,30 @@ import lighthouse from "lighthouse";
  */
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:3000";
-const SEUIL = 95;
+
+/**
+ * Deux seuils, et le second est une décision d'auteur plutôt qu'une mesure.
+ *
+ * 95 partout était la barre reprise du site vitrine. Elle tient sur trois
+ * catégories sur quatre, qui sortent à 100. Elle ne tient pas sur la
+ * performance : un site conduit par la photographie, en pleine largeur, sur le
+ * profil bridé de Lighthouse, plafonne ici entre 91 et 94, et les leviers
+ * restants reviendraient à défaire le dessin.
+ *
+ * L'auteur a arbitré le 6 août 2026 : 91 à 94 est acceptable pour ce site.
+ * Le seuil de performance descend donc à 90, ce qui laisse la porte fermer
+ * sur une vraie régression sans se déclencher sur le bruit d'une machine
+ * chargée. Les trois autres catégories restent à 95, et sortent à 100.
+ *
+ * Ce chiffre est un arbitrage daté, pas une constante technique. Il se
+ * rediscute le jour où le site change de nature.
+ */
+const SEUILS = {
+  performance: 90,
+  accessibility: 95,
+  "best-practices": 95,
+  seo: 95,
+};
 const SORTIE = join(process.cwd(), "docs", "lighthouse");
 
 const PAGES = [
@@ -84,7 +107,8 @@ try {
       const valeur = pourcent(resultat.lhr.categories[categorie]?.score);
       notes[categorie] =
         page.noindex && categorie === "seo" ? `${valeur} *` : valeur;
-      if (soumises.includes(categorie) && valeur < SEUIL) echec = true;
+      const seuil = SEUILS[categorie] ?? 95;
+      if (soumises.includes(categorie) && valeur < seuil) echec = true;
     }
 
     const audits = resultat.lhr.audits;
@@ -103,12 +127,16 @@ try {
 console.table(resume);
 writeFileSync(
   join(SORTIE, "resume.json"),
-  `${JSON.stringify({ base: BASE, seuil: SEUIL, resultats: resume }, null, 2)}\n`,
+  `${JSON.stringify({ base: BASE, seuils: SEUILS, resultats: resume }, null, 2)}\n`,
 );
 
+const rappel = Object.entries(SEUILS)
+  .map(([categorie, seuil]) => `${categorie} ${seuil}`)
+  .join(", ");
+
 if (echec) {
-  console.error(`\nÉCHEC : au moins une note est sous ${SEUIL}.`);
+  console.error(`\nÉCHEC : une note est sous son seuil. Seuils : ${rappel}.`);
   process.exit(1);
 }
 
-console.log(`\nOK : toutes les notes soumises au seuil atteignent ${SEUIL}.`);
+console.log(`\nOK : toutes les notes atteignent leur seuil. Seuils : ${rappel}.`);

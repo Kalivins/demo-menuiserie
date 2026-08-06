@@ -264,9 +264,16 @@ lecture échoue, et il n'a pas fait disparaître l'écart. Non résolu.
 4. **270 Ko rechargés à chaque visite**, faute d'en-tête de cache sur la route
    de fichiers de Payload et sur `public/`.
 
-**Ce qui n'est pas atteint, et pourquoi.** La performance plafonne entre 91 et
-94, sous la barre de 95 que le seuil impose, donc `pnpm audit:lh` sort en
-échec. Trois raisons, et aucune n'est un bogue :
+**Le seuil de performance, et qui l'a fixé.** La performance plafonne entre 91
+et 95 selon l'exécution, sous la barre de 95 reprise du site vitrine.
+L'auteur a arbitré le 6 août 2026 : c'est acceptable pour ce site, et le seuil
+de performance est descendu à **90**, assez bas pour ne pas se déclencher sur
+le bruit d'une machine chargée, assez haut pour fermer sur une vraie
+régression. Les trois autres catégories restent à 95 et sortent à 100. Le
+chiffre est un arbitrage daté, écrit comme tel dans le script, et il se
+rediscute le jour où le site change de nature.
+
+Trois raisons à ce plafond, et aucune n'est un bogue :
 
 - La mesure tourne sur une machine de développement chargée, avec Docker et
   plusieurs navigateurs. Deux exécutions successives donnent 96 puis 89 sur la

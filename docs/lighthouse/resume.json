@@ -1,16 +1,21 @@
 {
   "base": "http://127.0.0.1:3000",
-  "seuil": 95,
+  "seuils": {
+    "performance": 90,
+    "accessibility": 95,
+    "best-practices": 95,
+    "seo": 95
+  },
   "resultats": [
     {
       "page": "accueil",
-      "performance": 92,
+      "performance": 95,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100,
-      "LCP": "3.4 s",
+      "LCP": "2.9 s",
       "CLS": "0",
-      "TBT": "40 ms"
+      "TBT": "60 ms"
     },
     {
       "page": "chantiers",
@@ -24,23 +29,23 @@
     },
     {
       "page": "chantier-fiche",
-      "performance": 92,
-      "accessibility": 100,
-      "best-practices": 100,
-      "seo": 91,
-      "LCP": "3.3 s",
-      "CLS": "0",
-      "TBT": "60 ms"
-    },
-    {
-      "page": "savoir-faire",
-      "performance": 93,
+      "performance": 94,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100,
       "LCP": "3.0 s",
       "CLS": "0",
-      "TBT": "120 ms"
+      "TBT": "40 ms"
+    },
+    {
+      "page": "savoir-faire",
+      "performance": 94,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "LCP": "3.0 s",
+      "CLS": "0",
+      "TBT": "70 ms"
     },
     {
       "page": "atelier",
@@ -50,17 +55,17 @@
       "seo": 100,
       "LCP": "3.3 s",
       "CLS": "0",
-      "TBT": "50 ms"
+      "TBT": "40 ms"
     },
     {
       "page": "contact",
-      "performance": 94,
+      "performance": 95,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100,
       "LCP": "3.0 s",
       "CLS": "0",
-      "TBT": "90 ms"
+      "TBT": "60 ms"
     },
     {
       "page": "connexion",
@@ -70,7 +75,7 @@
       "seo": "50 *",
       "LCP": "1.7 s",
       "CLS": "0",
-      "TBT": "130 ms"
+      "TBT": "70 ms"
     }
   ]
 }

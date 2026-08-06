@@ -205,8 +205,9 @@ le guide.
 
 - **Aucun envoi de courrier.** Sans adaptateur, Payload journalise au lieu
   d'envoyer, et la réinitialisation de mot de passe passe par vous.
-- **Les fichiers d'un chantier masqué restent servis** à qui connaît leur
-  adresse. Masquer retire la fiche, la liste et l'entrée d'API ; l'image, non.
+- **Une photo partagée entre deux chantiers**, l'un visible et l'autre masqué,
+  se résout au dernier enregistré. Le formulaire ne produit jamais ce cas ;
+  l'API le permet.
 - **Aucune limite de débit sur les envois** au-delà des cinq photos par
   chantier. Un compte compromis peut remplir le disque.
 - **La purge des photos orphelines n'est pas planifiée par défaut.** Le script

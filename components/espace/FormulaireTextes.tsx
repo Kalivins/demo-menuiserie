@@ -120,12 +120,23 @@ export function FormulaireTextes({
           // lignes vides sont retirées : une ligne vide en base afficherait un
           // paragraphe blanc sur le site, alors que l'absence de ligne rend la
           // valeur d'origine.
-          metiers: valeurs.metiers
-            .filter((metier) => metier.titre.trim() || metier.texte.trim())
-            .map((metier) => ({ titre: metier.titre, texte: metier.texte })),
-          atelierParagraphes: valeurs.atelierParagraphes
-            .filter((texte) => texte.trim().length > 0)
-            .map((texte) => ({ texte })),
+          /**
+           * Les lignes partent **toutes**, vides comprises, et dans l'ordre.
+           *
+           * Filtrer les vides décalerait les suivantes : vider le deuxième
+           * métier ferait remonter le troisième à sa place, et la valeur
+           * d'origine rétablie serait celle du mauvais rang. La position porte
+           * le sens ici, donc elle se conserve.
+           *
+           * Quand tout est vide, on envoie un tableau vide : rien n'est écrit
+           * en base et le site reprend entièrement ses textes de livraison.
+           */
+          metiers: metiers.some((m) => m.titre.trim() || m.texte.trim())
+            ? metiers.map((m) => ({ titre: m.titre, texte: m.texte }))
+            : [],
+          atelierParagraphes: paragraphes.some((texte) => texte.trim())
+            ? paragraphes.map((texte) => ({ texte }))
+            : [],
         }),
       });
       if (!reponse.ok) throw new Error(String(reponse.status));
@@ -137,12 +148,26 @@ export function FormulaireTextes({
     }
   }
 
-  const metiers =
-    valeurs.metiers.length > 0 ? valeurs.metiers : origines.metiers;
-  const paragraphes =
-    valeurs.atelierParagraphes.length > 0
-      ? valeurs.atelierParagraphes
-      : origines.atelierParagraphes;
+  /**
+   * Les tableaux se comportent comme les champs simples : vides.
+   *
+   * La première version les pré-remplissait avec les valeurs d'origine, ce qui
+   * produisait deux règles dans le même écran. Un champ simple vide voulait
+   * dire « reprendre le texte de livraison » ; une ligne de tableau pleine
+   * voulait dire la même chose, sauf qu'enregistrer recopiait alors les
+   * valeurs par défaut en base. Le client ne pouvait plus distinguer ce qu'il
+   * avait écrit de ce qu'il avait hérité.
+   *
+   * Le nombre de lignes vient des valeurs d'origine, jamais de la saisie : la
+   * grille du site attend quatre métiers, et une cinquième ligne n'aurait nulle
+   * part où s'afficher.
+   */
+  const metiers = origines.metiers.map(
+    (_, rang) => valeurs.metiers[rang] ?? { titre: "", texte: "" },
+  );
+  const paragraphes = origines.atelierParagraphes.map(
+    (_, rang) => valeurs.atelierParagraphes[rang] ?? "",
+  );
 
   return (
     <form className="espace-formulaire" onSubmit={enregistrer} noValidate>
@@ -233,6 +258,7 @@ export function FormulaireTextes({
                 type="text"
                 value={metier.titre}
                 placeholder={origines.metiers[rang]?.titre ?? ""}
+                data-origine={origines.metiers[rang]?.titre ?? ""}
                 onChange={(e) => {
                   const copie = [...metiers];
                   copie[rang] = { ...metier, titre: e.target.value };

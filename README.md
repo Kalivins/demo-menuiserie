@@ -417,10 +417,16 @@ pour tout ce qui sera branché plus tard.
 
 **Ce qui reste ouvert, et qu'il faut savoir :**
 
-- **Les fichiers d'un chantier masqué restent servis** à qui connaît leur
-  adresse. Masquer retire la fiche, la liste et l'entrée d'API ; le fichier
-  image, lui, est servi par son nom. Fermer ça demande de conditionner la
-  route de fichiers à l'état du chantier qui les porte, ce qui n'est pas fait.
+- ~~Les fichiers d'un chantier masqué restent servis.~~ **Fermé.** Payload
+  applique le contrôle d'accès de la collection sur sa route de fichiers,
+  dérivées comprises, et sait combiner une clause `where`. La photo porte donc
+  son propre état, recopié depuis son chantier par
+  `lib/visibilite-photos.ts`. Vérifié : un inconnu reçoit **403 sur les trois
+  tailles** d'une photo de chantier masqué, un utilisateur connecté reçoit 200,
+  et tout revient à 200 au démasquage. C'est une dénormalisation, avec ce
+  qu'elle coûte : la valeur est juste tant que les hooks la tiennent, et une
+  photo partagée entre un chantier visible et un chantier masqué se résout au
+  dernier écrit.
 - **`sharp` interprète des fichiers venus de l'extérieur.** C'est le composant
   le plus exposé de la pile, comme l'est n'importe quel décodeur d'images. Il
   est à jour, et c'est une raison de plus de suivre ses montées de version.

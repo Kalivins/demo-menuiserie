@@ -153,10 +153,60 @@ describe("masquer un chantier le retire vraiment, pas seulement de la page", () 
     assert.ok((liste.docs ?? []).length > 0);
   });
 
+  /**
+   * Le second défaut de sécurité, fermé après le premier.
+   *
+   * Masquer retirait la fiche, la liste et l'entrée d'API, et laissait les
+   * **fichiers** servis à qui connaissait leur adresse. Or cette adresse a
+   * circulé dans le code source de la page tant qu'elle était en ligne.
+   */
+  it("cesse de servir ses fichiers, dérivées comprises", async () => {
+    const fiche = await enJson(await connecte(`/api/chantiers/${chantierId}?depth=1`));
+    const photos = Array.isArray(fiche.photos) ? fiche.photos : [];
+    assert.ok(photos.length > 0, "le chantier d'essai n'a aucune photo");
+
+    for (const photo of photos) {
+      const adresses = [
+        photo.url,
+        photo.sizes?.apercu?.url,
+        photo.sizes?.moyenne?.url,
+        photo.sizes?.grande?.url,
+      ].filter(Boolean);
+      assert.ok(adresses.length > 1, "aucune taille dérivée à vérifier");
+
+      for (const adresse of adresses) {
+        const reponse = await fetch(`${BASE}${adresse}`);
+        assert.notEqual(
+          reponse.status,
+          200,
+          `${adresse} est encore servie alors que son chantier est masqué`,
+        );
+      }
+    }
+  });
+
   it("retire aussi sa page publique", async () => {
     const fiche = await enJson(await connecte(`/api/chantiers/${chantierId}?depth=0`));
     const reponse = await fetch(`${BASE}/realisations/${fiche.slug}`);
     assert.equal(reponse.status, 404);
+  });
+});
+
+describe("remettre un chantier en ligne rend ses fichiers de nouveau servis", () => {
+  it("sert de nouveau les photos après démasquage", async () => {
+    await connecte(`/api/chantiers/${chantierId}`, {
+      method: "PATCH",
+      body: JSON.stringify({ masque: false }),
+    });
+    const fiche = await enJson(await connecte(`/api/chantiers/${chantierId}?depth=1`));
+    const premiere = (Array.isArray(fiche.photos) ? fiche.photos : [])[0];
+    assert.ok(premiere?.url, "aucune photo à vérifier");
+    const reponse = await fetch(`${BASE}${premiere.url}`);
+    assert.equal(
+      reponse.status,
+      200,
+      "une photo reste interdite alors que son chantier est revenu en ligne",
+    );
   });
 });
 

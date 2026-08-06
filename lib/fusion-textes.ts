@@ -89,10 +89,22 @@ export function fusionner(
         })
       : defauts.savoirFaire.metiers;
 
+  /**
+   * Les paragraphes sont positionnels, comme les métiers.
+   *
+   * La première version retirait les entrées vides, ce qui paraissait propre
+   * et produisait une incohérence : vider le deuxième paragraphe sur trois
+   * faisait remonter le troisième à sa place, au lieu de rétablir le texte
+   * d'origine du deuxième. Un champ vide veut dire la même chose partout dans
+   * cet écran, sinon la règle ne s'explique pas en une phrase.
+   */
   const paragraphesSaisis = Array.isArray(t.atelierParagraphes)
-    ? t.atelierParagraphes
-        .map((entree) => ou((entree as TextesBruts)?.texte, ""))
-        .filter((texte) => texte.length > 0)
+    ? t.atelierParagraphes.map((entree, rang) =>
+        ou(
+          (entree as TextesBruts)?.texte,
+          defauts.atelier.paragraphes[rang] ?? "",
+        ),
+      )
     : [];
 
   return {
@@ -114,7 +126,7 @@ export function fusionner(
       intro: ou(t.atelierIntro, defauts.atelier.intro),
       paragraphes:
         paragraphesSaisis.length > 0
-          ? paragraphesSaisis
+          ? paragraphesSaisis.filter((texte) => texte.length > 0)
           : defauts.atelier.paragraphes,
     },
     contact: { intro: ou(t.contactIntro, defauts.contact.intro) },

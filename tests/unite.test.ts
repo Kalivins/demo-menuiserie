@@ -87,12 +87,36 @@ describe("fusion des textes", () => {
     assert.equal(r.savoirFaire.metiers[0]?.texte, "Nouveau texte");
   });
 
-  it("ignore les paragraphes vides plutôt que d'afficher un blanc", () => {
+  /**
+   * Le test de la règle rendue uniforme.
+   *
+   * Les paragraphes retiraient les entrées vides, ce qui décalait les
+   * suivantes : vider le premier faisait remonter le second à sa place au lieu
+   * de rétablir le texte d'origine du premier. Un champ vide veut désormais
+   * dire la même chose partout dans l'écran des textes.
+   */
+  it("rétablit le paragraphe d'origine à sa place quand il est vidé", () => {
     const r = fusionner(
-      { atelierParagraphes: [{ texte: "Un seul" }, { texte: "   " }] },
+      { atelierParagraphes: [{ texte: "   " }, { texte: "Écrit par le client" }] },
       DEFAUTS,
     );
-    assert.deepEqual(r.atelier.paragraphes, ["Un seul"]);
+    assert.deepEqual(r.atelier.paragraphes, ["Premier", "Écrit par le client"]);
+  });
+
+  it("reprend tous les paragraphes d'origine quand aucun n'est saisi", () => {
+    assert.deepEqual(
+      fusionner({ atelierParagraphes: [] }, DEFAUTS).atelier.paragraphes,
+      ["Premier", "Deuxième"],
+    );
+  });
+
+  it("rétablit le métier d'origine à sa place, sans décaler les autres", () => {
+    const r = fusionner(
+      { metiers: [{ titre: "", texte: "" }, { titre: "Parquet", texte: "T" }] },
+      DEFAUTS,
+    );
+    assert.equal(r.savoirFaire.metiers[0]?.titre, "Escaliers");
+    assert.equal(r.savoirFaire.metiers[1]?.titre, "Parquet");
   });
 
   it("ne casse pas sur une forme inattendue venue de la base", () => {

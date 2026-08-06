@@ -1,5 +1,6 @@
 import * as migration_20260804_194607_initial from './20260804_194607_initial';
 import * as migration_20260805_232704_textes from './20260805_232704_textes';
+import * as migration_20260806_120412_photos_masquee from './20260806_120412_photos_masquee';
 
 export const migrations = [
   {
@@ -10,6 +11,11 @@ export const migrations = [
   {
     up: migration_20260805_232704_textes.up,
     down: migration_20260805_232704_textes.down,
-    name: '20260805_232704_textes'
+    name: '20260805_232704_textes',
+  },
+  {
+    up: migration_20260806_120412_photos_masquee.up,
+    down: migration_20260806_120412_photos_masquee.down,
+    name: '20260806_120412_photos_masquee'
   },
 ];

@@ -3,6 +3,10 @@ import type { CollectionConfig } from "payload";
 import { champs } from "../content/fr/admin";
 import { limites } from "../content/fr/limites";
 import { regenererLesPages } from "../lib/regenerer";
+import {
+  libererVisibilitePhotos,
+  synchroniserVisibilitePhotos,
+} from "../lib/visibilite-photos";
 import { versSlug } from "../lib/slug";
 
 /**
@@ -189,7 +193,19 @@ export const Chantiers: CollectionConfig = {
       },
     ],
 
-    afterChange: [({ doc }) => regenererLesPages(doc.slug)],
-    afterDelete: [({ doc }) => regenererLesPages(doc.slug)],
+    afterChange: [
+      async ({ doc, previousDoc, req }) => {
+        // Avant la régénération : une page remise en cache doit l'être avec
+        // des photos dont l'état est déjà juste.
+        await synchroniserVisibilitePhotos({ doc, previousDoc, req });
+        regenererLesPages(doc.slug);
+      },
+    ],
+    afterDelete: [
+      async ({ doc, req }) => {
+        await libererVisibilitePhotos({ doc, req });
+        regenererLesPages(doc.slug);
+      },
+    ],
   },
 };

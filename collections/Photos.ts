@@ -23,9 +23,21 @@ export const Photos: CollectionConfig = {
     useAsTitle: "filename",
   },
   access: {
-    // Le site public lit les photos sans être connecté. Tout le reste demande
-    // une session.
-    read: () => true,
+    /**
+     * Une photo de chantier masqué n'est plus servie, fichier compris.
+     *
+     * Le site public lit les photos sans session, et c'est nécessaire. Mais
+     * masquer un chantier retirait sa fiche et laissait ses **fichiers**
+     * accessibles à qui connaissait leur adresse, laquelle a circulé dans le
+     * code source de la page tant qu'elle était en ligne.
+     *
+     * Payload applique cette fonction sur sa route de fichiers, dérivées
+     * comprises, et sait combiner la clause `where` qu'elle rend avec le nom
+     * du fichier demandé. Retourner une contrainte suffit donc à fermer la
+     * porte, sans écrire la moindre route.
+     */
+    read: ({ req }) =>
+      req.user ? true : { masquee: { not_equals: true } },
     create: ({ req }) => Boolean(req.user),
     update: ({ req }) => Boolean(req.user),
     delete: ({ req }) => Boolean(req.user),
@@ -111,5 +123,25 @@ export const Photos: CollectionConfig = {
    * un humain, et c'est mieux qu'un champ laissé vide ou rempli au hasard,
    * qui est le résultat réel de l'autre solution.
    */
-  fields: [],
+  fields: [
+    /**
+     * La visibilité, recopiée depuis le chantier qui porte la photo.
+     *
+     * Une dénormalisation, tenue par `lib/visibilite-photos.ts` depuis les
+     * hooks de la collection des chantiers. Elle existe parce que la relation
+     * va du chantier vers la photo : une clause `where` posée sur les photos
+     * n'a aucun moyen de remonter jusqu'à l'état du chantier.
+     *
+     * En lecture seule dans l'interface : la modifier à la main désynchronise
+     * la photo de son chantier, et le prochain enregistrement du chantier
+     * écrasera la valeur de toute façon.
+     */
+    {
+      name: "masquee",
+      type: "checkbox",
+      defaultValue: false,
+      label: champs.photos.masquee,
+      admin: { readOnly: true, description: champs.photos.masqueeAide },
+    },
+  ],
 };

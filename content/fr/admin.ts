@@ -37,6 +37,9 @@ export const champs = {
 
   photos: {
     labels: { singular: "Photo", plural: "Photos" },
+    masquee: "Masquée",
+    masqueeAide:
+      "Recopié depuis le chantier qui porte cette photo. Une photo masquée n'est plus servie du tout, fichier compris.",
   },
 
   utilisateurs: {

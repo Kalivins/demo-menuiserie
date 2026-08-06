@@ -114,6 +114,53 @@ export const champs = {
   utilisateurs: {
     labels: { singular: "Compte", plural: "Comptes" },
     prenom: "Prénom",
+
+    /**
+     * L'écran de compte, et la règle qu'il porte.
+     *
+     * Payload demande le nouveau mot de passe, rien d'autre. Avec une session
+     * de trente jours sur un téléphone de chantier, ça veut dire qu'un appareil
+     * déverrouillé qui traîne permet d'en choisir un autre et d'enfermer dehors
+     * son propriétaire. Le pire cas passait d'une photo de trop sur le site à
+     * la perte de l'accès.
+     */
+    compte: {
+      titre: "Mon compte",
+      intro: "Votre nom, et votre mot de passe.",
+      identite: "Vous êtes connecté avec",
+      prenomAide: "Le nom qui vous accueille sur l'écran de publication.",
+      enregistrer: "Enregistrer",
+      enregistre: "C'est enregistré.",
+      echec: "L'enregistrement n'a pas abouti.",
+
+      motDePasse: "Changer de mot de passe",
+      actuel: "Mot de passe actuel",
+      actuelAide:
+        "Demandé parce que vous restez connecté un mois : sans cette question, quelqu'un qui attrape votre téléphone déverrouillé pourrait changer le mot de passe et vous mettre dehors.",
+      nouveau: "Nouveau mot de passe",
+      confirmation: "Répétez le nouveau mot de passe",
+      changer: "Changer le mot de passe",
+      change: "Mot de passe changé.",
+      erreurCourt: "Choisissez au moins huit caractères.",
+      erreurDifferents: "Les deux mots de passe ne sont pas identiques.",
+      erreurActuel: "Le mot de passe actuel est incorrect.",
+
+      sortie: "Se déconnecter",
+      versChantiers: "Mes chantiers",
+    },
+
+    /**
+     * Les refus du garde-fou, côté serveur.
+     *
+     * Ils s'affichent aussi bien dans notre écran que dans une réponse d'API :
+     * la règle est portée par la collection, donc elle vaut pour REST, pour
+     * GraphQL, et pour l'écran d'édition ordinaire du back-office.
+     */
+    erreurs: {
+      motDePasseActuelManquant:
+        "Indiquez votre mot de passe actuel pour en choisir un nouveau. Passez par « Mon compte ».",
+      motDePasseActuelFaux: "Le mot de passe actuel est incorrect.",
+    },
   },
 } as const;
 

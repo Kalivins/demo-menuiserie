@@ -1,6 +1,7 @@
-import type { CollectionConfig } from "payload";
+import { APIError, type CollectionConfig } from "payload";
 
 import { champs, courriel } from "../content/fr/admin";
+import { verifierMotDePasse } from "../lib/mot-de-passe";
 
 /**
  * Les comptes qui peuvent publier.
@@ -83,4 +84,87 @@ export const Utilisateurs: CollectionConfig = {
       label: champs.utilisateurs.prenom,
     },
   ],
+
+  hooks: {
+    /**
+     * Changer son propre mot de passe demande l'ancien.
+     *
+     * Payload ne le demande pas : une session suffit. C'est un réglage
+     * raisonnable quand la session dure deux heures ; ici elle dure trente
+     * jours, sur un téléphone qui vit dans une poche de bleu de travail. Sans
+     * cette question, un appareil déverrouillé qui traîne permet de choisir un
+     * autre mot de passe et d'enfermer dehors son propriétaire. Le pire cas
+     * passait d'une photo de trop sur le site à la perte de l'accès.
+     *
+     * **La règle est portée par la collection, pas par l'écran.** C'est la
+     * leçon du masquage, prise à l'endroit : un contrôle écrit dans un
+     * formulaire se contourne en appelant l'API, et l'API est ouverte à qui
+     * tient la session. Écrite ici, elle vaut pour REST, pour GraphQL, pour
+     * l'écran de compte et pour l'écran d'édition ordinaire du back-office.
+     *
+     * `beforeChange` et non `beforeValidate` : la réinitialisation par lien de
+     * courriel n'exécute que le second, et elle doit continuer de passer.
+     * Quelqu'un qui a oublié son mot de passe ne peut pas le fournir, c'est
+     * précisément sa situation, et le jeton reçu par courriel est sa preuve.
+     */
+    beforeChange: [
+      async ({ data, operation, originalDoc, req }) => {
+        if (operation !== "update") return data;
+        if (typeof data.password !== "string" || data.password.length === 0) {
+          return data;
+        }
+
+        /**
+         * Seul le titulaire du compte est concerné.
+         *
+         * Un second compte qui remet à zéro celui d'un collègue parti n'a pas
+         * son mot de passe, et c'est le geste normal dans ce cas. Les comptes
+         * ne se créent qu'entre gens déjà connectés, donc cette porte-là est
+         * déjà tenue par ailleurs.
+         */
+        if (!req.user || String(req.user.id) !== String(originalDoc?.id)) {
+          return data;
+        }
+
+        const actuel = req.data?.motDePasseActuel;
+        if (typeof actuel !== "string" || actuel.length === 0) {
+          throw new APIError(champs.utilisateurs.erreurs.motDePasseActuelManquant, 400);
+        }
+
+        /**
+         * Le condensat et son sel sont des champs cachés : sans
+         * `showHiddenFields`, la lecture les tait et la comparaison refuserait
+         * tout.
+         *
+         * La première version appelait `payload.login()` à la place. Elle
+         * marchait, et elle a verrouillé le compte de la démonstration : chaque
+         * essai raté compte dans les tentatives de connexion, et Payload ferme
+         * après cinq. Un client qui se trompe cinq fois en changeant son mot de
+         * passe se serait retrouvé enfermé dehors par la protection censée le
+         * protéger.
+         *
+         * Ce que ça coûte : les essais sur l'ancien mot de passe ne sont plus
+         * comptés. Le risque est mince, puisqu'il faut déjà tenir la session
+         * pour arriver ici, et la limite de débit borne le reste à soixante
+         * écritures par dix minutes.
+         */
+        const compte = await req.payload.find({
+          collection: "utilisateurs",
+          where: { id: { equals: originalDoc?.id } },
+          limit: 1,
+          depth: 0,
+          pagination: false,
+          showHiddenFields: true,
+          overrideAccess: true,
+        });
+
+        const stocke = compte.docs[0];
+        if (!stocke || !(await verifierMotDePasse(stocke, actuel))) {
+          throw new APIError(champs.utilisateurs.erreurs.motDePasseActuelFaux, 403);
+        }
+
+        return data;
+      },
+    ],
+  },
 };

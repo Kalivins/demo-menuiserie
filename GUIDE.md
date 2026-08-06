@@ -206,7 +206,8 @@ Seulement avec votre mot de passe. Si vous perdez votre téléphone, appelez-moi
 et je coupe l'accès dans la minute.
 
 **Je veux changer mon mot de passe.**
-Depuis **/admin**, en appuyant sur votre nom en haut à droite.
+Depuis **/admin**, en appuyant sur votre nom en haut à droite. On vous
+demandera l'ancien.
 
 **J'ai oublié mon mot de passe.**
 Sur l'écran de connexion, appuyez sur **Mot de passe oublié ?**. Indiquez
@@ -315,10 +316,12 @@ un téléphone.
 
 ## Mon mot de passe
 
-Depuis **/admin**, appuyez sur votre nom en haut à droite, puis renseignez le
-nouveau mot de passe.
+Depuis **/admin**, appuyez sur votre nom en haut à droite. L'écran **Mon
+compte** demande votre mot de passe actuel, puis le nouveau, deux fois.
 
-> Verrouillez votre téléphone. Vous restez connecté un mois, et cet écran ne
-> redemande pas l'ancien mot de passe : quelqu'un qui attrape votre téléphone
-> déverrouillé peut donc en choisir un autre. Si ça arrive, appelez-moi, je
-> coupe l'accès dans la minute.
+L'ancien vous est demandé pour une raison : vous restez connecté un mois, et
+sans cette question, quelqu'un qui attrape votre téléphone déverrouillé
+pourrait en choisir un autre et vous mettre dehors de votre propre site.
+
+Vous y trouverez aussi votre prénom, celui qui vous accueille sur l'écran de
+publication, et le bouton pour vous déconnecter.

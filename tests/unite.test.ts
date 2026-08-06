@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { pbkdf2 } from "node:crypto";
+import { before, describe, it } from "node:test";
 
 import { fusionner, ou, type Defauts } from "../lib/fusion-textes.ts";
 import { versSlug } from "../lib/slug.ts";
 import { dateFr, poids } from "../lib/format.ts";
 import { REGLES, adresseDe, creerCompteur, regleDe } from "../lib/debit.ts";
 import { depuisLeDepot, depuisUnePhoto, resoudreImages } from "../lib/image-site.ts";
+import { verifierMotDePasse } from "../lib/mot-de-passe.ts";
 
 /**
  * Les tests des fonctions pures.
@@ -335,5 +337,39 @@ describe("les images des pages", () => {
     const images = resoudreImages({ imageOuverture: PHOTO }, LIVREES);
     assert.equal(images.atelierMains.src, "/images/ouverture-2400.webp");
     assert.equal(images.atelierEtabli.alt, LIVREE.alt);
+  });
+});
+
+describe("la vérification d'un mot de passe", () => {
+  // Un couple sel/condensat fabriqué avec les paramètres de Payload, pour
+  // éprouver la comparaison sans base ni serveur.
+  const SEL = "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4";
+  const MOT_DE_PASSE = "chantier2026";
+  let condensat = "";
+
+  before(async () => {
+    condensat = await new Promise((resoudre, rejeter) => {
+      pbkdf2(MOT_DE_PASSE, SEL, 25_000, 512, "sha256", (erreur, sortie) => {
+        if (erreur) return rejeter(erreur);
+        resoudre(sortie.toString("hex"));
+      });
+    });
+  });
+
+  it("reconnaît le bon mot de passe", async () => {
+    assert.equal(await verifierMotDePasse({ hash: condensat, salt: SEL }, MOT_DE_PASSE), true);
+  });
+
+  it("refuse le mauvais, y compris à une lettre près", async () => {
+    assert.equal(await verifierMotDePasse({ hash: condensat, salt: SEL }, "chantier2027"), false);
+    assert.equal(await verifierMotDePasse({ hash: condensat, salt: SEL }, ""), false);
+  });
+
+  it("refuse un compte sans condensat plutôt que de lever", async () => {
+    // Un compte abîmé en base ferait tomber la requête au lieu de refuser, et
+    // `timingSafeEqual` lève quand les longueurs diffèrent.
+    assert.equal(await verifierMotDePasse({}, MOT_DE_PASSE), false);
+    assert.equal(await verifierMotDePasse({ hash: "abcd", salt: SEL }, MOT_DE_PASSE), false);
+    assert.equal(await verifierMotDePasse({ hash: condensat, salt: 12 }, MOT_DE_PASSE), false);
   });
 });

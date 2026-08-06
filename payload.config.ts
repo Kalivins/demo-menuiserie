@@ -40,6 +40,19 @@ export default buildConfig({
        * Ce panneau met devant les trois choses qu'un client vient faire.
        */
       beforeDashboard: ["/components/admin/Accueil#Accueil"],
+
+      /**
+       * L'écran de compte est remplacé.
+       *
+       * Celui de Payload change le mot de passe sans demander l'ancien, ce qui
+       * est cohérent avec une session de deux heures et ne l'est plus avec les
+       * trente jours choisis ici. La règle est portée par un crochet de la
+       * collection, donc elle tient aussi pour l'API ; cet écran est ce qui la
+       * rend praticable.
+       */
+      views: {
+        account: { Component: "/components/admin/Compte#default" },
+      },
     },
   },
 

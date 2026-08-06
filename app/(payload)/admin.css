@@ -492,3 +492,98 @@ html[data-theme="light"] {
   color: #8a7d6f;
   font-size: 0.9rem;
 }
+
+/* ── L'écran de compte ──────────────────────────────────────────────────────
+ *
+ * Il remplace celui de Payload, qui change le mot de passe sans demander
+ * l'ancien. Les blocs reprennent les boutons de la liste, pour que la hauteur
+ * de cible et l'anneau de focus soient les mêmes d'un écran à l'autre.
+ */
+
+.compte {
+  max-width: 40rem;
+  padding: 2rem 1.5rem 4rem;
+}
+
+.compte__grand-titre {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 2rem;
+  font-weight: 400;
+}
+
+.compte__intro {
+  margin: 0.5rem 0 0;
+  color: #b3a596;
+  line-height: 1.6;
+}
+
+.compte__identite {
+  margin: 0.9rem 0 0;
+  color: #8a7d6f;
+  font-size: 0.9rem;
+}
+
+.compte__bloc {
+  margin-top: 2rem;
+  padding: 1.5rem;
+  border: 1px solid #362d26;
+  background-color: #1c1713;
+}
+
+.compte__titre {
+  margin: 0 0 1.2rem;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+
+.compte__champ {
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.compte__etiquette {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.9rem;
+}
+
+.compte__saisie {
+  width: 100%;
+  /* 44 px, comme les boutons : un champ qu'on vise au pouce sur un chantier. */
+  min-height: 44px;
+  padding: 0 0.8rem;
+  border: 1px solid #453a31;
+  background-color: #14100d;
+  color: #f4ede3;
+  font-size: 1rem;
+}
+
+.compte__saisie:focus-visible {
+  outline: 2px solid #d6a75a;
+  outline-offset: 1px;
+}
+
+.compte__aide {
+  margin: -0.4rem 0 1.2rem;
+  color: #8a7d6f;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.compte__succes {
+  align-self: center;
+  color: #7fc79a;
+  font-size: 0.9rem;
+}
+
+.compte__erreur {
+  margin: 0 0 0.9rem;
+  color: #e08f76;
+  font-size: 0.9rem;
+}
+
+.compte__sorties {
+  margin-top: 2rem;
+}

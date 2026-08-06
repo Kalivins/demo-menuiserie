@@ -269,6 +269,31 @@ lecture échoue, et il n'a pas fait disparaître l'écart. Non résolu.
 4. **270 Ko rechargés à chaque visite**, faute d'en-tête de cache sur la route
    de fichiers de Payload et sur `public/`.
 
+#### Vérifier un mot de passe sans verrouiller le compte
+
+La première version du garde-fou appelait `payload.login()` pour vérifier
+l'ancien mot de passe. C'est la façon évidente, et elle a **verrouillé le
+compte de la démonstration** : chaque essai raté compte dans les tentatives de
+connexion, et Payload ferme après cinq. Autrement dit, un client qui se trompe
+cinq fois en changeant son mot de passe se retrouvait enfermé dehors dix
+minutes par la protection censée le protéger.
+
+Trouvé parce que la suite de tests s'est verrouillée elle-même, pas en
+relisant. La comparaison est donc écrite dans `lib/mot-de-passe.ts` : pbkdf2,
+25 000 itérations, 512 octets, sha256, comparaison à temps constant. Les
+paramètres sont ceux de Payload, recopiés parce que sa fonction n'est pas
+exportée et que sa carte `exports` interdit d'aller la chercher dans `dist/`.
+S'il les change un jour, la comparaison refusera tout : elle échoue fermée,
+jamais ouverte, et un test d'intégration qui change un mot de passe pour de
+vrai le dira.
+
+Le même passage a démasqué un **échec silencieux** dans les tests. Le
+rétablissement du mot de passe, à la fin du test de courriel, ne fournissait
+pas l'ancien : il était refusé en 400, sans assertion pour le voir. Le test
+passait au vert et la démonstration repartait sur un mot de passe d'essai que
+le README ne documente pas. La panne se déclarait au passage suivant, ailleurs.
+Les deux rétablissements vérifient maintenant leur propre code de retour.
+
 **Le seuil de performance, et qui l'a fixé.** La performance plafonne entre 91
 et 95 selon l'exécution, sous la barre de 95 reprise du site vitrine.
 L'auteur a arbitré le 6 août 2026 : c'est acceptable pour ce site, et le seuil
@@ -613,14 +638,11 @@ pour tout ce qui sera branché plus tard.
   est à jour, et c'est une raison de plus de suivre ses montées de version.
 - ~~Aucune limite de débit sur les envois de photos.~~ **Fermée**, par adresse
   et par chemin, avec les chiffres et l'épreuve ci-dessus.
-- **Le changement de mot de passe ne redemande plus l'ancien.** L'écran de
-  l'espace client le faisait, et il a disparu avec lui : celui de Payload
-  demande le nouveau, rien d'autre. Conjugué à la session de trente jours, ça
-  veut dire qu'un téléphone déverrouillé qui traîne permet de changer le mot de
-  passe et d'enfermer dehors son propriétaire, là où le pire cas était
-  jusqu'ici une photo de trop. Écrit dans le guide, avec la consigne de
-  verrouiller le téléphone et le numéro à appeler. Le refermer demanderait une
-  vue de compte sur mesure.
+- ~~Le changement de mot de passe ne redemande plus l'ancien.~~ **Fermé.** La
+  règle est portée par un crochet `beforeChange` de la collection, donc elle
+  vaut pour l'API autant que pour l'écran : un formulaire seul se contournerait
+  par une requête, et la session suffit à en émettre une. L'écran de compte de
+  Payload est remplacé par le nôtre, qui demande les trois champs.
 - **Pas de deuxième facteur.** Sur un outil manipulé au pouce sur un chantier,
   il serait abandonné en une semaine. C'est un arbitrage, pas un oubli.
 

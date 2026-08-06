@@ -10,7 +10,14 @@ export async function register(): Promise<void> {
   // `register` est aussi appelé pour l'exécution edge, où ni PostgreSQL ni le
   // système de fichiers n'existent.
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
-  if (process.env.AMORCAGE === "non") return;
+
+  /**
+   * `AMORCAGE=non` ne coupe plus l'amorçage, il coupe le **contenu de
+   * démonstration**. Le compte du client, lui, doit exister au premier
+   * démarrage : sans lui, une installation neuve n'a personne pour se
+   * connecter, et la procédure de livraison renvoyait vers une commande qui ne
+   * peut pas fonctionner dans une image `standalone`. Voir `lib/amorcer.ts`.
+   */
 
   const { amorcerSiVide } = await import("./lib/amorcer");
 

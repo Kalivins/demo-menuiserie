@@ -28,7 +28,26 @@ export async function amorcerSiVide(): Promise<void> {
   const comptes = await payload.count({ collection: "utilisateurs" });
   if (comptes.totalDocs > 0) return;
 
-  payload.logger.info("Base vide : création du compte et des chantiers d'exemple.");
+  /**
+   * Le compte se crée toujours, le contenu de démonstration non.
+   *
+   * `AMORCAGE=non` coupait les deux, et la procédure de livraison proposait
+   * alors de créer le premier compte par `docker compose exec site node -e`.
+   * Cette commande **ne peut pas fonctionner** : l'image de production est une
+   * sortie `standalone`, où Payload est empaqueté dans les fragments du
+   * serveur Next et non installé dans `node_modules`. Éprouvée après coup, elle
+   * rend « Cannot find module 'payload' ». Elle était écrite, jamais lancée.
+   *
+   * Séparer les deux règle le problème à la racine : chez un client,
+   * `AMORCAGE=non` donne un site vide **avec** son compte, prêt à publier.
+   */
+  const contenuDeDemonstration = process.env.AMORCAGE !== "non";
+
+  payload.logger.info(
+    contenuDeDemonstration
+      ? "Base vide : création du compte et des chantiers d'exemple."
+      : "Base vide : création du compte, sans contenu de démonstration.",
+  );
 
   await payload.create({
     collection: "utilisateurs",
@@ -47,6 +66,11 @@ export async function amorcerSiVide(): Promise<void> {
       prenom: compteExemple.prenom,
     },
   });
+
+  if (!contenuDeDemonstration) {
+    payload.logger.info("Compte créé. Le site attend son premier chantier.");
+    return;
+  }
 
   for (const chantier of chantiersExemple) {
     const photos: number[] = [];

@@ -81,31 +81,28 @@ Les migrations s'appliquent seules au démarrage. Le vérifier :
 docker compose logs site | grep -i migrat
 ```
 
-## 4. Créer le compte du client
+## 4. Le compte du client
 
-Avec `AMORCAGE=non`, la base est vide et personne ne peut se connecter. Créer
-le premier compte en une commande, depuis le serveur :
+Il est déjà créé. `AMORCAGE=non` coupe le contenu de démonstration, pas le
+compte : au premier démarrage, l'application crée celui que `.env` décrit, et
+rien d'autre. Le site est vide, et son propriétaire peut publier.
 
 ```bash
-docker compose exec site node -e '
-  const { getPayload } = require("payload");
-  const config = require("./payload.config.js").default;
-  getPayload({ config }).then(async (p) => {
-    await p.create({ collection: "utilisateurs", data: {
-      email: process.env.COMPTE_COURRIEL,
-      password: process.env.COMPTE_MOT_DE_PASSE,
-      prenom: "Prénom du client",
-    }});
-    console.log("compte créé");
-    process.exit(0);
-  });
-'
+docker compose logs site | grep -i "sans contenu de démonstration"
 ```
 
-Sinon, plus simple et sans commande : remettre `AMORCAGE=oui` le temps du
-premier démarrage, puis supprimer les quatre chantiers d'exemple depuis
-`/admin` et repasser à `non`. Choisir selon le confort ; la première voie ne
-crée jamais de contenu à effacer.
+Éprouvé sur une pile neuve, montée à côté de la démonstration avec des volumes
+vierges et `AMORCAGE=non` : le compte décrit dans `.env` se connecte en **200**,
+la base rend **zéro chantier et zéro photo**, et le site répond. C'est
+exactement ce que voit le client à la première minute.
+
+> Une version précédente de cette procédure proposait ici une commande
+> `docker compose exec site node -e '...getPayload...'`. **Elle ne peut pas
+> fonctionner**, et c'est écrit pour que personne ne la ressuscite : l'image de
+> production est une sortie `standalone`, où Payload est empaqueté dans les
+> fragments du serveur Next et non installé dans `node_modules`. Elle rend
+> `Cannot find module 'payload'`. Elle avait été écrite et jamais lancée, ce
+> qui est exactement le défaut que le reste de ce document cherche à éviter.
 
 ## 5. Vérifier, avant de dire que c'est en ligne
 

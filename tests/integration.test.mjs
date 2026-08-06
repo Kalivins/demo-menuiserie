@@ -348,11 +348,23 @@ describe("mot de passe oublié", () => {
         headers: { Authorization: `JWT ${token}` },
       }),
     );
-    await fetch(`${BASE}/api/utilisateurs/${moi.user.id}`, {
+    /**
+     * `motDePasseActuel` est obligatoire depuis que la collection exige
+     * l'ancien mot de passe. Sans lui, ce rétablissement était refusé en 400
+     * **sans que rien ne le dise** : le test passait au vert, et la
+     * démonstration restait sur un mot de passe d'essai que le README ne
+     * documente pas. Le prochain passage échouait à la connexion, loin d'ici.
+     */
+    const retour = await fetch(`${BASE}/api/utilisateurs/${moi.user.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json", Authorization: `JWT ${token}` },
-      body: JSON.stringify({ password: MOT_DE_PASSE }),
+      body: JSON.stringify({ password: MOT_DE_PASSE, motDePasseActuel: PROVISOIRE }),
     });
+    assert.equal(
+      retour.status,
+      200,
+      "le mot de passe documenté n'a pas été rétabli : la démonstration est cassée",
+    );
   });
 
   it("envoie un message dont le lien mène à l'écran du client", async (t) => {
@@ -567,5 +579,106 @@ describe("les images des pages", () => {
 
     const global = await enJson(await connecte("/api/globals/textes?depth=0"));
     assert.equal(String(global.imageOuverture), String(photo.id));
+  });
+});
+
+/**
+ * Le garde-fou du mot de passe, tenu au niveau de la collection.
+ *
+ * Écrit dans un formulaire, il se contournerait en appelant l'API, et l'API est
+ * ouverte à qui tient la session. Ces tests l'éprouvent donc là où un attaquant
+ * frapperait : en HTTP, sans passer par l'écran.
+ */
+describe("changer de mot de passe demande l'ancien", () => {
+  const NOUVEAU = "motdepassedessai2026";
+  let compte = null;
+
+  before(async () => {
+    const moi = await enJson(await connecte("/api/utilisateurs/me"));
+    compte = moi.user ?? null;
+  });
+
+  after(async () => {
+    // Le mot de passe documenté dans le README doit être celui qui marche
+    // après cette suite, sinon le dépôt cesse d'être clonable tel qu'il est
+    // écrit.
+    const { token } = await enJson(
+      await fetch(`${BASE}/api/utilisateurs/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: COURRIEL, password: NOUVEAU }),
+      }),
+    );
+    assert.ok(token, "impossible de se reconnecter pour rétablir le mot de passe");
+    const retour = await fetch(`${BASE}/api/utilisateurs/${compte.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `JWT ${token}` },
+      body: JSON.stringify({ password: MOT_DE_PASSE, motDePasseActuel: NOUVEAU }),
+    });
+    assert.equal(
+      retour.status,
+      200,
+      "le mot de passe documenté n'a pas été rétabli : la démonstration est cassée",
+    );
+  });
+
+  const changer = (corps) =>
+    connecte(`/api/utilisateurs/${compte.id}`, {
+      method: "PATCH",
+      body: JSON.stringify(corps),
+    });
+
+  it("refuse un changement qui n'apporte pas l'ancien", async () => {
+    const reponse = await changer({ password: NOUVEAU });
+    assert.equal(reponse.status, 400, "le mot de passe a changé sans l'ancien");
+    const corps = await enJson(reponse);
+    assert.match(corps.errors?.[0]?.message ?? "", /mot de passe actuel/);
+  });
+
+  it("refuse un ancien mot de passe faux, et six fois de suite sans verrouiller", async () => {
+    // Six essais, soit un de plus que le verrou de Payload. La première version
+    // vérifiait l'ancien mot de passe en appelant `login`, ce qui comptait dans
+    // les tentatives ratées : elle a verrouillé le compte de la démonstration,
+    // et la suite entière est tombée au passage suivant.
+    for (let essai = 0; essai < 6; essai += 1) {
+      const reponse = await changer({ password: NOUVEAU, motDePasseActuel: "pas-le-bon" });
+      assert.equal(reponse.status, 403, `essai ${essai + 1}`);
+    }
+  });
+
+  it("laisse l'ancien mot de passe intact après ces deux refus", async () => {
+    const reponse = await fetch(`${BASE}/api/utilisateurs/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: COURRIEL, password: MOT_DE_PASSE }),
+    });
+    assert.equal(reponse.status, 200, "le compte ne répond plus au mot de passe d'origine");
+  });
+
+  it("laisse passer une modification qui ne touche pas au mot de passe", async () => {
+    // Sinon corriger une faute dans son prénom demanderait de ressaisir son
+    // mot de passe, ce qui est le genre de friction qui fait abandonner un
+    // outil.
+    const reponse = await changer({ prenom: compte.prenom });
+    assert.equal(reponse.status, 200);
+  });
+
+  it("accepte le changement quand l'ancien est juste, et l'ancien cesse alors de fonctionner", async () => {
+    const reponse = await changer({ password: NOUVEAU, motDePasseActuel: MOT_DE_PASSE });
+    assert.equal(reponse.status, 200);
+
+    const avecNouveau = await fetch(`${BASE}/api/utilisateurs/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: COURRIEL, password: NOUVEAU }),
+    });
+    assert.equal(avecNouveau.status, 200);
+
+    const avecAncien = await fetch(`${BASE}/api/utilisateurs/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: COURRIEL, password: MOT_DE_PASSE }),
+    });
+    assert.equal(avecAncien.status, 401);
   });
 });

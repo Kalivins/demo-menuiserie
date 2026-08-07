@@ -188,6 +188,30 @@ body {
 /* ── Navigation ─────────────────────────────────────────────────────────── */
 
 /**
+ * La hauteur de frappe minimale d'un lien qui n'est pas dans une phrase.
+ *
+ * WCAG 2.2, critère 2.5.8 « Target Size (Minimum) », niveau AA : 24 × 24 px.
+ * Mesuré avant : « Espace atelier » faisait 80 × **16**, l'adresse de courriel
+ * de la page contact 267 × **21**. Lighthouse donne 100 en accessibilité et ne
+ * teste pas ce critère : la note verte le cachait.
+ *
+ * Les liens **au fil d'une phrase** en sont dispensés par le critère lui-même,
+ * et c'est heureux : leur donner 24 px de haut décollerait les lignes d'un
+ * paragraphe. Cette classe ne va donc que sur les liens autonomes.
+ *
+ * Le remplissage plutôt qu'une taille de police : la cible grandit, le texte
+ * ne bouge pas. `inline-flex` parce qu'un remplissage vertical sur une boîte
+ * en ligne s'affiche sans pousser la ligne, donc sans agrandir vraiment la
+ * cible dans certains moteurs.
+ */
+.cible-tactile {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding-block: 0.25rem;
+}
+
+/**
  * Le lien de navigation, avec son trait qui se déploie depuis la gauche.
  *
  * Un simple changement de couleur au survol ne dit pas grand-chose et se rate
@@ -396,9 +420,35 @@ body {
 
 /* ── Vignettes de chantier ──────────────────────────────────────────────── */
 
+/**
+ * Le cadre d'une photo, et ce qu'il montre avant qu'elle arrive.
+ *
+ * Les photos sous la ligne de flottaison sont en `loading="lazy"`, ce qui est
+ * juste : sur la page des chantiers, les charger toutes d'emblée coûterait la
+ * moitié du poids de la page à un visiteur qui n'ira peut-être pas plus bas.
+ *
+ * La contrepartie se voyait. Le fond du cadre valait `--color-ombre`, c'est-à-
+ * dire exactement le fond de la page : l'attente ne ressemblait donc pas à une
+ * attente, elle ressemblait à un trou. Sur la 4G d'un chantier, la galerie —
+ * qui est l'argument de vente — se découvrait comme une colonne de rectangles
+ * vides.
+ *
+ * Un dégradé dans les tons du noyer, plus clair au centre, dit qu'un contenu
+ * est attendu là. Il ne prétend rien de la photo à venir : la couleur moyenne
+ * de chaque image serait plus juste, et demanderait un champ, un crochet et
+ * une migration. C'est écrit dans le rapport d'audit, en attente d'un arbitrage.
+ *
+ * La mise en page ne saute pas pour autant : `width` et `height` sont posés sur
+ * chaque balise, et le décalage cumulé reste à 0 sur les sept pages.
+ */
 .vignette-chantier {
   overflow: hidden;
   background-color: var(--color-ombre);
+  background-image: radial-gradient(
+    ellipse at 50% 45%,
+    var(--color-surface) 0%,
+    var(--color-ombre) 70%
+  );
 }
 
 .vignette-chantier img {

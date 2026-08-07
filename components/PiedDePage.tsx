@@ -37,12 +37,17 @@ export async function PiedDePage() {
           <div className="text-sm leading-relaxed">
             <p className="surtitre">{site.contact.telephoneLibelle}</p>
             <p className="mt-3">
-              <a href={`tel:${textes.entreprise.telephone.replace(/\s/g, "")}`}>
+              <a
+                className="cible-tactile"
+                href={`tel:${textes.entreprise.telephone.replace(/\s/g, "")}`}
+              >
                 {textes.entreprise.telephone}
               </a>
             </p>
             <p className="mt-1">
-              <a href={`mailto:${textes.entreprise.courriel}`}>{textes.entreprise.courriel}</a>
+              <a className="cible-tactile" href={`mailto:${textes.entreprise.courriel}`}>
+                {textes.entreprise.courriel}
+              </a>
             </p>
           </div>
         </div>
@@ -69,7 +74,10 @@ export async function PiedDePage() {
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 text-xs text-cendre">
           <span>{site.piedDePage.droits}</span>
-          <a href={chemins.publier} className="no-underline hover:text-laiton">
+          <a
+            href={chemins.publier}
+            className="cible-tactile no-underline hover:text-laiton"
+          >
             {site.piedDePage.espacePro}
           </a>
         </div>

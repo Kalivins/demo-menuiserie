@@ -51,7 +51,7 @@ export default async function Contact() {
             <div>
               <dt className="surtitre">{site.contact.courrielLibelle}</dt>
               <dd className="mt-3 break-words text-lg">
-                <a href={`mailto:${textes.entreprise.courriel}`}>
+                <a className="cible-tactile" href={`mailto:${textes.entreprise.courriel}`}>
                   {textes.entreprise.courriel}
                 </a>
               </dd>

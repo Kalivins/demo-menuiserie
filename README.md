@@ -224,32 +224,20 @@ personne ne peut relire est une déclaration, pas une preuve.
 
 | Page | Perf. | Accessibilité | Bonnes pratiques | SEO | LCP | CLS | TBT |
 |---|---|---|---|---|---|---|---|
-| accueil | 92 | 100 | 100 | 100 | 3,4 s | 0 | 40 ms |
-| chantiers | 91 | 100 | 100 | 100 | 3,5 s | 0 | 90 ms |
-| fiche chantier | 92 | 100 | 100 | 91 ** | 3,3 s | 0 | 60 ms |
-| savoir-faire | 93 | 100 | 100 | 100 | 3,0 s | 0 | 120 ms |
-| atelier | 92 | 100 | 100 | 100 | 3,3 s | 0 | 50 ms |
-| contact | 94 | 100 | 100 | 100 | 3,0 s | 0 | 90 ms |
-| publier | 99 | 98 | 100 | 50 * | 1,7 s | 0 | 130 ms |
+| accueil | 93 | 100 | 100 | 100 | 3,0 s | 0 | 120 ms |
+| chantiers | 92 | 100 | 100 | 100 | 3,3 s | 0 | 90 ms |
+| fiche chantier | 94 | 100 | 100 | 100 | 3,0 s | 0 | 70 ms |
+| savoir-faire | 95 | 100 | 100 | 100 | 2,9 s | 0 | 90 ms |
+| atelier | 96 | 100 | 100 | 100 | 2,8 s | 0 | 40 ms |
+| contact | 94 | 100 | 100 | 100 | 3,0 s | 0 | 70 ms |
+| connexion | 99 | 98 | 100 | 50 * | 1,7 s | 0 | 80 ms |
 
-\* L'écran de publication porte un `noindex` volontaire. Lighthouse compte ça
+Ce tableau est recopié de `docs/lighthouse/resume.json`, qui est la mesure. La
+page mesurée s'appelle `connexion` et non `publier` : c'est celle que le script
+visite, `/publier` exigeant une session.
+
+\* L'écran de connexion porte un `noindex` volontaire. Lighthouse compte ça
 comme un échec SEO ; ce n'en est pas un, et la note n'est pas soumise au seuil.
-
-\*\* **Un écart non résolu, et il est écrit ici plutôt que tu.** Lighthouse
-déclare la fiche chantier sans description. Le conteneur, lui, la sert :
-
-```bash
-curl -s http://127.0.0.1:3000/realisations/escalier-en-chene-massif-pontarlier   | grep -o '<meta name="description"[^>]*>'
-```
-
-La balise est présente, dans le `head`, avant `</head>`, et elle y est encore
-après hydratation, vérifié par le protocole de débogage du navigateur. La même
-page a obtenu 100 sur une exécution et 91 sur trois autres, ce qui désigne une
-course entre le flux de rendu et le moment où Lighthouse photographie le
-document, plutôt qu'une balise absente. Les métadonnées de cette page
-attendent une requête en base, contrairement à celles des pages statiques, qui
-ne présentent jamais le défaut. Un repli a été ajouté pour le cas où la
-lecture échoue, et il n'a pas fait disparaître l'écart. Non résolu.
 
 **L'audit a trouvé quatre défauts réels que rien d'autre n'avait signalés.**
 

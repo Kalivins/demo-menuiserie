@@ -190,6 +190,27 @@ body {
   @apply flex flex-wrap gap-x-6 gap-y-2 border-t border-filet pt-4 text-sm text-gris;
 }
 
+/**
+ * Les trois sorties, à la taille du reste de l'écran.
+ *
+ * Elles faisaient 20 px de haut, sur l'écran même que ce projet promet
+ * utilisable debout sur un chantier. `mesurer-mobile.mjs` existe parce que
+ * vingt-sept cibles sur vingt-huit passaient sous 44 px dans le back-office ;
+ * ces trois-là avaient été oubliées, et ce sont les seules qui restaient ici.
+ *
+ * 44 px et non les 24 px du critère WCAG 2.5.8 : sur un écran d'outil, la
+ * règle que ce projet s'impose est la plus haute des deux. « Se déconnecter »
+ * jouxte « Mes chantiers », donc la faute de frappe la plus probable de
+ * l'écran fermait la session.
+ *
+ * La largeur n'a jamais manqué : 64, 85 et 95 px. Seule la hauteur, d'où un
+ * `min-height` plutôt qu'un remplissage, qui aurait écarté les trois liens
+ * sans rien ajouter à la cible.
+ */
+.pied-publier a {
+  @apply inline-flex min-h-11 items-center;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

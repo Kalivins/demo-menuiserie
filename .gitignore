@@ -43,3 +43,10 @@ docs/mobile/
 # Ni l'un ni l'autre n'a sa place dans un dépôt.
 sauvegardes/
 .env.livraison
+
+# Les rapports d'audit. Ils listent les failles trouvées, corrigées ou non, et
+# ce dépôt est une vitrine que des prospects clonent : un document qui commence
+# par « la production démarrait avec le secret publié ici » ne se lit pas de la
+# même façon selon qu'on l'écrit ou qu'on le découvre. Ce qui doit être public
+# des corrections l'est déjà, dans les messages de commit.
+docs/audits/

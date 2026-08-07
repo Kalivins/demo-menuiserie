@@ -209,6 +209,24 @@ html[data-theme="light"] {
   border-color: #6b6055;
 }
 
+/**
+ * Le survol et le focus ne disent pas la même chose.
+ *
+ * La règle ci-dessus les traite ensemble : un fond et une bordure qui
+ * changent. Au survol c'est le bon geste, on sait déjà où l'on pointe et il
+ * suffit de confirmer. Au clavier c'est la seule information disponible, et
+ * deux gris voisins ne la portent pas : sur la liste des chantiers, quatre
+ * boutons d'affilée se ressemblent trop pour qu'on sache lequel répondra à
+ * la touche Entrée.
+ *
+ * L'anneau s'ajoute au changement de couleur plutôt que de le remplacer, et
+ * c'est le même que partout ailleurs.
+ */
+.action-ligne__bouton:focus-visible {
+  outline: 3px solid #d6a75a;
+  outline-offset: 2px;
+}
+
 .action-ligne__bouton--principal {
   border-color: #d6a75a;
   color: #d6a75a;

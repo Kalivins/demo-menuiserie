@@ -9,14 +9,14 @@
   "resultats": [
     {
       "page": "accueil",
-      "performance": 93,
+      "performance": 94,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100,
-      "écart": 2,
+      "écart": 1,
       "LCP": "3.0 s",
       "CLS": "0",
-      "TBT": "120 ms"
+      "TBT": "50 ms"
     },
     {
       "page": "chantiers",
@@ -24,54 +24,54 @@
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100,
-      "écart": 3,
+      "écart": 2,
       "LCP": "3.3 s",
       "CLS": "0",
-      "TBT": "90 ms"
+      "TBT": "40 ms"
     },
     {
       "page": "chantier-fiche",
+      "performance": 92,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "écart": 3,
+      "LCP": "3.3 s",
+      "CLS": "0",
+      "TBT": "40 ms"
+    },
+    {
+      "page": "savoir-faire",
       "performance": 94,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100,
-      "écart": 2,
+      "écart": 3,
       "LCP": "3.0 s",
       "CLS": "0",
-      "TBT": "70 ms"
-    },
-    {
-      "page": "savoir-faire",
-      "performance": 95,
-      "accessibility": 100,
-      "best-practices": 100,
-      "seo": 100,
-      "écart": 1,
-      "LCP": "2.9 s",
-      "CLS": "0",
-      "TBT": "90 ms"
+      "TBT": "80 ms"
     },
     {
       "page": "atelier",
-      "performance": 96,
+      "performance": 93,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100,
       "écart": 0,
-      "LCP": "2.8 s",
+      "LCP": "3.2 s",
       "CLS": "0",
       "TBT": "40 ms"
     },
     {
       "page": "contact",
-      "performance": 94,
+      "performance": 95,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100,
-      "écart": 2,
-      "LCP": "3.0 s",
+      "écart": 3,
+      "LCP": "2.9 s",
       "CLS": "0",
-      "TBT": "70 ms"
+      "TBT": "110 ms"
     },
     {
       "page": "connexion",
@@ -79,10 +79,10 @@
       "accessibility": 98,
       "best-practices": 100,
       "seo": "50 *",
-      "écart": 0,
+      "écart": 1,
       "LCP": "1.7 s",
       "CLS": "0",
-      "TBT": "80 ms"
+      "TBT": "70 ms"
     }
   ]
 }

@@ -224,17 +224,23 @@ personne ne peut relire est une déclaration, pas une preuve.
 
 | Page | Perf. | Accessibilité | Bonnes pratiques | SEO | LCP | CLS | TBT |
 |---|---|---|---|---|---|---|---|
-| accueil | 93 | 100 | 100 | 100 | 3,0 s | 0 | 120 ms |
-| chantiers | 92 | 100 | 100 | 100 | 3,3 s | 0 | 90 ms |
-| fiche chantier | 94 | 100 | 100 | 100 | 3,0 s | 0 | 70 ms |
-| savoir-faire | 95 | 100 | 100 | 100 | 2,9 s | 0 | 90 ms |
-| atelier | 96 | 100 | 100 | 100 | 2,8 s | 0 | 40 ms |
-| contact | 94 | 100 | 100 | 100 | 3,0 s | 0 | 70 ms |
-| connexion | 99 | 98 | 100 | 50 * | 1,7 s | 0 | 80 ms |
+| accueil | 94 | 100 | 100 | 100 | 3,0 s | 0 | 50 ms |
+| chantiers | 92 | 100 | 100 | 100 | 3,3 s | 0 | 40 ms |
+| fiche chantier | 92 | 100 | 100 | 100 | 3,3 s | 0 | 40 ms |
+| savoir-faire | 94 | 100 | 100 | 100 | 3,0 s | 0 | 80 ms |
+| atelier | 93 | 100 | 100 | 100 | 3,2 s | 0 | 40 ms |
+| contact | 95 | 100 | 100 | 100 | 2,9 s | 0 | 110 ms |
+| connexion | 99 | 98 | 100 | 50 * | 1,7 s | 0 | 70 ms |
 
 Ce tableau est recopié de `docs/lighthouse/resume.json`, qui est la mesure. La
 page mesurée s'appelle `connexion` et non `publier` : c'est celle que le script
 visite, `/publier` exigeant une session.
+
+⚠️ **Les notes bougent d'une exécution à l'autre**, de un à trois points, et la
+colonne « écart » du JSON le chiffre à chaque passage. Ce tableau vaut pour
+l'exécution qui a produit le JSON versionné à côté ; ce n'est pas une constante
+de la page. Le seuil, lui, est tenu à chaque fois, et c'est ce que la porte
+vérifie.
 
 \* L'écran de connexion porte un `noindex` volontaire. Lighthouse compte ça
 comme un échec SEO ; ce n'en est pas un, et la note n'est pas soumise au seuil.

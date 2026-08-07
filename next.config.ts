@@ -8,8 +8,25 @@ import type { NextConfig } from "next";
  */
 const nextConfig: NextConfig = {
   output: "standalone",
+  /**
+   * sharp embarqué à la main, `@img` compris.
+   *
+   * Le suivi de fichiers de Next ne voit pas ces binaires : ils sont chargés
+   * par `dlopen`, pas importés. `./node_modules/sharp/**` a suffi tant que
+   * sharp valait 0.34.
+   *
+   * Il ne suffit plus en 0.35 : libvips a quitté le paquet `sharp` pour un
+   * paquet frère, `@img/sharp-libvips-linuxmusl-x64`. Sans la seconde ligne,
+   * l'image se construit **sans une plainte** et le serveur meurt au démarrage
+   * sur `ERR_DLOPEN_FAILED: libvips-cpp.so.8.18.3: No such file or directory`,
+   * ce qui emporte l'amorçage, donc la base, donc tout le site.
+   *
+   * Trouvé en levant le conteneur, jamais en le construisant. `pnpm verify`,
+   * construction d'image comprise, était vert : **une image qui se construit
+   * ne prouve pas un serveur qui répond.**
+   */
   outputFileTracingIncludes: {
-    "/api/**": ["./node_modules/sharp/**"],
+    "/api/**": ["./node_modules/sharp/**", "./node_modules/@img/**"],
   },
 
   /**

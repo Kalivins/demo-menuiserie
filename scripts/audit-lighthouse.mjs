@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { launch } from "chrome-launcher";
@@ -177,6 +177,63 @@ writeFileSync(
   join(SORTIE, "resume.json"),
   `${JSON.stringify({ base: BASE, seuils: SEUILS, resultats: resume }, null, 2)}\n`,
 );
+
+/**
+ * Le tableau du README, réécrit depuis la mesure qu'on vient de prendre.
+ *
+ * Il était recopié à la main. Trois fois dans une seule session il s'est
+ * retrouvé périmé, parce que les notes bougent d'un à trois points à chaque
+ * exécution : la prose annonçait 92 quand le JSON versionné à côté disait 96.
+ * Un tableau que personne ne peut recouper est une déclaration, pas une preuve,
+ * et un tableau que la mesure contredit est pire.
+ *
+ * Ce qui produit les chiffres écrit donc aussi la phrase. Entre deux marqueurs
+ * plutôt que par génération du fichier entier : le reste du README est écrit à
+ * la main et doit le rester.
+ */
+function ecrireTableau(resultats) {
+  const CHEMIN = join(process.cwd(), "README.md");
+  const DEBUT = "<!-- lighthouse:debut -->";
+  const FIN = "<!-- lighthouse:fin -->";
+
+  let readme;
+  try {
+    readme = readFileSync(CHEMIN, "utf8");
+  } catch {
+    return;
+  }
+
+  const iDebut = readme.indexOf(DEBUT);
+  const iFin = readme.indexOf(FIN);
+  if (iDebut === -1 || iFin === -1 || iFin < iDebut) {
+    console.warn(`\n⚠️  Marqueurs ${DEBUT} / ${FIN} absents du README : tableau non écrit.`);
+    return;
+  }
+
+  // La virgule décimale, parce que le reste du document est en français.
+  const fr = (valeur) => String(valeur).replace(".", ",");
+
+  const lignes = resultats.map(
+    (r) =>
+      `| ${r.page} | ${r.performance} | ${r.accessibility} | ${r["best-practices"]} | ${r.seo} | ${fr(r.LCP)} | ${r.CLS} | ${r.TBT} |`,
+  );
+
+  const tableau = [
+    "",
+    "| Page | Perf. | Accessibilité | Bonnes pratiques | SEO | LCP | CLS | TBT |",
+    "|---|---|---|---|---|---|---|---|",
+    ...lignes,
+    "",
+    "<!-- Écrit par `pnpm audit:lh`. Ne pas modifier à la main : la prochaine",
+    "     mesure écrase ce bloc. La source est `docs/lighthouse/resume.json`. -->",
+    "",
+  ].join("\n");
+
+  writeFileSync(CHEMIN, readme.slice(0, iDebut + DEBUT.length) + tableau + readme.slice(iFin));
+  console.log("Tableau du README réécrit depuis cette mesure.");
+}
+
+ecrireTableau(resume);
 
 const rappel = Object.entries(SEUILS)
   .map(([categorie, seuil]) => `${categorie} ${seuil}`)

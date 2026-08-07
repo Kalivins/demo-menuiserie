@@ -16,7 +16,7 @@
       "écart": 0,
       "LCP": "3.2 s",
       "CLS": "0",
-      "TBT": "90 ms"
+      "TBT": "40 ms"
     },
     {
       "page": "chantiers",
@@ -24,10 +24,10 @@
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100,
-      "écart": 3,
+      "écart": 2,
       "LCP": "3.0 s",
       "CLS": "0",
-      "TBT": "60 ms"
+      "TBT": "50 ms"
     },
     {
       "page": "chantier-fiche",
@@ -35,10 +35,10 @@
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100,
-      "écart": 0,
+      "écart": 5,
       "LCP": "3.0 s",
       "CLS": "0",
-      "TBT": "80 ms"
+      "TBT": "40 ms"
     },
     {
       "page": "savoir-faire",
@@ -49,40 +49,40 @@
       "écart": 0,
       "LCP": "3.0 s",
       "CLS": "0",
-      "TBT": "90 ms"
+      "TBT": "70 ms"
     },
     {
       "page": "atelier",
+      "performance": 93,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "écart": 0,
+      "LCP": "3.2 s",
+      "CLS": "0",
+      "TBT": "30 ms"
+    },
+    {
+      "page": "contact",
       "performance": 95,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100,
-      "écart": 3,
-      "LCP": "2.8 s",
+      "écart": 1,
+      "LCP": "3.0 s",
       "CLS": "0",
-      "TBT": "70 ms"
-    },
-    {
-      "page": "contact",
-      "performance": 97,
-      "accessibility": 100,
-      "best-practices": 100,
-      "seo": 100,
-      "écart": 3,
-      "LCP": "2.4 s",
-      "CLS": "0",
-      "TBT": "100 ms"
+      "TBT": "60 ms"
     },
     {
       "page": "connexion",
-      "performance": 99,
+      "performance": 100,
       "accessibility": 98,
       "best-practices": 100,
       "seo": "50 *",
       "écart": 0,
       "LCP": "1.7 s",
       "CLS": "0",
-      "TBT": "80 ms"
+      "TBT": "60 ms"
     }
   ]
 }

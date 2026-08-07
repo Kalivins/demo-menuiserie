@@ -222,23 +222,34 @@ pnpm audit:lh                 # à pointer sur le conteneur, jamais sur next dev
 Les rapports sont écrits dans `docs/lighthouse/` et versionnés : une note que
 personne ne peut relire est une déclaration, pas une preuve.
 
+<!-- lighthouse:debut -->
 | Page | Perf. | Accessibilité | Bonnes pratiques | SEO | LCP | CLS | TBT |
 |---|---|---|---|---|---|---|---|
-| accueil | 93 | 100 | 100 | 100 | 3,2 s | 0 | 90 ms |
-| chantiers | 94 | 100 | 100 | 100 | 3,0 s | 0 | 60 ms |
-| fiche chantier | 94 | 100 | 100 | 100 | 3,0 s | 0 | 80 ms |
-| savoir-faire | 94 | 100 | 100 | 100 | 3,0 s | 0 | 90 ms |
-| atelier | 95 | 100 | 100 | 100 | 2,8 s | 0 | 70 ms |
-| contact | 97 | 100 | 100 | 100 | 2,4 s | 0 | 100 ms |
-| connexion | 99 | 98 | 100 | 50 * | 1,7 s | 0 | 80 ms |
+| accueil | 93 | 100 | 100 | 100 | 3,2 s | 0 | 40 ms |
+| chantiers | 94 | 100 | 100 | 100 | 3,0 s | 0 | 50 ms |
+| chantier-fiche | 94 | 100 | 100 | 100 | 3,0 s | 0 | 40 ms |
+| savoir-faire | 94 | 100 | 100 | 100 | 3,0 s | 0 | 70 ms |
+| atelier | 93 | 100 | 100 | 100 | 3,2 s | 0 | 30 ms |
+| contact | 95 | 100 | 100 | 100 | 3,0 s | 0 | 60 ms |
+| connexion | 100 | 98 | 100 | 50 * | 1,7 s | 0 | 60 ms |
 
-Ce tableau est recopié de `docs/lighthouse/resume.json`, qui est la mesure. La
-page mesurée s'appelle `connexion` et non `publier` : c'est celle que le script
-visite, `/publier` exigeant une session.
+<!-- Écrit par `pnpm audit:lh`. Ne pas modifier à la main : la prochaine
+     mesure écrase ce bloc. La source est `docs/lighthouse/resume.json`. -->
+<!-- lighthouse:fin -->
 
-⚠️ **Les notes bougent d'une exécution à l'autre**, de un à trois points, et la
-colonne « écart » du JSON le chiffre à chaque passage. Ce tableau vaut pour
-l'exécution qui a produit le JSON versionné à côté ; ce n'est pas une constante
+Ce tableau n'est pas écrit à la main : `pnpm audit:lh` le réécrit depuis la
+mesure qu'il vient de prendre. Il a été recopié trois fois, et périmé trois
+fois. Maintenant, ce qui produit les chiffres écrit aussi la phrase.
+
+La page mesurée s'appelle `connexion` et non `publier` : c'est celle que le
+script visite, `/publier` exigeant une session.
+
+⚠️ **Les notes bougent d'une exécution à l'autre.** La colonne « écart » du JSON
+chiffre l'amplitude entre le meilleur et le pire passage : le plus souvent zéro
+à trois points, cinq observés sur la fiche chantier, dont les métadonnées
+attendent une requête en base là où les autres pages sont statiques. Ce tableau
+vaut donc pour l'exécution qui a produit le JSON versionné à côté ; ce n'est pas
+une constante
 de la page. Le seuil, lui, est tenu à chaque fois, et c'est ce que la porte
 vérifie.
 

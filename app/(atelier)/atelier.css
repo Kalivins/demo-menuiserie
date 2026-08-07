@@ -136,6 +136,26 @@ body {
   @apply sr-only;
 }
 
+/**
+ * Le focus du champ caché, reporté sur le bouton qu'on voit.
+ *
+ * Garder le champ dans l'ordre de tabulation était juste. Ce qui manquait,
+ * c'est que l'anneau se dessinait alors sur un élément de 1 px, invisible :
+ * en tabulant, le quatrième arrêt de l'écran ne se voyait nulle part. Le
+ * bouton « Choisir des photos » restait éteint pendant qu'il avait le focus.
+ *
+ * WCAG 2.4.7 « Focus Visible », niveau AA : l'indicateur doit être
+ * perceptible, pas seulement présent. Trouvé en tabulant pour de bon, avec de
+ * vraies frappes : `element.focus()` n'aurait rien montré, `:focus-visible`
+ * ne s'appliquant qu'au clavier.
+ *
+ * Rien ne change à la souris ni au doigt, où le champ ne prend jamais le focus.
+ */
+.fichier-cache:focus-visible + label {
+  outline: 3px solid var(--color-bois);
+  outline-offset: 2px;
+}
+
 .grille-photos {
   @apply grid grid-cols-2 gap-3 sm:grid-cols-3;
 }

@@ -443,6 +443,25 @@ html[data-theme="light"] {
   transform: scale(1.04);
 }
 
+/**
+ * Au clavier, la carte dit enfin où l'on est.
+ *
+ * Le survol et le focus partageaient la même règle, et cette règle était un
+ * agrandissement de 4 %. À la souris c'est suffisant, puisqu'on sait déjà où
+ * l'on pointe. En tabulant dans une grille de photos, ça ne dit rien : les
+ * cartes défilent sans qu'aucune ne se désigne.
+ *
+ * WCAG 2.4.7 « Focus Visible », niveau AA. Le même anneau que les écrans de
+ * l'atelier, pour que le clavier réponde pareil d'un bout à l'autre du site.
+ *
+ * Trouvé en tabulant avec de vraies frappes. Une règle `:focus-visible` qui
+ * existe ne prouve pas un focus visible : celle-ci existait.
+ */
+.galerie__image:focus-visible {
+  outline: 3px solid #d6a75a;
+  outline-offset: 3px;
+}
+
 .galerie__corps {
   display: flex;
   flex: 1;

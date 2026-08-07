@@ -8,6 +8,7 @@ import { dateFr, poids } from "../lib/format.ts";
 import { REGLES, adresseDe, creerCompteur, regleDe } from "../lib/debit.ts";
 import { depuisLeDepot, depuisUnePhoto, resoudreImages } from "../lib/image-site.ts";
 import { verifierMotDePasse } from "../lib/mot-de-passe.ts";
+import { depouiller, remplir, type Origines } from "../lib/defauts-textes.ts";
 
 /**
  * Les tests des fonctions pures.
@@ -371,5 +372,89 @@ describe("la vérification d'un mot de passe", () => {
     assert.equal(await verifierMotDePasse({}, MOT_DE_PASSE), false);
     assert.equal(await verifierMotDePasse({ hash: "abcd", salt: SEL }, MOT_DE_PASSE), false);
     assert.equal(await verifierMotDePasse({ hash: condensat, salt: 12 }, MOT_DE_PASSE), false);
+  });
+});
+
+describe("le texte d'origine dans le champ", () => {
+  /**
+   * Les origines sont écrites ici, et non importées du contenu du site : le
+   * module qu'elles éprouvent les reçoit en paramètre, et un test qui suivrait
+   * le contenu réel passerait au vert le jour où quelqu'un vide `site.ts`.
+   */
+  const TEXTES_DORIGINE = {
+    accueilTitre: "Le bois massif, travaillé sur place",
+    telephone: "03 81 00 00 00",
+    contactIntro: "Le plus simple reste le téléphone.",
+  };
+  const METIERS_DORIGINE = [
+    { titre: "Escaliers", texte: "Limon central." },
+    { titre: "Portes et fenêtres", texte: "Bois massif." },
+  ];
+  const ORIGINES: Origines = {
+    textes: TEXTES_DORIGINE,
+    metiers: METIERS_DORIGINE,
+    paragraphes: [{ texte: "Premier" }, { texte: "Deuxième" }],
+  };
+  it("remplit un champ vide avec son origine", () => {
+    const rempli = remplir({ accueilTitre: "", telephone: null }, ORIGINES);
+    assert.equal(rempli.accueilTitre, TEXTES_DORIGINE.accueilTitre);
+    assert.equal(rempli.telephone, TEXTES_DORIGINE.telephone);
+  });
+
+  it("ne touche pas à ce que le client a écrit", () => {
+    const rempli = remplir({ accueilTitre: "Le bois brut" }, ORIGINES);
+    assert.equal(rempli.accueilTitre, "Le bois brut");
+  });
+
+  it("remplit une liste vide, et respecte une liste écrite", () => {
+    assert.equal(remplir({ metiers: [] }, ORIGINES).metiers.length, METIERS_DORIGINE.length);
+    assert.equal(remplir({ metiers: [{ titre: "Un seul" }] }, ORIGINES).metiers.length, 1);
+  });
+
+  it("repose à vide ce qui vaut son origine", () => {
+    // Sans ça, ouvrir l'écran puis enregistrer recopierait tout le contenu du
+    // dépôt en base, et le site cesserait de suivre ses propres textes.
+    const nettoye = depouiller({ accueilTitre: TEXTES_DORIGINE.accueilTitre }, ORIGINES);
+    assert.equal(nettoye.accueilTitre, null);
+  });
+
+  it("garde ce qui diffère, même d'un mot", () => {
+    const modifie = TEXTES_DORIGINE.accueilTitre.replace("massif", "brut");
+    assert.equal(depouiller({ accueilTitre: modifie }, ORIGINES).accueilTitre, modifie);
+  });
+
+  it("ignore les espaces de bord dans la comparaison", () => {
+    const avecEspaces = `  ${TEXTES_DORIGINE.contactIntro}  `;
+    assert.equal(depouiller({ contactIntro: avecEspaces }, ORIGINES).contactIntro, null);
+  });
+
+  it("repose une liste identique à vide, ligne par ligne", () => {
+    const identique = METIERS_DORIGINE.map((ligne) => ({ ...ligne, id: "peu importe" }));
+    // L'`id` que Payload ajoute à chaque ligne change à chaque enregistrement :
+    // le comparer ferait passer pour modifiée une liste qui ne l'est pas.
+    assert.deepEqual(depouiller({ metiers: identique }, ORIGINES).metiers, []);
+  });
+
+  it("garde une liste dont une seule ligne a changé", () => {
+    const modifiee = METIERS_DORIGINE.map((ligne, rang) =>
+      rang === 1 ? { ...ligne, titre: "Fenêtres" } : { ...ligne },
+    );
+    assert.equal(depouiller({ metiers: modifiee }, ORIGINES).metiers.length, METIERS_DORIGINE.length);
+  });
+
+  it("ne touche pas aux champs qui ne sont pas du texte d'origine", () => {
+    // Les images et le mode avancé passent par le même crochet.
+    const donnees = { modeAvance: true, imageOuverture: 12 };
+    assert.deepEqual(depouiller(donnees, ORIGINES), donnees);
+  });
+
+  it("fait un aller-retour stable", () => {
+    // Lire, puis enregistrer sans rien changer, doit rendre exactement l'état
+    // de départ : c'est ce qui garantit qu'un client qui ouvre l'écran et
+    // sauvegarde ne pollue pas la base.
+    const depart = { accueilTitre: null, metiers: [] };
+    const nettoye = depouiller(remplir(depart, ORIGINES), ORIGINES);
+    assert.equal(nettoye.accueilTitre, null);
+    assert.deepEqual(nettoye.metiers, []);
   });
 });

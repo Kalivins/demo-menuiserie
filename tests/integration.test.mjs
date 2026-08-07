@@ -682,3 +682,72 @@ describe("changer de mot de passe demande l'ancien", () => {
     assert.equal(avecAncien.status, 401);
   });
 });
+
+/**
+ * Le texte d'origine posé dans le champ, et la base qui reste propre.
+ *
+ * Ce bloc éprouve l'aller-retour complet contre la pile : l'écran s'ouvre sur
+ * une phrase modifiable, et enregistrer sans rien changer ne doit rien écrire.
+ * Sans le second, ouvrir l'écran puis sauvegarder recopierait tout le contenu
+ * du dépôt en base, et le site cesserait de suivre ses propres textes.
+ */
+describe("les textes s'ouvrent sur leur valeur d'origine", () => {
+  const ORIGINE = "Le bois massif, travaillé sur place";
+
+  after(async () => {
+    await connecte("/api/globals/textes", {
+      method: "POST",
+      body: JSON.stringify({ accueilTitre: "" }),
+    });
+  });
+
+  it("rend le texte d'origine comme valeur, pas comme indice", async () => {
+    const global = await enJson(await connecte("/api/globals/textes?depth=0"));
+    assert.equal(global.accueilTitre, ORIGINE);
+    // Les listes aussi : sans ça, corriger un métier demanderait de réécrire
+    // les quatre.
+    assert.ok(Array.isArray(global.metiers) && global.metiers.length > 0);
+  });
+
+  it("enregistrer sans rien changer ne change rien au site", async () => {
+    const global = await enJson(await connecte("/api/globals/textes?depth=0"));
+    const reponse = await connecte("/api/globals/textes", {
+      method: "POST",
+      body: JSON.stringify({
+        accueilTitre: global.accueilTitre,
+        metiers: global.metiers,
+      }),
+    });
+    assert.equal(reponse.status, 200);
+
+    const page = await (await fetch(`${BASE}/`)).text();
+    assert.ok(page.includes(ORIGINE), "l'accueil ne montre plus son titre d'origine");
+  });
+
+  it("garde un mot changé au milieu d'une phrase", async () => {
+    const modifie = ORIGINE.replace("massif", "brut");
+    await connecte("/api/globals/textes", {
+      method: "POST",
+      body: JSON.stringify({ accueilTitre: modifie }),
+    });
+
+    const relu = await enJson(await connecte("/api/globals/textes?depth=0"));
+    assert.equal(relu.accueilTitre, modifie);
+
+    const page = await (await fetch(`${BASE}/`)).text();
+    assert.ok(page.includes(modifie));
+  });
+
+  it("rétablit l'origine quand on vide le champ", async () => {
+    await connecte("/api/globals/textes", {
+      method: "POST",
+      body: JSON.stringify({ accueilTitre: "" }),
+    });
+
+    const relu = await enJson(await connecte("/api/globals/textes?depth=0"));
+    assert.equal(relu.accueilTitre, ORIGINE);
+
+    const page = await (await fetch(`${BASE}/`)).text();
+    assert.ok(page.includes(ORIGINE));
+  });
+});

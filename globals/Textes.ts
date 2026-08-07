@@ -2,6 +2,7 @@ import type { GlobalConfig } from "payload";
 
 import { champs, textes as libelles } from "../content/fr/admin";
 import { entreprise, site } from "../content/fr/site";
+import { depouiller, remplir, type Origines } from "../lib/defauts-textes";
 import { regenererLeSite } from "../lib/regenerer";
 
 /**
@@ -28,6 +29,31 @@ import { regenererLeSite } from "../lib/regenerer";
  * guide, et l'écran d'édition montre le texte d'origine sous chaque champ
  * laissé vide.
  */
+/**
+ * Ce que le dépôt écrit, champ par champ.
+ *
+ * Assemblé ici plutôt que dans `lib/defauts-textes.ts`, qui n'importe rien
+ * pour rester éprouvable sans base ni serveur.
+ */
+const ORIGINES: Origines = {
+  textes: {
+    telephone: entreprise.telephone,
+    courriel: entreprise.courriel,
+    adresse: entreprise.adresse,
+    horaires: entreprise.horaires,
+    accueilTitre: site.accueil.titre,
+    accueilIntro: site.accueil.intro,
+    savoirFaireIntro: site.savoirFaire.intro,
+    atelierIntro: site.atelier.intro,
+    contactIntro: site.contact.intro,
+  },
+  metiers: site.savoirFaire.metiers.map((metier) => ({
+    titre: metier.titre,
+    texte: metier.texte,
+  })),
+  paragraphes: site.atelier.paragraphes.map((texte) => ({ texte })),
+};
+
 export const Textes: GlobalConfig = {
   slug: "textes",
   label: libelles.label,
@@ -272,6 +298,27 @@ export const Textes: GlobalConfig = {
   ],
 
   hooks: {
+    /**
+     * L'aller-retour qui met le texte d'origine **dans** le champ.
+     *
+     * Il y était en indice, écrit en gris derrière un champ vide. La règle
+     * « vider rétablit l'origine » tenait, l'usage réel non : corriger un mot
+     * dans une phrase de trente demandait de retaper les trente.
+     *
+     * À la lecture, un champ vide reçoit son texte d'origine ; à l'écriture,
+     * une valeur identique à son origine repart à vide. La base ne stocke donc
+     * que ce que le client a vraiment changé, `content/fr/site.ts` reste le
+     * document de référence, et effacer un champ fait toujours revenir
+     * l'original.
+     *
+     * Les deux crochets sont indissociables. Sans `beforeChange`, ouvrir
+     * l'écran puis enregistrer recopierait tout le contenu du dépôt en base, et
+     * le site cesserait de suivre ses propres textes : c'est exactement le
+     * défaut qu'avait l'ancien espace client, sur ce même formulaire.
+     */
+    afterRead: [({ doc }) => remplir(doc, ORIGINES)],
+    beforeChange: [({ data }) => depouiller(data, ORIGINES)],
+
     // Un texte modifié touche toutes les pages, pas seulement une fiche.
     afterChange: [() => regenererLeSite()],
   },

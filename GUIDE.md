@@ -286,9 +286,11 @@ la livraison. C'est écrit sous chaque champ vide, et c'est aussi la façon
 d'annuler : effacez ce que vous avez écrit, enregistrez, et le texte de départ
 revient. Vous ne pouvez donc pas vider votre site par erreur.
 
-Le texte d'origine est écrit en gris clair dans chaque champ vide, et sous le
-champ vous lisez **à quel endroit du site** il s'affiche. Vous savez donc ce
-que vous remplacez avant de l'avoir remplacé.
+Chaque champ s'ouvre sur le texte que le site affiche aujourd'hui. Vous pouvez
+donc corriger un mot au milieu d'une phrase sans avoir à la réécrire en entier.
+Sous le champ, vous lisez **à quel endroit du site** ce texte s'affiche.
+
+Et si vous effacez tout le contenu d'un champ, le texte de départ revient.
 
 Le site est à jour dès que vous enregistrez.
 

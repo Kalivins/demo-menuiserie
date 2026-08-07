@@ -7,6 +7,9 @@
  * copies divergent le jour où l'une est corrigée.
  */
 export const champs = {
+  /** En tête du menu, parce que le petit logo du fil d'Ariane n'est pas un bouton. */
+  tableauDeBord: "Tableau de bord",
+
   groupes: {
     atelier: "Atelier",
     reglages: "Réglages",
@@ -241,10 +244,11 @@ export const textes = {
    *
    * L'écran montrait des champs vides, sans le texte d'origine et sans dire à
    * quel endroit du site chacun correspond. On y arrivait donc sans savoir ni
-   * ce qu'on allait remplacer, ni où. Deux réponses, et elles sont
-   * complémentaires : le texte d'origine devient l'indice grisé du champ, et
-   * ces phrases-ci disent l'endroit. L'indice disparaît quand on écrit,
-   * l'endroit reste.
+   * ce qu'on allait remplacer, ni où.
+   *
+   * Le premier point est réglé ailleurs, par les crochets du global : le champ
+   * s'ouvre sur sa phrase, modifiable. Ces phrases-ci répondent au second, et
+   * elles restent visibles quand on écrit, contrairement à une valeur.
    */
   emplacements: {
     telephone: "Pied de page, page Contact, et bouton d'appel du téléphone.",
@@ -265,10 +269,9 @@ export const textes = {
   /**
    * Ce qu'affiche le site quand la liste est laissée vide.
    *
-   * Un champ de texte montre son origine en indice grisé. Une liste, non :
-   * tant qu'aucune ligne n'existe, il n'y a aucun champ où la montrer. La
-   * phrase la nomme donc, sinon vider la liste revient à parier sur ce qui
-   * reviendra.
+   * Une liste s'ouvre sur ses lignes d'origine, comme un champ de texte sur sa
+   * phrase. La phrase reste utile pour le cas inverse : une liste qu'on a
+   * vidée n'a plus rien à montrer, et il faut bien dire ce qui reviendra.
    */
   origines: {
     metiers: (noms: readonly string[]) =>

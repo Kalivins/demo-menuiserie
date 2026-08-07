@@ -587,3 +587,89 @@ html[data-theme="light"] {
 .compte__sorties {
   margin-top: 2rem;
 }
+
+/* ── Le retour au tableau de bord ───────────────────────────────────────────
+ *
+ * En tête du menu. Le seul chemin de retour était le petit logo du fil
+ * d'Ariane, qui ne ressemble pas à un bouton.
+ */
+
+.lien-tableau {
+  display: block;
+  margin-bottom: 1.4rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid #362d26;
+  color: #d6a75a;
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+.lien-tableau:hover,
+.lien-tableau:focus-visible {
+  color: #e0b46e;
+}
+
+/* ── L'habillage des formulaires du back-office ─────────────────────────────
+ *
+ * Payload pose ses champs dans une page qui prend toute la largeur : sur un
+ * écran de 1280 px, une ligne de texte s'étirait sur 1200 px, ce qui est trois
+ * fois la mesure lisible et fait perdre le début de la phrase en arrivant à sa
+ * fin. Les onglets, eux, flottaient sans rien qui les rattache au contenu.
+ *
+ * Rien ici ne réécrit la structure de Payload : une largeur maximale, un
+ * cadre, et l'accent laiton là où il indique déjà quelque chose. C'est la
+ * limite qu'on s'est fixée, et elle survit à ses montées de version.
+ */
+
+.collection-edit .document-fields__edit {
+  max-width: 54rem;
+}
+
+.collection-edit .tabs-field__tabs-wrap {
+  border-bottom: 1px solid #362d26;
+}
+
+.collection-edit .tabs-field__tab-button {
+  padding-bottom: 0.7rem;
+  color: #b3a596;
+}
+
+.collection-edit .tabs-field__tab-button:hover {
+  color: #f4ede3;
+}
+
+.collection-edit .tabs-field__tab-button--active {
+  box-shadow: inset 0 -2px 0 #d6a75a;
+  color: #f4ede3;
+}
+
+/* Le contenu d'un onglet devient un panneau, comme les blocs de l'écran de
+   compte : c'est ce qui donne un bord à l'ensemble et sépare deux champs
+   voisins d'un simple espace vertical. */
+.collection-edit .tabs-field__content-wrap {
+  margin-top: 1.5rem;
+  padding: 1.75rem;
+  border: 1px solid #362d26;
+  background-color: #1c1713;
+}
+
+.collection-edit .field-label {
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+}
+
+.collection-edit .field-description {
+  color: #8a7d6f;
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+/* Les lignes d'une liste (les métiers, les paragraphes) prennent le même
+   cadre, un ton plus bas, pour qu'on voie où commence et finit une ligne. */
+.collection-edit .array-field__draggable-rows > * {
+  border-color: #362d26;
+}
+
+.collection-edit .collapsible__content {
+  background-color: #14100d;
+}

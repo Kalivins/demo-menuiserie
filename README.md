@@ -492,8 +492,50 @@ fondée, qu'il n'existait pas de page d'édition complète. Elle existait, elle
 | **« Voir la page » disparaît sur un chantier masqué** | Sa page publique répondrait 404, et un lien qui mène à une erreur est pire que pas de lien |
 | **La liste devient des cartes sous 60 rem** | Photo à gauche, titre et commune empilés, actions dessous. Mesuré à 390 px : plus de défilement latéral |
 | **La médiathèque devient une grille** | Voir ci-dessous |
-| **Les textes montrent leur valeur d'origine** | Chaque champ vide porte en indice grisé ce que le site affiche aujourd'hui, et sous lui une phrase qui dit **où** ce texte apparaît |
+| **Les textes s'ouvrent sur leur valeur d'origine** | Le champ porte la phrase livrée, modifiable, et sous lui une phrase qui dit **où** ce texte apparaît |
+| **Un retour au tableau de bord dans le menu** | Payload n'en propose aucun : le seul chemin était le petit logo du fil d'Ariane, qui ne ressemble pas à un bouton |
+| **Les formulaires tiennent dans une mesure lisible** | Une ligne de texte s'étirait sur 1200 px, soit trois fois la mesure lisible. Le contenu d'un onglet devient un panneau, comme les blocs de l'écran de compte |
 | **Les images des pages deviennent modifiables** | Derrière un mode avancé. Voir ci-dessous |
+
+#### Le texte d'origine dans le champ, et la base qui reste propre
+
+Les valeurs livrées étaient posées en **indice** : le champ était vide, et le
+texte d'origine apparaissait en gris tant qu'on n'écrivait rien. La règle
+« vider rétablit l'origine » était sauve, et l'usage réel ne l'était pas :
+corriger un mot dans une phrase de trente demandait de retaper les trente.
+
+Les deux tiennent ensemble avec un aller-retour symétrique, porté par deux
+crochets du global :
+
+- **à la lecture**, un champ vide est rempli avec son texte d'origine, donc le
+  formulaire s'ouvre sur une phrase modifiable ;
+- **à l'écriture**, une valeur identique à son origine est reposée à vide, donc
+  la base ne stocke que ce que le client a vraiment changé.
+
+Les deux sont indissociables. Sans le second, ouvrir l'écran puis enregistrer
+recopierait tout le contenu du dépôt en base, et le site cesserait de suivre ses
+propres textes : **c'est exactement le défaut qu'avait l'ancien espace client**,
+sur ce même formulaire, et c'est lui qui a justifié sa suppression.
+
+Éprouvé sur la pile, puis dans la base directement :
+
+```
+1. lecture              accueilTitre = « Le bois massif, travaillé sur place »
+                        metiers = 4 lignes
+2. enregistrer tel quel 200
+   en base              accueil_titre vide · 0 ligne dans textes_metiers
+3. un mot changé        « Le bois brut, travaillé sur place », visible sur le site
+4. champ vidé           l'origine revient, sur l'écran comme sur le site
+```
+
+La comparaison ignore les espaces de bord et l'`id` que Payload ajoute à chaque
+ligne de liste : sans ça, une liste que personne n'a touchée serait vue comme
+modifiée à chaque enregistrement.
+
+`lib/defauts-textes.ts` n'importe rien, comme `lib/fusion-textes.ts` et pour la
+même raison : les origines arrivent en paramètre, et l'aller-retour s'éprouve
+sans base, sans Next et sans Payload. Dix tests unitaires le tiennent, quatre
+tests d'intégration le vérifient contre la pile.
 
 #### La médiathèque
 

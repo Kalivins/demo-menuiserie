@@ -42,6 +42,13 @@ export default buildConfig({
       beforeDashboard: ["/components/admin/Accueil#Accueil"],
 
       /**
+       * Payload ne propose aucun retour au tableau de bord depuis ses écrans :
+       * le seul chemin est le petit logo posé à côté du fil d'Ariane, qui ne
+       * ressemble pas à un bouton. Le menu en porte un, en tête.
+       */
+      beforeNavLinks: ["/components/admin/LienTableauDeBord#LienTableauDeBord"],
+
+      /**
        * L'écran de compte est remplacé.
        *
        * Celui de Payload change le mot de passe sans demander l'ancien, ce qui

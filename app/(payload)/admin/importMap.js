@@ -6,6 +6,7 @@ import { GaleriePhotos as GaleriePhotos_3ac0efa341b14a5f3f378cfa73726c7f } from 
 import { Icone as Icone_cc2e9e8e295ea9110b3fb53fc9b72ee0 } from '../../../components/admin/Marque'
 import { Marque as Marque_cc2e9e8e295ea9110b3fb53fc9b72ee0 } from '../../../components/admin/Marque'
 import { Accueil as Accueil_3e301ae34a54d35efb72f1840f1a18f5 } from '../../../components/admin/Accueil'
+import { LienTableauDeBord as LienTableauDeBord_ecd76dd3580071ef49341c02f62ab6dc } from '../../../components/admin/LienTableauDeBord'
 import { default as default_afd3702da0b81d55fb6d65ec78019c67 } from '../../../components/admin/Compte'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
@@ -19,6 +20,7 @@ export const importMap = {
   "/components/admin/Marque#Icone": Icone_cc2e9e8e295ea9110b3fb53fc9b72ee0,
   "/components/admin/Marque#Marque": Marque_cc2e9e8e295ea9110b3fb53fc9b72ee0,
   "/components/admin/Accueil#Accueil": Accueil_3e301ae34a54d35efb72f1840f1a18f5,
+  "/components/admin/LienTableauDeBord#LienTableauDeBord": LienTableauDeBord_ecd76dd3580071ef49341c02f62ab6dc,
   "/components/admin/Compte#default": default_afd3702da0b81d55fb6d65ec78019c67,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

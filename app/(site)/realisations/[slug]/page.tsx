@@ -148,7 +148,22 @@ export default async function FicheChantier({ params }: Props) {
               <img
                 src={photo.url}
                 srcSet={photo.srcset}
-                sizes="(min-width: 1024px) 70rem, 100vw"
+                /**
+                 * Deux mises en page, donc deux `sizes`, et les deux sont
+                 * mesurés.
+                 *
+                 * Les photos alternent pleine largeur et retrait à quatre
+                 * cinquièmes. Un seul `sizes` de 70 rem couvrait les deux : il
+                 * annonçait 1120 px là où le cadre en retrait en fait 730 sur
+                 * un écran de 1024, ce qui faisait choisir la dérivée de
+                 * 1600 px, soit 170 Ko pour afficher 730. Sous 1024 px, il
+                 * annonçait aussi `100vw` en oubliant les 40 px de marge.
+                 */
+                sizes={
+                  rang % 2 === 0
+                    ? "(min-width: 1024px) 92vw, calc(100vw - 2.5rem)"
+                    : "(min-width: 1024px) 74vw, calc(100vw - 2.5rem)"
+                }
                 width={photo.largeur || undefined}
                 height={photo.hauteur || undefined}
                 alt={site.realisations.photoAlt(

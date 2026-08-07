@@ -206,21 +206,21 @@ export const site = {
   images: {
     ouverture: {
       base: "/images/ouverture",
-      largeurs: [640, 960, 1280, 2400],
+      largeurs: [640, 800, 960, 1280, 1600, 2400],
       largeur: 2400,
       hauteur: 1350,
       alt: "Un rabot posé sur un établi, au milieu de copeaux de bois clair.",
     },
     atelierMains: {
       base: "/images/atelier-mains",
-      largeurs: [640, 960, 1280],
-      largeur: 1280,
-      hauteur: 960,
+      largeurs: [640, 800, 960, 1280, 1600],
+      largeur: 1600,
+      hauteur: 1200,
       alt: "Les mains d'un menuisier guidant une pièce de bois sur un établi.",
     },
     atelierEtabli: {
       base: "/images/atelier-etabli",
-      largeurs: [640, 960, 1280],
+      largeurs: [640, 800, 960, 1280],
       largeur: 1280,
       hauteur: 1600,
       alt: "Un compagnon assemblant un cadre de bois dans l'atelier.",

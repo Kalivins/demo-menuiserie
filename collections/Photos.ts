@@ -80,7 +80,7 @@ export const Photos: CollectionConfig = {
     },
 
     /**
-     * Trois tailles, servies en `srcset`.
+     * Quatre tailles, servies en `srcset`.
      *
      * Un téléphone qui affiche une vignette de 160 px ne télécharge pas
      * l'image de 1600. C'est la moitié du poids d'une page de réalisations.
@@ -104,6 +104,32 @@ export const Photos: CollectionConfig = {
         fit: "cover",
         position: "centre",
         formatOptions: { format: "webp", options: { quality: 66 } },
+      },
+      /**
+       * 800 px, le palier qui manquait, et il vient d'une mesure.
+       *
+       * Les cadres ont été relevés dans un navigateur : une carte de chantier
+       * occupe 350 px sur un téléphone de 390. À densité 2 il lui faut donc
+       * 700 px, à densité 1,75 il lui en faut 651. Sans ce palier, ces deux
+       * appareils, qui sont le gros du parc, prenaient la dérivée de 960 et
+       * téléchargeaient un tiers de pixels de trop sur chaque carte. Sur
+       * l'accueil, qui en montre trois, l'audit comptait 99 Ko de trop.
+       *
+       * Il ne remplace pas celle de 960, il s'intercale : à densité 2 sur une
+       * tablette, le besoin monte vers 860, et sans le palier de 960 le saut
+       * suivant serait 1600, c'est-à-dire le triple du poids.
+       *
+       * ⚠️ Les photos envoyées **avant** ce palier ne l'ont pas. Elles ne
+       * l'auront jamais : Payload fabrique ses dérivées à l'envoi. Le `srcset`
+       * les saute proprement, et ces photos continuent d'être servies en 960.
+       * Sur cette démonstration, le jeu d'exemple est refait au premier
+       * démarrage d'un volume neuf.
+       */
+      {
+        name: "intermediaire",
+        width: 800,
+        withoutEnlargement: true,
+        formatOptions: { format: "webp", options: { quality: 68 } },
       },
       {
         name: "moyenne",

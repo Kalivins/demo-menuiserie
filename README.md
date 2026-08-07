@@ -158,7 +158,7 @@ déjà envoyées font partie du brouillon, donc rien n'est réenvoyé au retour.
 | **Pas d'éditeur de texte riche** | La description fait deux lignes et se saisit au pouce. `@payloadcms/richtext-lexical` n'est donc pas installé, ce qui retire une centaine de mégaoctets de l'image | Pas de mise en forme dans les descriptions. Un saut de ligne, c'est tout |
 | **PostgreSQL** | Les relations entre un chantier et ses photos sont des relations, et l'unicité d'une adresse de page est une contrainte que la base sait tenir | Un conteneur et environ 200 Mo de mémoire, pour un volume de données qui tiendrait dans un fichier |
 | **Migrations importées, pas lues sur le disque** | C'est ce qui fait exister le schéma en production. Voir la section suivante, c'est le piège principal de ce dépôt | Après toute modification d'une collection : `pnpm payload migrate:create` avant de reconstruire, sinon le démarrage suivant échoue sur une colonne absente |
-| **`<img>` avec `srcset`, pas `next/image`** | sharp fabrique trois tailles à la publication, une fois. Le navigateur choisit, et un téléphone qui affiche une vignette de 160 px télécharge 18 ko au lieu de 103 | Pas de recadrage à la volée. Les tailles sont décidées dans la collection, et les changer demande de réenvoyer les photos |
+| **`<img>` avec `srcset`, pas `next/image`** | sharp fabrique quatre tailles à la publication, une fois. Le navigateur choisit, et un téléphone qui affiche une vignette de 160 px télécharge 18 ko au lieu de 103 | Pas de recadrage à la volée. Les tailles sont décidées dans la collection, et les changer demande de réenvoyer les photos |
 | **Les pages publiques sont rendues à la demande** | L'image se construit sans base de données. Une page pré-rendue à la construction le serait sur une base vide, et le premier visiteur d'une installation neuve verrait un site sans chantiers | Un rendu HTML par requête. La requête SQL, elle, est en cache et n'est refaite qu'après une publication |
 | **Aucun texte alternatif saisi** | Il est composé à l'affichage : « Escalier en chêne, Pontarlier, photo 2 sur 4 ». Demander cinq descriptions d'images à quelqu'un qui pose une fenêtre ferait passer le formulaire de trois champs à huit | Un lecteur d'écran apprend de quel chantier il s'agit, pas ce que la photo montre. C'est moins bien qu'une description écrite, et mieux qu'un champ vide, qui est le résultat réel de l'autre solution |
 | **Session de trente jours** | Le réglage par défaut est de deux heures, ce qui convient à quelqu'un assis devant un écran. À deux heures, chaque publication commence par un mot de passe qu'on ne retrouve pas, sur un chantier, avec des gants | Un téléphone déverrouillé qui traîne peut publier. Le pire cas est une photo de trop sur le site, retirable en deux gestes. Aucune donnée client ne vit ici |
@@ -268,26 +268,59 @@ lecture échoue, et il n'a pas fait disparaître l'écart. Non résolu.
    elles, en avaient un depuis le début, fabriqué par Payload.
 4. **270 Ko rechargés à chaque visite**, faute d'en-tête de cache sur la route
    de fichiers de Payload et sur `public/`.
-5. **Un palier de largeur manquant.** Les images du site sortaient en 640,
-   1280 et 2400 px. Un téléphone de 390 px à densité double en demande environ
-   682 : trop pour la variante 640, donc il prenait celle de 1280 et
-   téléchargeait près du double des pixels qu'il affichait. Un palier à
-   **960 px** l'a réglé, et il se mesure : sur la page de l'atelier, qui porte
-   deux de ces images, le téléphone télécharge **116 Ko au lieu de 172**. La
-   note de la page passe de 92 à 93 avec un écart nul entre les trois
-   passages, et le plus grand rendu de contenu de 3,4 s à 3,2 s.
+5. **Deux échelles de largeurs trouées, et des `sizes` qui mentaient.** Le
+   plus gros gisement de la fin, et il s'est réglé en mesurant plutôt qu'en
+   estimant.
 
-   Les trois images du site ont donc été **régénérées depuis leurs originaux**,
-   retéléchargés depuis Wikimedia Commons à partir des liens de
-   [`exemple/PHOTOS.md`](exemple/PHOTOS.md), et repassées dans la même chaîne :
-   même étalonnage, même vignetage. Les écarts de poids sur les tailles
-   existantes tiennent en quelques pour cent. Le script saute désormais les
-   sources absentes au lieu de s'arrêter, puisque régénérer les seules images
-   du site ne doit pas obliger à retrouver les onze photos de chantier.
+   **Les cadres ont été relevés dans un navigateur**, à neuf largeurs d'écran,
+   image par image. Ils démentaient les `sizes` déclarés : sur un téléphone,
+   une image occupe la largeur moins les 40 px de marge de la page, pas
+   `100vw` ; sur la page de l'atelier au-delà de 1024 px, elle tient dans 37 à
+   41 % de l'écran, jamais dans les 34 rem annoncés ; sur la fiche d'un
+   chantier, les photos alternent pleine largeur et retrait à quatre
+   cinquièmes, et un `sizes` unique de 70 rem couvrait les deux. Un `sizes`
+   trop large fait choisir au navigateur une variante plus lourde que
+   nécessaire, en silence, et aucun test ne le voit.
 
-   Lighthouse en propose encore 98 Ko, qui demanderaient de servir exactement
-   la taille affichée. C'est le rendement décroissant : la page est à 93 avec
-   un écart nul.
+   **Les échelles manquaient d'un barreau**, au même endroit et pour les deux
+   familles d'images. Les besoins réels se groupent autour de 650-800 px, parce
+   qu'un cadre de 350 à 372 px sur un téléphone de densité 1,75 à 2 en demande
+   651 à 700. Sans palier intermédiaire, ces appareils prenaient la variante de
+   960 et téléchargeaient un tiers de pixels de trop. Un palier de **800 px** a
+   donc été ajouté des deux côtés : dans `preparer-photos.mjs` pour les images
+   du site, et dans les `imageSizes` de la collection Photos pour les photos de
+   chantier.
+
+   | Mesuré sur téléphone | Avant | Après |
+   |---|---|---|
+   | Page atelier | 172 ko | **92 ko** |
+   | Accueil | 204 ko | **158 ko** |
+   | Fiche chantier, photo en retrait à 1024 px | 170 ko | **62 ko** |
+
+   La page de l'atelier passe de 92 à **96**, avec un plus grand rendu de
+   contenu à 2,8 s au lieu de 3,4.
+
+   ⚠️ **Ajouter une dérivée ne touche pas les photos déjà envoyées.** Payload
+   les fabrique à l'envoi, et il ne revient jamais en arrière. Le `srcset` saute
+   proprement ce qui n'existe pas : une photo antérieure au palier garde ses
+   trois tailles et reste servie correctement. Vérifié dans cet ordre, avant de
+   refaire le jeu d'exemple : la migration appliquée, les onze photos déjà en
+   base continuaient de sortir un `srcset` valide à trois entrées. C'est le cas
+   d'un client dont le site tourne depuis six mois.
+
+   **La qualité, en revanche, n'était pas un levier, et c'est mesuré.** De 64 à
+   74, `atelier-etabli` en 960 px passe de 76 à 86 Ko : dix points de qualité
+   pour dix pour cent de poids, sur une scène pleine de textures. Descendre à
+   70 aurait rapporté 4 Ko et abîmé la plus grande image de la page. Le levier
+   était la largeur servie, pas la compression.
+
+   **Ce qui reste, et pourquoi on s'arrête.** Lighthouse propose encore 14 à
+   45 Ko selon la page. C'est la distance entre un barreau de l'échelle et le
+   besoin exact de l'appareil, et elle ne se referme qu'en ajoutant des
+   barreaux. Chacun coûte un fichier de plus par photo sur un volume sauvegardé
+   toutes les nuits, pour un gain qui ne concerne qu'une densité d'écran à la
+   fois. Cinq dérivées par photo commencent à peser plus que ce qu'elles font
+   gagner.
 
 #### Vérifier un mot de passe sans verrouiller le compte
 
@@ -355,13 +388,13 @@ page. Ce que ça coûte : six minutes au lieu de deux.
 
 | Page | Performance | Écart | LCP | CLS | TBT |
 |---|---|---|---|---|---|
-| accueil | 94 | 11 | 3,0 s | 0 | 60 ms |
-| chantiers | 94 | 0 | 3,0 s | 0 | 80 ms |
-| chantier-fiche | 94 | 3 | 3,0 s | 0 | 60 ms |
-| savoir-faire | 97 | 3 | 2,4 s | 0 | 100 ms |
-| atelier | 93 | 0 | 3,2 s | 0 | 60 ms |
-| contact | 93 | 1 | 3,0 s | 0 | 110 ms |
-| connexion | 99 | 0 | 1,7 s | 0 | 110 ms |
+| accueil | 93 | 2 | 3,0 s | 0 | 120 ms |
+| chantiers | 92 | 3 | 3,3 s | 0 | 90 ms |
+| chantier-fiche | 94 | 2 | 3,0 s | 0 | 70 ms |
+| savoir-faire | 95 | 1 | 2,9 s | 0 | 90 ms |
+| atelier | **96** | 0 | 2,8 s | 0 | 40 ms |
+| contact | 94 | 2 | 3,0 s | 0 | 70 ms |
+| connexion | 99 | 0 | 1,7 s | 0 | 80 ms |
 
 Accessibilité, bonnes pratiques et référencement sortent à **100 partout**, et
 le CLS à **0** sur les sept pages.

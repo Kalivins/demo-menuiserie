@@ -64,7 +64,15 @@ function versSrcset(photo: PhotoBrute): string {
    * au-dessus de 1600. Le fichier reste sur le disque, il sert d'archive et de
    * source aux dérivées, et il ne part plus sur le réseau.
    */
-  return ["apercu", "moyenne", "grande"]
+  /**
+   * L'ordre compte, et l'absence d'une taille aussi.
+   *
+   * Le filtre laisse passer ce qui existe : une photo envoyée avant l'ajout
+   * du palier de 800 px n'en a pas, son `srcset` en compte trois au lieu de
+   * quatre, et elle reste servie correctement. C'est ce qui permet d'ajouter
+   * une dérivée sans retoucher les photos déjà en ligne chez un client.
+   */
+  return ["apercu", "intermediaire", "moyenne", "grande"]
     .map((nom) => tailles[nom])
     .filter((taille): taille is TailleBrute => Boolean(taille?.url && taille.width))
     .map((taille) => `${taille.url} ${taille.width}w`)

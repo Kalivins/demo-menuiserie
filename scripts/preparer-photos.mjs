@@ -139,7 +139,16 @@ const duSite = [
 await mkdir(SORTIE_CHANTIERS, { recursive: true });
 await mkdir(SORTIE_SITE, { recursive: true });
 
-const { access } = await import("node:fs/promises");
+const { access, stat } = await import("node:fs/promises");
+
+/**
+ * Le poids se lit sur le disque, et non dans les métadonnées de sharp.
+ *
+ * `sharp(fichier).metadata().size` n'est pas renseigné pour une sortie WebP :
+ * le script annonçait « 0 ko » sur chaque ligne, ce qui rend muet le seul
+ * retour utile de cette commande.
+ */
+const poidsFichier = async (chemin) => Math.round((await stat(chemin)).size / 1024);
 const presente = async (nom) => {
   try {
     await access(path.join(sources, nom));
@@ -181,15 +190,24 @@ for (const [source, nom] of chantiers) {
  * l'envoi ; les images du site, elles, ne passent pas par Payload et n'avaient
  * rien.
  *
- * **Le palier de 960 est arrivé après coup, et Lighthouse l'a chiffré.** Sans
- * lui, un téléphone de 390 px à densité double demande environ 682 px de
- * large : trop pour la variante 640, donc il prend celle de 1280 et
- * télécharge près du double des pixels qu'il affichera. L'audit comptait
- * **156 Ko de trop** sur la page de l'atelier, qui en porte deux. Un palier
- * intermédiaire coûte trois fichiers de plus sur le disque et les rend au
- * premier visiteur venu.
+ * **Les paliers intermédiaires viennent d'une mesure, pas d'une intuition.**
+ * Les cadres réels ont été relevés à neuf largeurs d'écran, dans un navigateur
+ * : sur un téléphone, une image de la page atelier occupe `100vw` moins les
+ * 40 px de marge, soit 372 px sur l'appareil que simule Lighthouse. À densité
+ * 1,75 il lui faut donc 651 px, et à densité 2, 700 px. Les besoins réels se
+ * groupent autour de 650-800 et de 1050-1170, d'où 800 et 1280.
+ *
+ * Sans le palier de 800, ces téléphones prenaient la variante de 960 et
+ * téléchargeaient un tiers de pixels de trop. Un palier coûte un fichier de
+ * plus par image sur le disque, et il se rend au premier visiteur venu.
+ *
+ * ⚠️ **La qualité, elle, n'est pas un levier ici, et c'est mesuré.** De 64 à
+ * 74, `atelier-etabli` en 960 px passe de 76 à 86 Ko : dix points de qualité
+ * pour dix pour cent de poids, sur une scène d'atelier pleine de textures.
+ * Descendre à 70 aurait rapporté 4 Ko et abîmé la seule grande image de la
+ * page. Le levier est la largeur servie, pas la compression.
  */
-const LARGEURS_SITE = [640, 960, 1280, 2400];
+const LARGEURS_SITE = [640, 800, 960, 1280, 1600, 2400];
 
 for (const [source, nom, taille] of duSite) {
   if (!(await presente(source))) {
@@ -209,8 +227,7 @@ for (const [source, nom, taille] of duSite) {
       hauteur: Math.round(largeur * rapport),
       webp: true,
     });
-    const { size } = await sharp(destination).metadata();
-    rendus.push(`${largeur}px ${Math.round((size ?? 0) / 1024)} ko`);
+    rendus.push(`${largeur}px ${await poidsFichier(destination)} ko`);
   }
 
   process.stdout.write(`site      ${nom.padEnd(16)} ${rendus.join("  ")}\n`);

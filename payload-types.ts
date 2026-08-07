@@ -186,6 +186,14 @@ export interface Photo {
       filesize?: number | null;
       filename?: string | null;
     };
+    intermediaire?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
     moyenne?: {
       url?: string | null;
       width?: number | null;
@@ -344,6 +352,16 @@ export interface PhotosSelect<T extends boolean = true> {
     | T
     | {
         apercu?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        intermediaire?:
           | T
           | {
               url?: T;

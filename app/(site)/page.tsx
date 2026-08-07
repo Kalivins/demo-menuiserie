@@ -168,9 +168,12 @@ export default async function Accueil() {
           </div>
 
           <div className="order-1 lg:order-2">
+            {/* Cadre mesuré, comme sur la page atelier : la marge de la page
+                n'est pas rien, et la colonne fait 40 % de l'écran au-delà de
+                1024 px. */}
             <ImageSite
               source={textes.images.atelierMains}
-              sizes="(min-width: 1024px) 40rem, 100vw"
+              sizes={"(min-width: 1024px) 42vw, (min-width: 640px) calc(100vw - 4rem), calc(100vw - 2.5rem)"}
               className="w-full bg-ombre object-cover"
             />
           </div>

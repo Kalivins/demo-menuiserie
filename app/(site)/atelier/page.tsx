@@ -48,6 +48,15 @@ export default async function Atelier() {
 
         <div>
           {/**
+           * Le `sizes` est mesuré, pas estimé.
+           *
+           * Il annonçait `100vw` sous 1024 px et `34rem` au-dessus. Les cadres
+           * relevés dans un navigateur à neuf largeurs disent autre chose : sur
+           * un téléphone l'image occupe la largeur moins les 40 px de marge, et
+           * au-delà de 1024 px elle tient dans 37 à 41 % de l'écran, jamais
+           * dans 544. Un `sizes` trop large fait choisir au navigateur une
+           * variante plus lourde que nécessaire, en silence.
+           *
            * Pas de `prioritaire` ici, et c'est une correction.
            *
            * Cette image commence à **1245 px du haut** sur un écran de
@@ -64,12 +73,12 @@ export default async function Atelier() {
            */}
           <ImageSite
             source={textes.images.atelierEtabli}
-            sizes="(min-width: 1024px) 34rem, 100vw"
+            sizes="(min-width: 1024px) 42vw, (min-width: 640px) calc(100vw - 4rem), calc(100vw - 2.5rem)"
             className="w-full bg-ombre object-cover"
           />
           <ImageSite
             source={textes.images.atelierMains}
-            sizes="(min-width: 1024px) 34rem, 100vw"
+            sizes="(min-width: 1024px) 42vw, (min-width: 640px) calc(100vw - 4rem), calc(100vw - 2.5rem)"
             className="mt-6 w-full bg-ombre object-cover"
           />
         </div>

@@ -9,25 +9,25 @@
   "resultats": [
     {
       "page": "accueil",
-      "performance": 94,
+      "performance": 93,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100,
-      "écart": 11,
+      "écart": 2,
       "LCP": "3.0 s",
       "CLS": "0",
-      "TBT": "60 ms"
+      "TBT": "120 ms"
     },
     {
       "page": "chantiers",
-      "performance": 94,
+      "performance": 92,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100,
-      "écart": 0,
-      "LCP": "3.0 s",
+      "écart": 3,
+      "LCP": "3.3 s",
       "CLS": "0",
-      "TBT": "80 ms"
+      "TBT": "90 ms"
     },
     {
       "page": "chantier-fiche",
@@ -35,43 +35,43 @@
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100,
-      "écart": 3,
+      "écart": 2,
       "LCP": "3.0 s",
       "CLS": "0",
-      "TBT": "60 ms"
+      "TBT": "70 ms"
     },
     {
       "page": "savoir-faire",
-      "performance": 97,
-      "accessibility": 100,
-      "best-practices": 100,
-      "seo": 100,
-      "écart": 3,
-      "LCP": "2.4 s",
-      "CLS": "0",
-      "TBT": "100 ms"
-    },
-    {
-      "page": "atelier",
-      "performance": 93,
-      "accessibility": 100,
-      "best-practices": 100,
-      "seo": 100,
-      "écart": 0,
-      "LCP": "3.2 s",
-      "CLS": "0",
-      "TBT": "60 ms"
-    },
-    {
-      "page": "contact",
-      "performance": 93,
+      "performance": 95,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100,
       "écart": 1,
+      "LCP": "2.9 s",
+      "CLS": "0",
+      "TBT": "90 ms"
+    },
+    {
+      "page": "atelier",
+      "performance": 96,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "écart": 0,
+      "LCP": "2.8 s",
+      "CLS": "0",
+      "TBT": "40 ms"
+    },
+    {
+      "page": "contact",
+      "performance": 94,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "écart": 2,
       "LCP": "3.0 s",
       "CLS": "0",
-      "TBT": "110 ms"
+      "TBT": "70 ms"
     },
     {
       "page": "connexion",
@@ -82,7 +82,7 @@
       "écart": 0,
       "LCP": "1.7 s",
       "CLS": "0",
-      "TBT": "110 ms"
+      "TBT": "80 ms"
     }
   ]
 }

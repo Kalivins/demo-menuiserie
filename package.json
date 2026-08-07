@@ -23,6 +23,7 @@
     "test": "node --experimental-strip-types --test \"tests/*.test.ts\"",
     "test:integration": "node --test tests/integration.test.mjs",
     "photos:purger": "node scripts/purger-photos.mjs",
+    "photos:couleurs": "node scripts/couleurs-photos.mjs",
     "mesure:mobile": "node scripts/mesurer-mobile.mjs"
   },
   "pnpm": {

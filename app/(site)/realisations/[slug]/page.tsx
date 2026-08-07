@@ -71,7 +71,12 @@ export default async function FicheChantier({ params }: Props) {
           qui porte le chantier ; le titre vient par-dessus. */}
       {couverture && (
         <div className="relative">
-          <div className="aspect-[16/10] overflow-hidden bg-ombre sm:aspect-[21/9]">
+          <div
+            className="aspect-[16/10] overflow-hidden bg-ombre sm:aspect-[21/9]"
+            style={
+              couverture.couleur ? { backgroundColor: couverture.couleur } : undefined
+            }
+          >
             <img
               src={couverture.url}
               srcSet={couverture.srcset}
@@ -144,6 +149,10 @@ export default async function FicheChantier({ params }: Props) {
                   ? "mb-10 sm:mb-16"
                   : "mb-10 sm:mb-16 lg:mx-auto lg:w-4/5"
               }
+              /* Les photos de la suite sont toutes en chargement différé : ce
+                 sont elles qui laissaient les plus grands vides, puisqu'elles
+                 occupent la pleine largeur. */
+              style={photo.couleur ? { backgroundColor: photo.couleur } : undefined}
             >
               <img
                 src={photo.url}

@@ -49,6 +49,13 @@ export function CarteChantier({
         {couverture && (
           <div
             className={`vignette-chantier ${large ? "aspect-[16/10]" : "aspect-[4/5]"}`}
+            /* La teinte de la photo elle-même, le temps qu'elle arrive. Le
+               voile sombre est posé par la feuille de style et non ici : la
+               valeur stockée reste une mesure, et l'apparence se change sans
+               recalculer une seule photo. */
+            style={
+              couverture.couleur ? { backgroundColor: couverture.couleur } : undefined
+            }
           >
             <img
               src={couverture.url}

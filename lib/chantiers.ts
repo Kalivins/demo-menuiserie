@@ -20,6 +20,14 @@ export type PhotoAffichable = {
   readonly largeur: number;
   readonly hauteur: number;
   readonly srcset: string;
+  /**
+   * La couleur moyenne, posée sous le cadre le temps du chargement.
+   *
+   * Facultative : les photos envoyées avant l'ajout du champ n'en ont pas, et
+   * elles doivent continuer de s'afficher. Le cadre retombe alors sur son fond
+   * de palette, ce qui est l'état d'avant.
+   */
+  readonly couleur?: string;
 };
 
 export type ChantierAffichable = {
@@ -42,6 +50,7 @@ type PhotoBrute = {
   url?: string | null;
   width?: number | null;
   height?: number | null;
+  couleur?: string | null;
   sizes?: Record<string, TailleBrute | undefined> | null;
 };
 
@@ -88,6 +97,7 @@ function versPhoto(brute: unknown): PhotoAffichable | null {
     largeur: photo.width ?? 0,
     hauteur: photo.height ?? 0,
     srcset: versSrcset(photo),
+    couleur: typeof photo.couleur === "string" ? photo.couleur : undefined,
   };
 }
 

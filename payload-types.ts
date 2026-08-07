@@ -166,6 +166,7 @@ export interface Photo {
    * Recopié depuis le chantier qui porte cette photo. Une photo masquée n'est plus servie du tout, fichier compris.
    */
   masquee?: boolean | null;
+  couleur?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -337,6 +338,7 @@ export interface ChantiersSelect<T extends boolean = true> {
  */
 export interface PhotosSelect<T extends boolean = true> {
   masquee?: T;
+  couleur?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;

@@ -433,10 +433,18 @@ body {
  * qui est l'argument de vente — se découvrait comme une colonne de rectangles
  * vides.
  *
- * Un dégradé dans les tons du noyer, plus clair au centre, dit qu'un contenu
- * est attendu là. Il ne prétend rien de la photo à venir : la couleur moyenne
- * de chaque image serait plus juste, et demanderait un champ, un crochet et
- * une migration. C'est écrit dans le rapport d'audit, en attente d'un arbitrage.
+ * Le fond porte maintenant la **couleur moyenne de la photo attendue**,
+ * calculée à l'envoi et posée en attribut par le composant. L'image se pose
+ * donc sur sa propre teinte, et l'attente ressemble à la photo qui arrive
+ * plutôt qu'à un rectangle décidé une fois pour toutes.
+ *
+ * Le voile est ici et la couleur est dans la base, délibérément. Un dégradé
+ * semi-transparent assombrit la teinte vers le noyer sans l'effacer : la
+ * valeur stockée reste une mesure, l'apparence reste une décision, et changer
+ * la seconde ne demande pas de recalculer la première sur chaque photo.
+ *
+ * `--color-ombre` en repli : les photos envoyées avant l'ajout du champ n'ont
+ * pas de couleur, et elles retombent exactement sur l'état d'avant.
  *
  * La mise en page ne saute pas pour autant : `width` et `height` sont posés sur
  * chaque balise, et le décalage cumulé reste à 0 sur les sept pages.
@@ -446,8 +454,8 @@ body {
   background-color: var(--color-ombre);
   background-image: radial-gradient(
     ellipse at 50% 45%,
-    var(--color-surface) 0%,
-    var(--color-ombre) 70%
+    rgb(28 23 19 / 0.45) 0%,
+    rgb(20 16 13 / 0.78) 72%
   );
 }
 

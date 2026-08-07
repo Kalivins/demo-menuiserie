@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import type { CollectionConfig } from "payload";
 
 import { champs } from "../content/fr/admin";
+import { couleurMoyenne } from "../lib/couleur-moyenne";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -183,5 +184,44 @@ export const Photos: CollectionConfig = {
       label: champs.photos.masquee,
       admin: { readOnly: true, description: champs.photos.masqueeAide },
     },
+
+    /**
+     * La couleur moyenne, calculée à l'envoi et jamais saisie.
+     *
+     * Elle tient le cadre pendant que la photo se charge. Le champ est caché :
+     * il n'y a rien à en faire à la main, et une couleur écrite au clavier ne
+     * correspondrait plus à l'image.
+     */
+    {
+      name: "couleur",
+      type: "text",
+      admin: { hidden: true },
+    },
   ],
+
+  hooks: {
+    /**
+     * La couleur lue une fois, à l'arrivée du fichier.
+     *
+     * `req.file.data` est le fichier tel qu'il a été envoyé, avant que sharp
+     * n'en tire les quatre tailles. C'est le seul moment où l'octet brut est
+     * disponible sans relire le disque.
+     *
+     * Sur `create` uniquement : le fichier ne change plus ensuite, et refaire
+     * le calcul à chaque enregistrement ferait payer un décodage d'image au
+     * simple fait de masquer un chantier, ce qui arrive à chaque bascule de
+     * visibilité par les crochets des chantiers.
+     */
+    beforeChange: [
+      async ({ data, operation, req }) => {
+        if (operation !== "create") return data;
+        if (data.couleur) return data;
+
+        const fichier = req.file;
+        if (!fichier?.data) return data;
+
+        return { ...data, couleur: await couleurMoyenne(fichier.data) };
+      },
+    ],
+  },
 };

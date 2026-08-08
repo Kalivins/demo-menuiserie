@@ -26,11 +26,24 @@
  * chemins.
  */
 
+export type ListeDorigine = {
+  /** Les lignes que le dépôt écrit. */
+  readonly lignes: readonly Readonly<Record<string, unknown>>[];
+  /** Les colonnes qui décident si une ligne a changé. */
+  readonly cles: readonly string[];
+};
+
 export type Origines = {
   /** Les champs de texte simple, et ce que le dépôt écrit pour chacun. */
   readonly textes: Readonly<Record<string, string>>;
-  readonly metiers: readonly Readonly<Record<string, unknown>>[];
-  readonly paragraphes: readonly Readonly<Record<string, unknown>>[];
+  /**
+   * Les listes, par nom de champ.
+   *
+   * Déclaratives plutôt que codées une par une : les métiers, les paragraphes
+   * et les questions suivent la même règle, et la quatrième liste ne devra pas
+   * ajouter un troisième `if` ici.
+   */
+  readonly listes: Readonly<Record<string, ListeDorigine>>;
 };
 
 const vide = (valeur: unknown): boolean =>
@@ -75,14 +88,11 @@ export function remplir<T extends Record<string, unknown>>(
     if (vide(rempli[champ])) rempli[champ] = origine;
   }
 
-  if (!Array.isArray(rempli.metiers) || rempli.metiers.length === 0) {
-    rempli.metiers = origines.metiers.map((ligne) => ({ ...ligne }));
-  }
-  if (
-    !Array.isArray(rempli.atelierParagraphes) ||
-    rempli.atelierParagraphes.length === 0
-  ) {
-    rempli.atelierParagraphes = origines.paragraphes.map((ligne) => ({ ...ligne }));
+  for (const [champ, liste] of Object.entries(origines.listes)) {
+    const valeur = rempli[champ];
+    if (!Array.isArray(valeur) || valeur.length === 0) {
+      rempli[champ] = liste.lignes.map((ligne) => ({ ...ligne }));
+    }
   }
 
   return rempli as T;
@@ -106,17 +116,10 @@ export function depouiller<T extends Record<string, unknown>>(
     if (champ in nettoye && memeTexte(nettoye[champ], origine)) nettoye[champ] = null;
   }
 
-  if (
-    "metiers" in nettoye &&
-    memesLignes(nettoye.metiers, origines.metiers, ["titre", "texte"])
-  ) {
-    nettoye.metiers = [];
-  }
-  if (
-    "atelierParagraphes" in nettoye &&
-    memesLignes(nettoye.atelierParagraphes, origines.paragraphes, ["texte"])
-  ) {
-    nettoye.atelierParagraphes = [];
+  for (const [champ, liste] of Object.entries(origines.listes)) {
+    if (champ in nettoye && memesLignes(nettoye[champ], liste.lignes, liste.cles)) {
+      nettoye[champ] = [];
+    }
   }
 
   return nettoye as T;

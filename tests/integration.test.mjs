@@ -751,3 +751,41 @@ describe("les textes s'ouvrent sur leur valeur d'origine", () => {
     assert.ok(page.includes(ORIGINE));
   });
 });
+
+describe("les questions de la page Contact", () => {
+  after(async () => {
+    await connecte("/api/globals/textes", {
+      method: "POST",
+      body: JSON.stringify({ questions: [] }),
+    });
+  });
+
+  it("sont dans le document, réponses comprises, même repliées", async () => {
+    // Rendues en `<details>` natif : le texte reste dans la page même fermé,
+    // donc un moteur de recherche le lit. Un accordéon en JavaScript qui
+    // n'insère la réponse qu'à l'ouverture perdrait exactement ça.
+    const page = await (await fetch(`${BASE}/contact`)).text();
+    assert.match(page, /Combien de temps entre le devis et la pose/);
+    assert.match(page, /six à dix semaines pour un escalier/);
+  });
+
+  it("se modifient depuis les textes, et se rétablissent une fois vidées", async () => {
+    const remplacement = "Travaillez-vous le samedi ?";
+    await connecte("/api/globals/textes", {
+      method: "POST",
+      body: JSON.stringify({
+        questions: [{ question: remplacement, reponse: "Sur rendez-vous seulement." }],
+      }),
+    });
+
+    const modifiee = await (await fetch(`${BASE}/contact`)).text();
+    assert.match(modifiee, /Travaillez-vous le samedi/);
+
+    await connecte("/api/globals/textes", {
+      method: "POST",
+      body: JSON.stringify({ questions: [] }),
+    });
+    const revenue = await (await fetch(`${BASE}/contact`)).text();
+    assert.match(revenue, /Combien de temps entre le devis et la pose/);
+  });
+});

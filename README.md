@@ -225,13 +225,13 @@ personne ne peut relire est une déclaration, pas une preuve.
 <!-- lighthouse:debut -->
 | Page | Perf. | Accessibilité | Bonnes pratiques | SEO | LCP | CLS | TBT |
 |---|---|---|---|---|---|---|---|
-| accueil | 93 | 100 | 100 | 100 | 3,2 s | 0 | 40 ms |
-| chantiers | 94 | 100 | 100 | 100 | 3,0 s | 0 | 50 ms |
-| chantier-fiche | 94 | 100 | 100 | 100 | 3,0 s | 0 | 40 ms |
-| savoir-faire | 94 | 100 | 100 | 100 | 3,0 s | 0 | 70 ms |
-| atelier | 93 | 100 | 100 | 100 | 3,2 s | 0 | 30 ms |
-| contact | 95 | 100 | 100 | 100 | 3,0 s | 0 | 60 ms |
-| connexion | 100 | 98 | 100 | 50 * | 1,7 s | 0 | 60 ms |
+| accueil | 93 | 100 | 100 | 100 | 3,2 s | 0 | 60 ms |
+| chantiers | 92 | 100 | 100 | 100 | 3,3 s | 0 | 110 ms |
+| chantier-fiche | 92 | 100 | 100 | 100 | 3,3 s | 0 | 50 ms |
+| savoir-faire | 94 | 100 | 100 | 100 | 3,0 s | 0 | 90 ms |
+| atelier | 96 | 100 | 100 | 100 | 2,8 s | 0 | 50 ms |
+| contact | 94 | 100 | 100 | 100 | 3,0 s | 0 | 70 ms |
+| connexion | 99 | 98 | 100 | 50 * | 1,7 s | 0 | 80 ms |
 
 <!-- Écrit par `pnpm audit:lh`. Ne pas modifier à la main : la prochaine
      mesure écrase ce bloc. La source est `docs/lighthouse/resume.json`. -->
@@ -635,6 +635,50 @@ sait ce qu'est une collection, et ce n'est pas le vocabulaire d'un menuisier.
 Repeindre Payload écran par écran reviendrait à le réécrire en CSS, et la
 première montée de version emporterait tout. Deux vues sur mesure et une
 feuille de style ciblée valaient la peine ; vingt ne la vaudraient pas.
+
+### Deux idées prises ailleurs, et ce qu'elles ont coûté
+
+Un audit du site d'un office de tourisme régional a servi de point de
+comparaison. Ses chiffres sont ce qu'ils sont, et ce n'est pas le sujet ici :
+**15 en performance, 16 Mo de page, dont 14,3 pour une vidéo d'accueil sans
+image de remplacement**, ce qui donne un plus grand rendu de contenu à
+10 secondes. Ses images, elles, sont irréprochables : quelqu'un a fait ce
+travail, puis on a posé une vidéo par-dessus.
+
+Son dessin, en revanche, tient deux idées qui valaient d'être reprises.
+
+**La marque devenue outil de mise en page.** Leur logo porte un crochet, et ce
+crochet revient en cadre autour des encadrés et en coin sur les cartes. Ici, la
+marque est un assemblage à queue d'aronde, ce que le client achète justement.
+Elle sort donc de l'en-tête : deux coins d'assemblage se posent sur la
+couverture d'une fiche de chantier et sur le portrait de la page Contact, et un
+filet à queue sépare deux sections de l'accueil. **Une seule fois par page**,
+sinon une signature devient un papier peint. Le tout en CSS, zéro octet
+supplémentaire.
+
+**Les questions, avec un visage.** Cinq questions posées à côté du portrait de
+la personne qui y répond. Ce qui rend l'idée bonne n'est pas la liste, c'est le
+visage : une réponse signée engage quelqu'un, une réponse anonyme est un texte
+de plus. Un particulier qui commande un escalier se pose toujours les mêmes
+cinq questions avant d'appeler, et il les pose au téléphone quand la page ne
+les traite pas. Chaque question traitée là est un appel qui devient un devis au
+lieu d'un renseignement.
+
+Elles sont éditables depuis « Textes du site », onglet Questions, et suivent la
+règle du reste : vidées, les questions livrées reviennent.
+
+> ⚠️ **Le balisage évident était le mauvais, et la porte l'a dit.** La première
+> version enveloppait chaque question dans une liste de définitions,
+> `<dl>` / `<dt>` / `<dd>`. C'est invalide : un `<dl>` n'accepte que des
+> `<div>`, des `<dt>` et des `<dd>`, et le `<details>` glissé entre les deux
+> casse le groupe. L'accessibilité de la page Contact est tombée de **100 à
+> 92**, et `pnpm audit:lh` a refusé de passer. `<details>` et `<summary>`
+> portent déjà la relation question-réponse, et le navigateur l'annonce sans
+> qu'on ait à la redire.
+
+Le texte des réponses reste dans le document même replié, puisque l'ouverture
+est native : un moteur de recherche le lit, ce qu'un accordéon en JavaScript
+lui refuserait.
 
 ### Sécurité du back-office
 

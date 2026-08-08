@@ -166,6 +166,51 @@ export const site = {
     },
   },
 
+  /**
+   * Les questions qu'on pose vraiment avant de commander.
+   *
+   * Elles ne sont pas inventées : ce sont celles qui reviennent au téléphone
+   * avant un devis, dans l'ordre où elles reviennent. Le délai d'abord, parce
+   * que c'est ce qui décide d'un chantier, et le prix jamais en premier parce
+   * que personne n'y répond en une ligne.
+   *
+   * Une réponse tient en trois lignes et donne un chiffre. « Ça dépend » est la
+   * réponse qui fait fermer la page.
+   */
+  questions: {
+    surtitre: "Avant de nous appeler",
+    titre: "Ce qu'on nous demande le plus souvent",
+    repondant: "Michel, chef d'atelier",
+    repondantRole: "Il répond à vos questions",
+    liste: [
+      {
+        question: "Combien de temps entre le devis et la pose ?",
+        reponse:
+          "Comptez six à dix semaines pour un escalier, trois à cinq pour des portes ou un agencement. Le bois sèche chez nous, donc le délai dépend surtout de notre plan de charge, pas de l'approvisionnement.",
+      },
+      {
+        question: "Le devis est-il payant ?",
+        reponse:
+          "Non, déplacement compris, dans un rayon de soixante kilomètres autour de Pontarlier. Nous relevons les mesures sur place, et le devis arrive sous huit jours avec le détail des essences et des finitions.",
+      },
+      {
+        question: "Quelles essences travaillez-vous ?",
+        reponse:
+          "Chêne, frêne, hêtre, douglas, épicéa, et noyer sur demande. Toutes viennent de forêts françaises, la plupart du Jura et des Vosges. Nous ne travaillons aucun bois exotique.",
+      },
+      {
+        question: "Est-ce que vous posez, ou seulement fabriquez ?",
+        reponse:
+          "Nous posons ce que nous fabriquons, toujours. C'est la seule façon de savoir pourquoi une pièce ne rentre pas, et de le corriger le jour même plutôt que de renvoyer la balle.",
+      },
+      {
+        question: "Peut-on venir voir son chantier pendant la fabrication ?",
+        reponse:
+          "Oui, prévenez-nous la veille et passez pendant les heures d'ouverture. La plupart de nos clients viennent au moins une fois, en général le jour où les pièces sont assemblées à blanc.",
+      },
+    ],
+  },
+
   realisations: {
     titre: "Chantiers",
     intro:

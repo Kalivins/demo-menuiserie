@@ -17,6 +17,11 @@ export type Metier = {
   readonly texte: string;
 };
 
+export type Question = {
+  readonly question: string;
+  readonly reponse: string;
+};
+
 export type TextesAffiches = {
   readonly entreprise: {
     readonly telephone: string;
@@ -34,6 +39,7 @@ export type TextesAffiches = {
     readonly paragraphes: readonly string[];
   };
   readonly contact: { readonly intro: string };
+  readonly questions: readonly Question[];
 };
 
 export type Defauts = {
@@ -42,6 +48,7 @@ export type Defauts = {
   readonly savoirFaire: TextesAffiches["savoirFaire"];
   readonly atelier: TextesAffiches["atelier"];
   readonly contact: TextesAffiches["contact"];
+  readonly questions: TextesAffiches["questions"];
 };
 
 export type TextesBruts = Record<string, unknown>;
@@ -107,6 +114,27 @@ export function fusionner(
       )
     : [];
 
+  /**
+   * Les questions, positionnelles comme le reste.
+   *
+   * Une ligne vidée reprend celle du dépôt à son rang, et non celle du rang
+   * suivant : vider la deuxième question sur cinq ne doit pas faire remonter la
+   * troisième à sa place. C'est la même règle partout dans cet écran, sinon
+   * elle ne s'explique plus en une phrase.
+   */
+  const questionsSaisies = Array.isArray(t.questions) ? t.questions : [];
+  const questions =
+    questionsSaisies.length > 0
+      ? questionsSaisies.map((entree, rang) => {
+          const saisi = (entree ?? {}) as TextesBruts;
+          const defaut = defauts.questions[rang] ?? defauts.questions[0];
+          return {
+            question: ou(saisi.question, defaut?.question ?? ""),
+            reponse: ou(saisi.reponse, defaut?.reponse ?? ""),
+          };
+        })
+      : defauts.questions;
+
   return {
     entreprise: {
       telephone: ou(t.telephone, defauts.entreprise.telephone),
@@ -130,5 +158,6 @@ export function fusionner(
           : defauts.atelier.paragraphes,
     },
     contact: { intro: ou(t.contactIntro, defauts.contact.intro) },
+    questions,
   };
 }

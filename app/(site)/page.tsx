@@ -117,7 +117,12 @@ export default async function Accueil() {
       </section>
 
       {/* ── Savoir-faire ──────────────────────────────────────────────── */}
-      <section className="apparait border-t border-filet/70 bg-ombre">
+      {/* Le filet à queue d'aronde, une seule fois sur la page. C'est une
+          signature : répétée à chaque section, elle deviendrait un motif de
+          papier peint et cesserait de vouloir dire quelque chose. */}
+      <div className="filet-assemblage" aria-hidden="true" />
+
+      <section className="apparait bg-ombre">
         <div className="mx-auto w-full max-w-[88rem] px-5 py-24 sm:px-8 sm:py-32 lg:px-12">
           <p className="surtitre">{site.accueil.savoirFaire.surtitre}</p>
           <div className="mt-5 grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-end lg:gap-20">

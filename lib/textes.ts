@@ -47,6 +47,7 @@ const DEFAUTS: Defauts = {
     paragraphes: site.atelier.paragraphes,
   },
   contact: { intro: site.contact.intro },
+  questions: site.questions.liste,
 };
 
 export const lireTextes = unstable_cache(

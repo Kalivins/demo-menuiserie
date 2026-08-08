@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { Questions } from "../../../components/Questions";
 import { site } from "../../../content/fr/site";
 import { lireTextes } from "../../../lib/textes";
 
@@ -85,6 +86,11 @@ export default async function Contact() {
           </ol>
         </section>
       </div>
+
+      {/* Les questions arrivent après les coordonnées et le déroulé du devis :
+          quelqu'un qui a déjà décidé d'appeler ne doit pas les traverser pour
+          trouver le numéro. Elles sont là pour celui qui hésite encore. */}
+      <Questions questions={textes.questions} portrait={textes.images.atelierEtabli} />
     </div>
   );
 }

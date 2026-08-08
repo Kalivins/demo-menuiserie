@@ -185,6 +185,7 @@ export const textes = {
     accueil: "Accueil",
     savoirFaire: "Savoir-faire",
     atelier: "L'atelier",
+    questions: "Questions",
     contact: "Contact",
   },
 
@@ -196,6 +197,8 @@ export const textes = {
       "Les quatre métiers, tels qu'ils apparaissent sur l'accueil et sur la page Savoir-faire.",
     atelier: "Les paragraphes de la page L'atelier.",
     contact: "Le paragraphe d'introduction de la page Contact.",
+    questions:
+      "Les questions que vos clients posent avant de commander, et vos réponses.",
   },
 
   /**
@@ -238,6 +241,9 @@ export const textes = {
   metierTexte: "Description",
   paragraphes: "Paragraphes",
   paragraphe: "Paragraphe",
+  questions: "Les questions",
+  question: "La question, telle qu'on vous la pose",
+  reponse: "Votre réponse",
 
   /**
    * Où chaque texte s'affiche, champ par champ.
@@ -264,6 +270,8 @@ export const textes = {
     atelierParagraphes:
       "Le corps de la page L'atelier, dans l'ordre. Cinq au maximum.",
     contactIntro: "En haut de la page Contact, avant les coordonnées.",
+    questions:
+      "Sur la page Contact, avant vos coordonnées. Une réponse tient en trois lignes et donne un chiffre : « ça dépend » est la réponse qui fait fermer la page.",
   },
 
   /**
@@ -278,6 +286,8 @@ export const textes = {
       `Vide, le site affiche les métiers d'origine : ${noms.join(", ")}. Ajouter une ligne remplace la liste entière.`,
     paragraphes: (nombre: number) =>
       `Vide, le site affiche les ${nombre} paragraphes d'origine. Ajouter une ligne remplace le texte entier.`,
+    questions: (nombre: number) =>
+      `Vide, le site affiche les ${nombre} questions d'origine.`,
   },
 } as const;
 

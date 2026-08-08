@@ -71,8 +71,10 @@ export default async function FicheChantier({ params }: Props) {
           qui porte le chantier ; le titre vient par-dessus. */}
       {couverture && (
         <div className="relative">
+          {/* Les coins d'assemblage : la couverture est la seule image de la
+              page qu'on veut donner à voir comme une pièce posée. */}
           <div
-            className="aspect-[16/10] overflow-hidden bg-ombre sm:aspect-[21/9]"
+            className="assemblage aspect-[16/10] overflow-hidden bg-ombre sm:aspect-[21/9]"
             style={
               couverture.couleur ? { backgroundColor: couverture.couleur } : undefined
             }

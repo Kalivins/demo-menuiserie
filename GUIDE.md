@@ -294,6 +294,19 @@ Et si vous effacez tout le contenu d'un champ, le texte de départ revient.
 
 Le site est à jour dès que vous enregistrez.
 
+## Les questions de vos clients
+
+Sur la page Contact, cinq questions et leurs réponses, à côté de votre photo.
+Ce sont celles qu'on vous pose au téléphone avant de commander : le délai, le
+devis, les essences, la pose, la visite à l'atelier.
+
+Vous les changez dans **Textes du site**, onglet **Questions**. Écrivez la
+question comme on vous la pose, pas comme on l'écrirait dans un catalogue.
+
+Une bonne réponse tient en trois lignes et **donne un chiffre**. « Ça dépend »
+est la réponse qui fait fermer la page ; « six à dix semaines pour un
+escalier » est celle qui fait décrocher le téléphone.
+
 ## Les images des pages
 
 Trois images habillent le site : le grand fond de la page d'accueil, et les

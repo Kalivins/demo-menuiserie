@@ -45,6 +45,10 @@ const DEFAUTS: Defauts = {
     paragraphes: ["Premier", "Deuxième"],
   },
   contact: { intro: "Contact d'origine" },
+  questions: [
+    { question: "Le devis est-il payant ?", reponse: "Non, déplacement compris." },
+    { question: "Quelles essences ?", reponse: "Chêne, frêne, hêtre." },
+  ],
 };
 
 describe("fusion des textes", () => {
@@ -392,8 +396,13 @@ describe("le texte d'origine dans le champ", () => {
   ];
   const ORIGINES: Origines = {
     textes: TEXTES_DORIGINE,
-    metiers: METIERS_DORIGINE,
-    paragraphes: [{ texte: "Premier" }, { texte: "Deuxième" }],
+    listes: {
+      metiers: { lignes: METIERS_DORIGINE, cles: ["titre", "texte"] },
+      atelierParagraphes: {
+        lignes: [{ texte: "Premier" }, { texte: "Deuxième" }],
+        cles: ["texte"],
+      },
+    },
   };
   it("remplit un champ vide avec son origine", () => {
     const rempli = remplir({ accueilTitre: "", telephone: null }, ORIGINES);

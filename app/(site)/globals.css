@@ -564,3 +564,126 @@ body {
     animation-duration: 0s !important;
   }
 }
+
+/* ═══ La couture, devenue motif ══════════════════════════════════════════════
+ *
+ * La marque est un assemblage à queue d'aronde. Elle vivait dans l'en-tête et
+ * nulle part ailleurs, alors qu'un site de menuiserie a une raison d'utiliser
+ * l'assemblage comme dessin : c'est ce que le client achète.
+ *
+ * L'idée est prise à un site d'office de tourisme dont le logo porte un
+ * crochet, repris ensuite en cadre autour des encadrés et en coin sur les
+ * cartes. Une marque qui devient un outil de mise en page.
+ *
+ * Deux usages ici, et pas un de plus. Les coins d'assemblage sur une image
+ * qu'on veut poser, et le filet qui sépare deux sections. Tout le reste
+ * deviendrait de la décoration, et le site est conduit par la photographie.
+ */
+
+/* ── Les coins d'assemblage ───────────────────────────────────────────────
+ *
+ * Deux traits en équerre, en haut à gauche et en bas à droite, écartés du
+ * cadre. Ce sont les deux coins d'un assemblage vu de face, et le décalage
+ * suffit à faire lire « posé » plutôt que « encadré ».
+ */
+.assemblage {
+  @apply relative;
+}
+
+.assemblage::before,
+.assemblage::after {
+  content: "";
+  @apply pointer-events-none absolute h-8 w-8 border-laiton;
+}
+
+.assemblage::before {
+  @apply -left-2 -top-2 border-l-2 border-t-2;
+}
+
+.assemblage::after {
+  @apply -bottom-2 -right-2 border-b-2 border-r-2;
+}
+
+/* ── Le filet à queue d'aronde ────────────────────────────────────────────
+ *
+ * Un séparateur de section qui porte une queue au milieu, tracée dans un SVG
+ * en fond plutôt qu'en balise : c'est une décoration, elle n'a rien à faire
+ * dans le document, et un lecteur d'écran n'a rien à en dire.
+ */
+.filet-assemblage {
+  height: 1px;
+  background-color: color-mix(in srgb, var(--color-filet) 70%, transparent);
+  position: relative;
+}
+
+.filet-assemblage::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -5px;
+  width: 34px;
+  height: 11px;
+  transform: translateX(-50%);
+  background-color: var(--color-nuit);
+  /* La queue : évasée vers le haut, comme sur la marque. C'est cet évasement
+     qui empêche un vrai assemblage de se défaire à la traction. */
+  clip-path: polygon(0 100%, 11px 0, 23px 0, 34px 100%);
+  border-top: 2px solid var(--color-laiton);
+}
+
+/* ── Les questions ────────────────────────────────────────────────────────
+ *
+ * Un `<details>` natif : l'ouverture est du navigateur, le texte reste dans le
+ * document même replié, donc lisible par un moteur de recherche.
+ */
+.groupe-question {
+  @apply py-1;
+}
+
+.question {
+  @apply flex cursor-pointer list-none items-start justify-between gap-6 py-6;
+}
+
+.question::-webkit-details-marker {
+  display: none;
+}
+
+.question__texte {
+  @apply text-lg leading-snug transition-colors duration-200;
+}
+
+.groupe-question:hover .question__texte,
+.groupe-question[open] .question__texte {
+  @apply text-laiton;
+}
+
+/* Le signe, dessiné en CSS : une croix qui devient un trait à l'ouverture. */
+.question__signe {
+  @apply relative mt-2 h-3 w-3 shrink-0;
+}
+
+.question__signe::before,
+.question__signe::after {
+  content: "";
+  @apply absolute left-0 top-1/2 h-px w-3 bg-laiton;
+  transition: transform 250ms ease;
+}
+
+.question__signe::after {
+  transform: rotate(90deg);
+}
+
+.groupe-question[open] .question__signe::after {
+  transform: rotate(0deg);
+}
+
+.reponse {
+  @apply max-w-2xl pb-7 pr-9 text-base leading-relaxed text-cendre;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .question__signe::before,
+  .question__signe::after {
+    transition-duration: 0s;
+  }
+}

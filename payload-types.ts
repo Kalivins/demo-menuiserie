@@ -518,6 +518,16 @@ export interface Texte {
       }[]
     | null;
   /**
+   * Sur la page Contact, avant vos coordonnées. Une réponse tient en trois lignes et donne un chiffre : « ça dépend » est la réponse qui fait fermer la page. Vide, le site affiche les 5 questions d'origine.
+   */
+  questions?:
+    | {
+        question: string;
+        reponse: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
    * Décoché, rien ne bouge et les images livrées restent en place. Coché, trois champs apparaissent.
    */
   modeAvance?: boolean | null;
@@ -564,6 +574,13 @@ export interface TextesSelect<T extends boolean = true> {
     | T
     | {
         texte?: T;
+        id?: T;
+      };
+  questions?:
+    | T
+    | {
+        question?: T;
+        reponse?: T;
         id?: T;
       };
   modeAvance?: T;

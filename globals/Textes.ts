@@ -47,11 +47,26 @@ const ORIGINES: Origines = {
     atelierIntro: site.atelier.intro,
     contactIntro: site.contact.intro,
   },
-  metiers: site.savoirFaire.metiers.map((metier) => ({
-    titre: metier.titre,
-    texte: metier.texte,
-  })),
-  paragraphes: site.atelier.paragraphes.map((texte) => ({ texte })),
+  listes: {
+    metiers: {
+      lignes: site.savoirFaire.metiers.map((metier) => ({
+        titre: metier.titre,
+        texte: metier.texte,
+      })),
+      cles: ["titre", "texte"],
+    },
+    atelierParagraphes: {
+      lignes: site.atelier.paragraphes.map((texte) => ({ texte })),
+      cles: ["texte"],
+    },
+    questions: {
+      lignes: site.questions.liste.map((entree) => ({
+        question: entree.question,
+        reponse: entree.reponse,
+      })),
+      cles: ["question", "reponse"],
+    },
+  },
 };
 
 export const Textes: GlobalConfig = {
@@ -219,6 +234,47 @@ export const Textes: GlobalConfig = {
                   label: libelles.paragraphe,
                   required: true,
                   maxLength: 600,
+                },
+              ],
+            },
+          ],
+        },
+        {
+          label: libelles.onglets.questions,
+          description: libelles.aides.questions,
+          fields: [
+            {
+              name: "questions",
+              type: "array",
+              label: libelles.questions,
+              /**
+               * Cinq questions, pas plus.
+               *
+               * Une foire aux questions qui en compte vingt n'est plus lue :
+               * elle devient une table des matières, et la seule question qui
+               * comptait pour le visiteur se noie au milieu. Cinq, ce sont
+               * celles qui reviennent au téléphone.
+               */
+              maxRows: 6,
+              admin: {
+                description: `${libelles.emplacements.questions} ${libelles.origines.questions(
+                  site.questions.liste.length,
+                )}`,
+              },
+              fields: [
+                {
+                  name: "question",
+                  type: "text",
+                  label: libelles.question,
+                  required: true,
+                  maxLength: 120,
+                },
+                {
+                  name: "reponse",
+                  type: "textarea",
+                  label: libelles.reponse,
+                  required: true,
+                  maxLength: 400,
                 },
               ],
             },

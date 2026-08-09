@@ -151,7 +151,7 @@ export const site = {
   contact: {
     titre: "Nous joindre",
     intro:
-      "Le plus simple reste le téléphone. Nous répondons entre 7 h 30 et 17 h, et nous rappelons le soir même quand nous sommes en pose.",
+      "Le plus simple reste le téléphone. Nous répondons entre 7 h 30 et 17 h. Quand nous sommes en pose, nous rappelons le soir même.",
     telephoneLibelle: "Téléphone",
     courrielLibelle: "Courriel",
     adresseLibelle: "Atelier",
@@ -159,7 +159,7 @@ export const site = {
     devis: {
       titre: "Pour un devis",
       etapes: [
-        "Vous appelez ou vous écrivez, en décrivant le projet en deux lignes.",
+        "Vous appelez, ou vous écrivez. Deux lignes suffisent pour décrire le projet.",
         "Nous venons relever les mesures chez vous, gratuitement, dans un rayon de soixante kilomètres.",
         "Le devis arrive sous huit jours, avec le détail des essences, des finitions et du délai.",
       ],
@@ -201,7 +201,7 @@ export const site = {
       {
         question: "Est-ce que vous posez, ou seulement fabriquez ?",
         reponse:
-          "Nous posons ce que nous fabriquons, toujours. C'est la seule façon de savoir pourquoi une pièce ne rentre pas, et de le corriger le jour même plutôt que de renvoyer la balle.",
+          "Nous posons ce que nous fabriquons, toujours. Quand une pièce ne rentre pas, nous savons pourquoi, et nous la reprenons le jour même.",
       },
       {
         question: "Peut-on venir voir son chantier pendant la fabrication ?",

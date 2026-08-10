@@ -9,6 +9,25 @@ import { couleurMoyenne } from "../lib/couleur-moyenne";
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /**
+ * En démonstration, personne ne dépose d'image.
+ *
+ * Les identifiants sont publics par conception, donc n'importe qui peut se
+ * connecter et publier. Une image illégale déposée ici serait servie depuis mon
+ * domaine, sous mon nom, et la remise à zéro horaire n'efface qu'après coup.
+ *
+ * Le refus vit dans l'accès de la collection et nulle part ailleurs. Griser le
+ * bouton d'envoi ne protège de rien : le formulaire passe par l'API REST de
+ * Payload avec le cookie de session, et cette même API répond à curl, à Postman
+ * et au back-office. Fermer ici ferme les quatre portes d'un coup.
+ *
+ * `update` tombe avec `create` : sur une collection de fichiers, une mise à
+ * jour remplace le fichier, ce qui rouvrirait exactement la même porte. La
+ * suppression reste permise, elle ne fait entrer aucun contenu et la remise à
+ * zéro rétablit les photos d'exemple.
+ */
+const enDemonstration = () => process.env.SITE_DEMONSTRATION !== "non";
+
+/**
  * Les photos de chantier.
  *
  * Le navigateur a déjà réduit le fichier avant de l'envoyer. sharp reprend
@@ -53,8 +72,8 @@ export const Photos: CollectionConfig = {
      */
     read: ({ req }) =>
       req.user ? true : { masquee: { not_equals: true } },
-    create: ({ req }) => Boolean(req.user),
-    update: ({ req }) => Boolean(req.user),
+    create: ({ req }) => !enDemonstration() && Boolean(req.user),
+    update: ({ req }) => !enDemonstration() && Boolean(req.user),
     delete: ({ req }) => Boolean(req.user),
   },
   upload: {

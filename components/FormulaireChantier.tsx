@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { chemins } from "../content/fr/chemins";
 import { limites } from "../content/fr/limites";
-import { publier } from "../content/fr/publier";
+import { publier, publierDemonstration } from "../content/fr/publier";
 import { ecrireBrouillon, effacerBrouillon, lireBrouillon } from "../lib/brouillon";
 import { compresser } from "../lib/compresser";
 import {
@@ -27,11 +27,49 @@ import { ListePhotos, type PhotoEnCours } from "./ListePhotos";
 
 let compteurLocal = 0;
 
-export function FormulaireChantier({ prenom }: { prenom: string }) {
+export type PhotoDisponible = {
+  readonly id: string;
+  readonly url: string;
+};
+
+export function FormulaireChantier({
+  prenom,
+  estDemonstration = false,
+  photosExistantes = [],
+}: {
+  prenom: string;
+  estDemonstration?: boolean;
+  photosExistantes?: readonly PhotoDisponible[];
+}) {
   const [titre, setTitre] = useState("");
   const [commune, setCommune] = useState("");
   const [description, setDescription] = useState("");
   const [photos, setPhotos] = useState<readonly PhotoEnCours[]>([]);
+
+  /**
+   * Choisir ou retirer une photo déjà en ligne, en démonstration.
+   *
+   * Elle entre dans l'état avec le statut « envoyée » et son identifiant
+   * serveur, donc la publication la traite exactement comme une photo qui
+   * viendrait d'être déposée. Rien d'autre du formulaire n'a besoin de savoir
+   * d'où elle vient.
+   */
+  const basculerExistante = useCallback((photo: PhotoDisponible) => {
+    setPhotos((actuelles) => {
+      const dejaLa = actuelles.some((p) => p.idServeur === photo.id);
+      if (dejaLa) return actuelles.filter((p) => p.idServeur !== photo.id);
+      if (actuelles.length >= limites.photos) return actuelles;
+      return [
+        ...actuelles,
+        {
+          cle: `existante-${photo.id}`,
+          statut: "envoyee" as const,
+          apercu: photo.url,
+          idServeur: photo.id,
+        },
+      ];
+    });
+  }, []);
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
   const [publie, setPublie] = useState<string | null>(null);
@@ -352,27 +390,76 @@ export function FormulaireChantier({ prenom }: { prenom: string }) {
         formaterPoids={poids}
       />
 
-      <input
-        ref={champFichier}
-        id="choix-photos"
-        className="fichier-cache"
-        type="file"
-        // `image/*` seulement : sur iOS, le sélecteur propose alors l'appareil
-        // photo en premier, et le système convertit le HEIC en JPEG avant de
-        // le remettre à la page.
-        accept="image/*"
-        multiple
-        onChange={(evenement) => ajouterFichiers(evenement.target.files)}
-      />
-      <label
-        htmlFor="choix-photos"
-        className="bouton bouton-secondaire bouton-fichier"
-      >
-        {photos.length === 0
-          ? publier.boutons.choisirPhotos
-          : publier.boutons.ajouterPhotos}
-      </label>
-      <p className="aide">{publier.champs.photosAide}</p>
+      {estDemonstration ? (
+        <>
+          {/* Le bouton reste, désactivé. Le retirer laisserait croire que le
+              produit ne sait pas envoyer de photo, alors que c'est justement
+              ce qu'un client achète : la vraie porte est fermée côté serveur,
+              par l'accès de la collection, et pas par ce bouton. */}
+          <button
+            type="button"
+            className="bouton bouton-secondaire bouton-fichier"
+            disabled
+          >
+            {publier.boutons.choisirPhotos}
+          </button>
+          <p className="aide">{publierDemonstration.envoiDesactive}</p>
+
+          <div className="choix-existantes">
+            <p className="etiquette">{publierDemonstration.choisirExistante}</p>
+            <div className="grille-existantes">
+              {photosExistantes.map((photo, rang) => {
+                const choisie = photos.some((p) => p.idServeur === photo.id);
+                return (
+                  <button
+                    key={photo.id}
+                    type="button"
+                    className={
+                      choisie ? "vignette-choix vignette-choisie" : "vignette-choix"
+                    }
+                    // La collection ne porte pas de texte alternatif, donc le
+                    // nom accessible du bouton se construit ici. Sans lui, un
+                    // lecteur d ecran annoncerait douze boutons identiques.
+                    aria-label={publierDemonstration.photoRang(rang + 1)}
+                    aria-pressed={choisie}
+                    onClick={() => basculerExistante(photo)}
+                  >
+                    {/* `img` et non `next/image` : ces fichiers sont déjà servis
+                        dans leurs tailles dérivées par Payload, et l'écran est
+                        pensé pour une 4G de chantier. */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={photo.url} alt="" loading="lazy" />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </>
+      ) : (
+        <>
+          <input
+            ref={champFichier}
+            id="choix-photos"
+            className="fichier-cache"
+            type="file"
+            // `image/*` seulement : sur iOS, le sélecteur propose alors
+            // l'appareil photo en premier, et le système convertit le HEIC en
+            // JPEG avant de le remettre à la page.
+            accept="image/*"
+            multiple
+            onChange={(evenement) => ajouterFichiers(evenement.target.files)}
+          />
+          <label
+            htmlFor="choix-photos"
+            className="bouton bouton-secondaire bouton-fichier"
+          >
+            {photos.length === 0
+              ? publier.boutons.choisirPhotos
+              : publier.boutons.ajouterPhotos}
+          </label>
+          <p className="aide">{publier.champs.photosAide}</p>
+        </>
+      )}
 
       {erreur && (
         <p className="erreur" role="alert">

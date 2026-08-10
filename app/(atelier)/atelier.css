@@ -264,3 +264,37 @@ body {
   margin: 0;
   user-select: all;
 }
+
+/* Le choix parmi les photos déjà en ligne, en démonstration.
+
+   Une grille de vignettes cliquables plutôt qu'une liste : sur un téléphone,
+   choisir une image se fait à l'œil et au pouce, et une liste de noms de
+   fichiers ne dit rien de ce qu'on va publier. */
+.choix-existantes {
+  @apply mt-2;
+}
+
+.grille-existantes {
+  @apply mt-2 grid gap-2;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+}
+
+.vignette-choix {
+  @apply overflow-hidden rounded border-2 border-transparent bg-white p-0;
+  aspect-ratio: 4 / 3;
+}
+
+.vignette-choix img {
+  @apply h-full w-full object-cover;
+}
+
+/* La sélection se voit au cadre ET à l'opacité. Une bordure seule disparaît
+   pour qui distingue mal les couleurs, et rien d'autre sur cet écran ne dirait
+   quelles photos partiront. */
+.vignette-choisie {
+  @apply border-bois;
+}
+
+.vignette-choix:not(.vignette-choisie) img {
+  @apply opacity-60;
+}

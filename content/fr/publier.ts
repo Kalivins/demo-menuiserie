@@ -69,6 +69,23 @@ export const publier = {
   compteur: (restants: number) => `${restants} caractères restants`,
 } as const;
 
+/**
+ * Ce que la démonstration dit à la place de ce qu'elle ne permet pas.
+ *
+ * Le bouton d'envoi reste visible et désactivé. Le retirer laisserait croire
+ * que le produit ne sait pas envoyer de photo, alors que c'est précisément ce
+ * qu'un client achète.
+ */
+export const publierDemonstration = {
+  envoiDesactive:
+    "Pour éviter des problèmes divers, cette fonctionnalité n'est pas disponible en mode démonstration.",
+  choisirExistante: "Choisissez parmi les photos déjà en ligne",
+  // La collection ne porte aucun texte alternatif. Sans ce nom, un lecteur
+  // d'écran annoncerait une file de boutons identiques, et choisir deviendrait
+  // impossible sans la vue.
+  photoRang: (rang: number) => `Photo de chantier ${rang}`,
+} as const;
+
 export const connexion = {
   titre: "Espace atelier",
   intro: "Connectez-vous pour ajouter un chantier.",

@@ -59,3 +59,29 @@ export const compteExemple = {
   motDePasse: "chantier2026",
   prenom: "Michel",
 } as const;
+
+/**
+ * Le bloc affiché sur la page de connexion, en démonstration seulement.
+ *
+ * Il manquait, et son absence rendait fausse une promesse faite ailleurs : la
+ * fiche qui présente cette démonstration annonce que le compte est écrit en
+ * clair sur la page de connexion. Un visiteur y trouvait un formulaire vide et
+ * repartait, ce qui est le pire endroit où perdre quelqu'un puisqu'il avait
+ * déjà décidé d'essayer.
+ *
+ * Il ouvre aussi la porte du back-office complet. Les deux interfaces ne
+ * servent pas la même chose : l'espace atelier publie un chantier depuis un
+ * téléphone, sur le chantier, en trois gestes ; le back-office gère les textes,
+ * les photos et les comptes. Ne montrer que le premier laisse croire que le
+ * second n'existe pas.
+ */
+export const demonstration = {
+  titre: "Compte de démonstration",
+  intro:
+    "Connectez-vous avec ce compte, il est là pour ça. Vous pouvez tout modifier : les données sont fictives et remises à zéro chaque nuit.",
+  courrielLibelle: "Adresse",
+  motDePasseLibelle: "Mot de passe",
+  backOffice: "Ouvrir le back-office complet",
+  backOfficeAide:
+    "L'espace atelier publie un chantier depuis un téléphone, en trois gestes. Le back-office gère les textes du site, les photos et les comptes.",
+} as const;

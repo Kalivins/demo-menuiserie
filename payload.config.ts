@@ -36,6 +36,15 @@ export default buildConfig({
         Icon: "/components/admin/Marque#Icone",
       },
       /**
+       * Le compte de démonstration, posé au-dessus du formulaire de connexion.
+       *
+       * C'est la vraie porte du back-office, et elle restait fermée sans clé :
+       * l'écran ne disait nulle part avec quoi se connecter. Le bloc s'efface
+       * dès que SITE_DEMONSTRATION vaut « non ».
+       */
+      beforeLogin: ["/components/admin/CompteDemonstration#CompteDemonstration"],
+
+      /**
        * Le tableau de bord par défaut est une carte de la base de données.
        * Ce panneau met devant les trois choses qu'un client vient faire.
        */

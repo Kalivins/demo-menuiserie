@@ -234,6 +234,7 @@ export const site = {
     demonstration:
       "Site de démonstration. « Bois du Doubs » est une entreprise fictive, ses chantiers aussi. Les photos viennent de Wikimedia Commons, sous licence libre, et ne montrent le travail d'aucun atelier réel.",
     espacePro: "Espace atelier",
+    mentionsLegales: "Mentions légales",
     droits: `© ${entreprise.nom}`,
   },
 

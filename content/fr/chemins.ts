@@ -11,6 +11,7 @@ export const chemins = {
   savoirFaire: "/savoir-faire",
   atelier: "/atelier",
   contact: "/contact",
+  mentionsLegales: "/mentions-legales",
   publier: "/publier",
   connexion: "/connexion",
   motDePasseOublie: "/mot-de-passe-oublie",

@@ -74,12 +74,24 @@ export async function PiedDePage() {
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 text-xs text-cendre">
           <span>{site.piedDePage.droits}</span>
-          <a
-            href={chemins.publier}
-            className="cible-tactile no-underline hover:text-laiton"
-          >
-            {site.piedDePage.espacePro}
-          </a>
+          {/* Les mentions légales se rejoignent depuis chaque page, sinon
+              elles ne remplissent pas l'obligation qui les impose : une page
+              obligatoire que personne ne peut atteindre ne vaut pas mieux
+              qu'une page absente. */}
+          <span className="flex flex-wrap gap-5">
+            <a
+              href={chemins.mentionsLegales}
+              className="cible-tactile no-underline hover:text-laiton"
+            >
+              {site.piedDePage.mentionsLegales}
+            </a>
+            <a
+              href={chemins.publier}
+              className="cible-tactile no-underline hover:text-laiton"
+            >
+              {site.piedDePage.espacePro}
+            </a>
+          </span>
         </div>
       </div>
     </footer>

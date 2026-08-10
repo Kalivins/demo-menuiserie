@@ -78,7 +78,7 @@ export const compteExemple = {
 export const demonstration = {
   titre: "Compte de démonstration",
   intro:
-    "Connectez-vous avec ce compte, il est là pour ça. Vous pouvez tout modifier : les données sont fictives et remises à zéro chaque nuit.",
+    "Connectez-vous avec ce compte, il est là pour ça. Vous pouvez tout modifier : les données sont fictives et remises à zéro toutes les heures.",
   courrielLibelle: "Adresse",
   motDePasseLibelle: "Mot de passe",
   backOffice: "Ouvrir le back-office complet",

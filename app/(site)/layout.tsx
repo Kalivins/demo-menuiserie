@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 
 import { fraunces, inter } from "../polices";
+import { BandeauDemonstration } from "../../components/BandeauDemonstration";
 import { EnTete } from "../../components/EnTete";
 import { PiedDePage } from "../../components/PiedDePage";
 import { site } from "../../content/fr/site";
@@ -38,6 +39,10 @@ export default function LayoutSite({
         >
           {site.navigation.aller}
         </a>
+
+        {/* Avant l'en-tête, donc avant tout le reste. Placée plus bas, elle
+            obligerait à faire défiler pour découvrir qu'on peut essayer. */}
+        <BandeauDemonstration />
 
         <EnTete />
 

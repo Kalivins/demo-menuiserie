@@ -19,6 +19,21 @@ export const entreprise = {
   horaires: "Du lundi au vendredi, de 7 h 30 à 17 h.",
 } as const;
 
+/**
+ * La bande de démonstration, en haut de chaque page.
+ *
+ * Les portes sont nommées par ce qu'on y fait. « Espace atelier » et
+ * « back-office » ne disent rien à quelqu'un qui découvre le site, alors que
+ * « publier un chantier » se comprend sans qu'on l'explique.
+ */
+export const bandeauDemonstration = {
+  etiquette: "Démonstration",
+  explication:
+    "Site fictif, ouvert à tous. Les identifiants sont affichés sur les pages de connexion.",
+  atelier: "Publier un chantier depuis un téléphone",
+  backOffice: "Ouvrir le back-office",
+} as const;
+
 export const site = {
   langue: "fr",
 

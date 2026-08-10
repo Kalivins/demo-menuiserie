@@ -239,3 +239,28 @@ body {
     animation-duration: 0s !important;
   }
 }
+
+/* Le compte de démonstration, sur l'écran de connexion.
+
+   Une grille à deux colonnes plutôt que des lignes en flex : les valeurs
+   s'alignent alors verticalement, ce qui rend lisible d'un coup d'œil ce qu'il
+   faut recopier. `user-select: all` fait prendre la valeur entière au
+   double-clic, parce qu'un identifiant recopié à la main se recopie de travers
+   une fois sur trois et que l'erreur ressemble ensuite à un mot de passe
+   refusé. */
+.identifiants {
+  @apply my-3 grid gap-x-4 gap-y-1 text-sm;
+  grid-template-columns: auto 1fr;
+}
+
+/* `gris` et non `cendre` : cet écran a sa propre racine de mise en page, donc
+   sa propre palette, et le ton neutre du site public n'y est pas déclaré. */
+.identifiants dt {
+  @apply text-gris;
+}
+
+.identifiants dd {
+  @apply font-mono;
+  margin: 0;
+  user-select: all;
+}

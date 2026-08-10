@@ -23,35 +23,38 @@ export default function Connexion() {
       <FormulaireConnexion />
 
       {estDemonstration && (
-        <section className="mt-10 border-t border-filet pt-8 text-sm leading-relaxed">
-          <p className="surtitre">{demonstration.titre}</p>
-          <p className="mt-3 text-cendre">{demonstration.intro}</p>
+        // `espace` porte le centrage et la largeur maximale, et il est posé sur
+        // le formulaire lui-même. Un bloc voisin sans lui se retrouvait collé
+        // au bord gauche de l'écran, hors de la colonne, et rogné.
+        //
+        // Cette mise en page n'a pas de conteneur commun parce qu'elle a sa
+        // propre racine : l'écran de l'atelier ne charge ni la feuille de style
+        // du site public, ni son en-tête, ni son pied de page, pour rester
+        // léger sur une 4G de chantier.
+        <div className="espace">
+          <section className="note">
+            <p className="etiquette">{demonstration.titre}</p>
+            <p className="aide">{demonstration.intro}</p>
 
-          {/* Sélectionnables d'un double-clic, donc en <code> et non dans une
-              phrase. Un identifiant qu'il faut recopier à la main depuis un
-              paragraphe se recopie de travers une fois sur trois. */}
-          <dl className="mt-5 grid gap-2">
-            <div className="flex flex-wrap gap-x-3">
-              <dt className="text-cendre">{demonstration.courrielLibelle}</dt>
-              <dd>
-                <code>{compteExemple.courriel}</code>
-              </dd>
-            </div>
-            <div className="flex flex-wrap gap-x-3">
-              <dt className="text-cendre">{demonstration.motDePasseLibelle}</dt>
-              <dd>
-                <code>{compteExemple.motDePasse}</code>
-              </dd>
-            </div>
-          </dl>
+            {/* `user-select: all` pour que le double-clic prenne la valeur
+                entière. Un identifiant recopié à la main se recopie de travers
+                une fois sur trois, et l'erreur ressemble ensuite à un mot de
+                passe refusé. */}
+            <dl className="identifiants">
+              <dt>{demonstration.courrielLibelle}</dt>
+              <dd>{compteExemple.courriel}</dd>
+              <dt>{demonstration.motDePasseLibelle}</dt>
+              <dd>{compteExemple.motDePasse}</dd>
+            </dl>
 
-          <p className="mt-6 text-cendre">{demonstration.backOfficeAide}</p>
-          <p className="mt-3">
-            <a className="cible-tactile" href={chemins.backOffice}>
-              {demonstration.backOffice}
-            </a>
-          </p>
-        </section>
+            <p className="aide">{demonstration.backOfficeAide}</p>
+            <p>
+              <a className="lien-action" href={chemins.backOffice}>
+                {demonstration.backOffice}
+              </a>
+            </p>
+          </section>
+        </div>
       )}
     </>
   );
